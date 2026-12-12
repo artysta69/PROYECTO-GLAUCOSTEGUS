@@ -250,6 +250,8 @@ function toSupabaseRow(r) {
     provincia: r.provincia,
     localidad: r.localidad,
     playa: r.playa,
+    latitud: r.latitud ? Number(r.latitud) : null,
+    longitud: r.longitud ? Number(r.longitud) : null,
     direccion_viento: r.direccionViento,
     intensidad_viento: r.intensidadViento,
     claridad_agua: r.claridadAgua,

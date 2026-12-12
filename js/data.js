@@ -251,6 +251,30 @@ export function findLocalidad(query) {
   return null;
 }
 
+export function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function findNearestLocalidad(lat, lon) {
+  let nearest = null;
+  let minDistKm = Infinity;
+  for (const loc of LOCALIDADES) {
+    const d = haversineKm(lat, lon, loc.lat, loc.lon);
+    if (d < minDistKm) {
+      minDistKm = d;
+      nearest = loc;
+    }
+  }
+  return nearest ? { localidad: nearest, distanceKm: minDistKm } : null;
+}
+
 // 8 direcciones de viento
 export const DIRECCIONES_VIENTO = [
   'NORTE (N)',
@@ -360,6 +384,8 @@ export const EXCEL_COLUMNS = [
   { key: 'provincia', header: 'PROVINCIA' },
   { key: 'localidad', header: 'LOCALIDAD' },
   { key: 'playa', header: 'NOMBRE DE LA PLAYA' },
+  { key: 'latitud', header: 'LATITUD' },
+  { key: 'longitud', header: 'LONGITUD' },
   { key: 'direccionViento', header: 'DIRECCION DEL VIENTO' },
   { key: 'intensidadViento', header: 'INTENSIDAD DEL VIENTO' },
   { key: 'claridadAgua', header: 'CLARIDAD DEL AGUA' },

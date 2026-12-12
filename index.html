@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto Glaucostegus — Ciencia Ciudadana en Cádiz y Huelva</title>
+  <meta name="description" content="Formulario rápido de avistamientos y capturas de pez guitarra (Glaucostegus cemiculus) en Cádiz y Huelva, con cálculo automático de viento y mareas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Cabecera principal -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Silueta estilizada de Glaucostegus (pez guitarra) -->
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <path d="M32 5C28 13 18 22 15 31C13 37 19 41 26 40L29 44L27 59L32 54L37 59L35 44L38 40C45 41 51 37 49 31C46 22 36 13 32 5Z" fill="currentColor" opacity="0.95"/>
+            <circle cx="28" cy="23" r="1.6" fill="#0B2545"/>
+            <circle cx="36" cy="23" r="1.6" fill="#0B2545"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Proyecto Glaucostegus</span>
+          <span class="brand-sub">Estudio de <em>Glaucostegus cemiculus</em> · Cádiz y Huelva</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-tab active" data-view="form" id="nav-form">
+          <span class="nav-icon">📝</span>
+          <span>Reportar avistamiento</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
+          <span class="nav-icon">📊</span>
+          <span>Panel Científico</span>
+          <span class="nav-badge" id="nav-count-badge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ========================================================= -->
+    <!-- VISTA 1: FORMULARIO PÚBLICO RÁPIDO (< 1 MIN EN MÓVIL)     -->
+    <!-- ========================================================= -->
+    <section id="view-form" class="view active">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <span class="pill-tag">Ciencia Ciudadana · Sin registro ni cuenta de Google</span>
+          <h1>Registra tu avistamiento o captura en menos de 1 minuto</h1>
+          <p>
+            Cada registro ayuda a proteger al pez guitarra (<em>Glaucostegus cemiculus</em>) en el Golfo de Cádiz.
+            <strong>El viento y la marea se calculan automáticamente</strong> al indicar fecha, hora y localidad.
+          </p>
+        </div>
+        <div class="hero-contact">
+          <a href="https://wa.me/34614020290" target="_blank" rel="noopener" class="contact-chip whatsapp">
+            <span>💬 WhatsApp 614 020 290</span>
+          </a>
+          <a href="mailto:glaucostegus@gmail.com" class="contact-chip email">
+            <span>✉️ glaucostegus@gmail.com</span>
+          </a>
+        </div>
+      </div>
+
+      <form id="sighting-form" class="report-form" novalidate>
+        <!-- BLOQUE 1: ESPACIO Y TIEMPO -->
+        <div class="form-card">
+          <div class="card-head">
+            <span class="step-num">1</span>
+            <div>
+              <h2>¿Cuándo y dónde?</h2>
+              <p>Al completar estos datos calcularemos automáticamente el viento y la marea.</p>
+            </div>
+          </div>
+
+          <div class="gps-bar">
+            <button type="button" id="btn-gps-locate" class="btn btn-gps">
+              <span>📍</span>
+              <span>Usar mi ubicación GPS y hora actual</span>
+            </button>
+            <div id="gps-status" class="gps-status hidden"></div>
+            <input type="hidden" id="f-latitud" name="latitud" />
+            <input type="hidden" id="f-longitud" name="longitud" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-fecha">Fecha <span class="req">*</span></label>
+              <input type="date" id="f-fecha" name="fecha" required />
+            </div>
+            <div class="field">
+              <label for="f-hora">Hora aproximada</label>
+              <input type="time" id="f-hora" name="hora" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Provincia</label>
+            <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia">
+              <button type="button" class="pill-btn" data-value="CÁDIZ">CÁDIZ</button>
+              <button type="button" class="pill-btn" data-value="HUELVA">HUELVA</button>
+            </div>
+            <input type="hidden" id="f-provincia" name="provincia" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-localidad">Localidad <span class="req">*</span></label>
+              <select id="f-localidad" name="localidad" required>
+                <option value="">Selecciona una localidad...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-playa">Nombre de la playa <span class="req">*</span></label>
+              <input type="text" id="f-playa" name="playa" list="playas-datalist" placeholder="Ej. La Barrosa, Matalascañas, Bolonia..." required />
+              <datalist id="playas-datalist"></datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 2: METEO Y MAR (AUTO-RELLENABLE) -->
+        <div class="form-card meteo-card">
+          <div class="card-head">
+            <span class="step-num">2</span>
+            <div class="card-head-flex">
+              <div>
+                <h2>Meteo y Mar</h2>
+                <p>Calculado vía Open-Meteo (histórico/actual) + modelo astronómico de mareas.</p>
+              </div>
+              <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm">
+                ⚡ Auto-calcular
+              </button>
+            </div>
+          </div>
+
+          <div id="meteo-status" class="meteo-status hidden"></div>
+          <div id="tide-preview" class="tide-preview hidden"></div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-dir-viento">Dirección del viento</label>
+              <select id="f-dir-viento" name="direccionViento">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-int-viento">Intensidad del viento</label>
+              <select id="f-int-viento" name="intensidadViento">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="f-marea">Momento de la marea</label>
+              <select id="f-marea" name="momentoMarea">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-coeficiente">Coeficiente (20–120)</label>
+              <input type="number" id="f-coeficiente" name="coeficiente" min="20" max="120" placeholder="Ej. 78" />
+            </div>
+            <div class="field">
+              <label for="f-claridad">Claridad del agua</label>
+              <select id="f-claridad" name="claridadAgua">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 3: DATOS DEL EJEMPLAR -->
+        <div class="form-card">
+          <div class="card-head">
+            <span class="step-num">3</span>
+            <div>
+              <h2>Datos del ejemplar</h2>
+              <p>Toca las opciones rápidas para describir lo observado.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Número de ejemplares <span class="req">*</span></label>
+            <div class="pill-group" id="f-ejemplares-group"></div>
+            <input type="hidden" id="f-ejemplares" name="ejemplares" required />
+          </div>
+
+          <div class="field">
+            <label>Tamaño aproximado <span class="req">*</span></label>
+            <div class="pill-group" id="f-tamano-group"></div>
+            <input type="hidden" id="f-tamano" name="tamano" required />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Sexo</label>
+              <div class="pill-group" id="f-sexo-group"></div>
+              <input type="hidden" id="f-sexo" name="sexo" />
+            </div>
+            <div class="field">
+              <label>¿Tiene marca visual?</label>
+              <div class="pill-group" id="f-marca-group"></div>
+              <input type="hidden" id="f-marca" name="marcaVisual" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Devuelto al medio</label>
+            <div class="pill-group" id="f-devuelto-group"></div>
+            <input type="hidden" id="f-devuelto" name="devuelto" />
+          </div>
+        </div>
+
+        <!-- BLOQUE 4: FOTOS Y VÍDEOS DIRECTOS -->
+        <div class="form-card">
+          <div class="card-head">
+            <span class="step-num">4</span>
+            <div>
+              <h2>Fotos o vídeos (directo, sin cuenta de Google)</h2>
+              <p>Las fotos ayudan a confirmar especie, sexo y posibles marcas. Se comprimen automáticamente para enviar rápido desde la playa.</p>
+            </div>
+          </div>
+
+          <label class="dropzone" for="f-media" id="media-dropzone">
+            <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
+            <div class="dropzone-icon">📷</div>
+            <div class="dropzone-title">Toca para hacer foto/vídeo o seleccionar archivos</div>
+            <div class="dropzone-sub">Formatos JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
+          </label>
+          <div id="media-preview-grid" class="media-preview-grid"></div>
+        </div>
+
+        <!-- BLOQUE 5: PESCA Y CONTACTO (OPCIONAL / RÁPIDO) -->
+        <div class="form-card">
+          <div class="card-head">
+            <span class="step-num">5</span>
+            <div>
+              <h2>Pesca, comentarios y contacto</h2>
+              <p>Opcional si ha sido un avistamiento sin pesca.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-tecnica">Técnica o arte empleado</label>
+              <select id="f-tecnica" name="tecnica">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-cebo">Cebo usado</label>
+              <select id="f-cebo" name="cebo">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-linea">Diámetro/tipo de línea y gameta usado</label>
+              <input type="text" id="f-linea" name="linea" placeholder="Ej. Trenzado 0.20 + fluoro 0.40 mm" />
+            </div>
+            <div class="field">
+              <label for="f-anzuelo">Número y tipo de anzuelo usado</label>
+              <input type="text" id="f-anzuelo" name="anzuelo" placeholder="Ej. Nº 2/0 pico loro" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-comentarios">Comentarios</label>
+            <textarea id="f-comentarios" name="comentarios" rows="3" placeholder="Estado del animal, profundidad, número de marca si la tenía, observaciones..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="f-nombre">Nombre (opcional)</label>
+              <input type="text" id="f-nombre" name="nombre" placeholder="Tu nombre o alias" />
+            </div>
+            <div class="field">
+              <label for="f-telefono">Teléfono de contacto (opcional)</label>
+              <input type="tel" id="f-telefono" name="telefono" placeholder="Ej. 614 020 290" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTÓN DE ENVÍO -->
+        <div class="submit-bar">
+          <div id="form-error" class="form-error hidden"></div>
+          <button type="submit" id="btn-submit" class="btn btn-primary btn-lg">
+            Enviar avistamiento
+          </button>
+        </div>
+      </form>
+
+      <!-- CONFIRMACIÓN TRAS ENVIAR -->
+      <div id="form-success" class="success-card hidden">
+        <div class="success-icon">✅</div>
+        <h2>¡Gracias por colaborar con Proyecto Glaucostegus!</h2>
+        <p id="success-summary">Tu registro se ha guardado correctamente.</p>
+        <div class="success-actions">
+          <button type="button" id="btn-new-report" class="btn btn-primary">Registrar otro avistamiento</button>
+          <button type="button" id="btn-go-admin" class="btn btn-outline">Ver en el Panel Científico</button>
+        </div>
+        <p class="success-footer">
+          ¿Tienes vídeos largos o dudas? Escríbenos por WhatsApp al <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a> o a <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
+    <!-- ========================================================= -->
+    <section id="view-admin" class="view">
+      <div class="admin-header">
+        <div>
+          <h1>Panel Científico y Backfill Histórico</h1>
+          <p>Importa tu Excel histórico, completa automáticamente Viento y Mareas, explora el mapa de Cádiz y Huelva y exporta el archivo enriquecido.</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="btn-export-excel" class="btn btn-primary">
+            📥 Exportar Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- TARJETAS DE RESUMEN (KPIs) -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Registros totales</span>
+          <strong class="kpi-value" id="kpi-total">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Ejemplares estimados</span>
+          <strong class="kpi-value" id="kpi-specimens">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Devueltos / Vivos</span>
+          <strong class="kpi-value" id="kpi-released">0%</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Cobertura Meteo y Mar</span>
+          <strong class="kpi-value" id="kpi-meteo">0%</strong>
+        </div>
+      </div>
+
+      <!-- HERRAMIENTA DE IMPORTACIÓN EXCEL Y AUTO-RELLENO METEO/MAR -->
+      <div class="backfill-panel">
+        <div class="backfill-col">
+          <h3>1. Subir Excel histórico (~200 registros)</h3>
+          <p>Compatible con <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> exportados desde Google Forms. Reconoce automáticamente tus columnas.</p>
+          <div class="backfill-actions">
+            <label class="btn btn-outline file-btn">
+              📂 Seleccionar archivo Excel
+              <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" hidden />
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="excel-replace-mode" />
+              <span>Reemplazar registros actuales</span>
+            </label>
+          </div>
+          <div id="excel-import-feedback" class="inline-feedback hidden"></div>
+        </div>
+
+        <div class="backfill-divider"></div>
+
+        <div class="backfill-col">
+          <h3>2. Auto-rellenar Meteo y Mar</h3>
+          <p>Completa <strong>Dirección y fuerza del viento</strong> (Open-Meteo histórico) + <strong>Marea y coeficiente</strong> a partir de Fecha, Hora y Localidad.</p>
+          <div class="backfill-actions">
+            <button type="button" id="btn-run-backfill" class="btn btn-teal">
+              ⚡ Rellenar campos vacíos (<span id="missing-meteo-count">0</span>)
+            </button>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="backfill-overwrite-mode" />
+              <span>Recalcular también los ya rellenos</span>
+            </label>
+          </div>
+          <div id="backfill-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-bar"><div id="backfill-progress-fill" class="progress-fill"></div></div>
+            <span id="backfill-progress-text" class="progress-text">0 / 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filter-bar">
+        <input type="search" id="filter-search" placeholder="Buscar playa, localidad, cebo, comentarios..." />
+        <select id="filter-provincia">
+          <option value="">Todas las provincias</option>
+          <option value="CÁDIZ">Cádiz</option>
+          <option value="HUELVA">Huelva</option>
+        </select>
+        <select id="filter-localidad">
+          <option value="">Todas las localidades</option>
+        </select>
+        <select id="filter-devuelto">
+          <option value="">Todos los estados</option>
+        </select>
+        <select id="filter-meteo">
+          <option value="">Meteo: todos</option>
+          <option value="missing">Solo sin Meteo/Mar</option>
+          <option value="complete">Solo con Meteo/Mar completo</option>
+        </select>
+        <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm">Limpiar</button>
+      </div>
+
+      <!-- MAPA INTERACTIVO CÁDIZ Y HUELVA -->
+      <div class="map-card">
+        <div class="map-card-head">
+          <h3>Mapa de avistamientos — Litoral de Cádiz y Huelva</h3>
+          <div class="map-legend">
+            <span><i class="dot dot-green"></i> Devuelto / Vivo</span>
+            <span><i class="dot dot-amber"></i> No devuelto / Sin dato</span>
+            <span><i class="dot dot-red"></i> Encontrado muerto</span>
+          </div>
+        </div>
+        <div id="sightings-map" class="sightings-map"></div>
+      </div>
+
+      <!-- TABLA DE REGISTROS -->
+      <div class="table-card">
+        <div class="table-card-head">
+          <h3>Registros (<span id="table-filtered-count">0</span>)</h3>
+          <div class="table-head-right">
+            <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden">Quitar ejemplos demo</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Localidad / Playa</th>
+                <th>Ejemplar</th>
+                <th>Devuelto</th>
+                <th>Viento</th>
+                <th>Marea / Coef.</th>
+                <th>Pesca</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="reports-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DETALLE DE REGISTRO -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="modal-title">Detalle del avistamiento</h3>
+        <button type="button" id="modal-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="modal-delete-btn" class="btn btn-danger-outline btn-sm">Eliminar registro</button>
+        <button type="button" id="modal-close-btn" class="btn btn-primary btn-sm">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Proyecto Glaucostegus</strong> · Ciencia ciudadana en Cádiz y Huelva</span>
+      <span>Contacto: <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a> · WhatsApp <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a></span>
+    </div>
+  </footer>
+
+  <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

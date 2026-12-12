@@ -90,18 +90,32 @@ async function fetchHourlyWind(lat, lon, fechaStr) {
  * - coeficiente
  * Devuelve también metadatos (km/h exactos, grados, curva de marea) para mostrar al usuario.
  */
-export async function fetchMeteoAndTide({ fecha, hora, localidad, playa }) {
+export async function fetchMeteoAndTide({ fecha, hora, localidad, playa, lat, lon }) {
   if (!fecha) {
     throw new Error('Falta la fecha para calcular Meteo y Mar.');
   }
 
   const loc = findLocalidad(localidad) || findLocalidad(playa);
-  if (!loc) {
+  const hasExactCoords =
+    lat !== undefined &&
+    lat !== '' &&
+    lat !== null &&
+    lon !== undefined &&
+    lon !== '' &&
+    lon !== null &&
+    !Number.isNaN(Number(lat)) &&
+    !Number.isNaN(Number(lon));
+
+  if (!loc && !hasExactCoords) {
     throw new Error('Selecciona una localidad válida de Cádiz o Huelva.');
   }
 
+  const queryLat = hasExactCoords ? Number(lat) : loc.lat;
+  const queryLon = hasExactCoords ? Number(lon) : loc.lon;
+  const tideOffsetMin = loc ? loc.tideOffsetMin : 0;
+
   // 1. Marea astronómica (síncrona, siempre funciona incluso sin conexión)
-  const tideInfo = calculateTideInfo(fecha, hora, loc.tideOffsetMin);
+  const tideInfo = calculateTideInfo(fecha, hora, tideOffsetMin);
 
   // 2. Viento histórico / actual vía Open-Meteo
   let direccionViento = '';
@@ -111,7 +125,7 @@ export async function fetchMeteoAndTide({ fecha, hora, localidad, playa }) {
   let weatherError = null;
 
   try {
-    const hourly = await fetchHourlyWind(loc.lat, loc.lon, fecha);
+    const hourly = await fetchHourlyWind(queryLat, queryLon, fecha);
     // Seleccionar la hora más cercana (si no hay hora, usar mediodía 12:00)
     let hourIdx = 12;
     if (hora && hora.includes(':')) {
@@ -128,8 +142,8 @@ export async function fetchMeteoAndTide({ fecha, hora, localidad, playa }) {
   }
 
   return {
-    localidad: loc.name,
-    provincia: loc.provincia,
+    localidad: loc?.name || localidad || '',
+    provincia: loc?.provincia || '',
     direccionViento,
     intensidadViento,
     momentoMarea: tideInfo?.momentoMarea || '',
@@ -139,6 +153,7 @@ export async function fetchMeteoAndTide({ fecha, hora, localidad, playa }) {
       windDeg,
       tideInfo,
       weatherError,
+      usedExactGps: hasExactCoords,
     },
   };
 }
@@ -179,6 +194,8 @@ export async function batchBackfillMeteoAndTide(reports, options = {}) {
         hora: r.hora,
         localidad: r.localidad,
         playa: r.playa,
+        lat: r.latitud,
+        lon: r.longitud,
       });
 
       let changed = false;
