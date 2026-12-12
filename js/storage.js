@@ -1,0 +1,270 @@
+// Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
+
+import { DEMO_REPORTS } from './data.js';
+import { SUPABASE_CONFIG, isSupabaseConfigured } from './supabase-config.js';
+
+const STORAGE_KEY = 'glaucostegus_reports_v1';
+const DEMO_SEEDED_KEY = 'glaucostegus_demo_seeded_v1';
+const DB_NAME = 'glaucostegus_media_db';
+const DB_STORE = 'media_files';
+
+function openMediaDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/**
+ * Comprime imágenes en el navegador (máx. 1600px, JPEG 0.82) para subidas rápidas desde playa con 4G.
+ * Los vídeos se guardan sin recomprimir (con aviso si superan 50MB).
+ */
+export async function prepareMediaFile(file) {
+  const isImage = file.type.startsWith('image/');
+  if (!isImage) {
+    return {
+      blob: file,
+      name: file.name,
+      type: file.type || 'video/mp4',
+      size: file.size,
+      kind: 'video',
+    };
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1600;
+    let { width, height } = bitmap;
+    if (width > maxDim || height > maxDim) {
+      const ratio = Math.min(maxDim / width, maxDim / height);
+      width = Math.round(width * ratio);
+      height = Math.round(height * ratio);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const compressedBlob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.82)
+    );
+
+    if (compressedBlob && compressedBlob.size < file.size) {
+      return {
+        blob: compressedBlob,
+        name: file.name.replace(/\.[^.]+$/, '.jpg'),
+        type: 'image/jpeg',
+        size: compressedBlob.size,
+        kind: 'image',
+      };
+    }
+  } catch {
+    // Si el navegador no soporta createImageBitmap para ese formato (ej. HEIC), guardamos el original
+  }
+
+  return {
+    blob: file,
+    name: file.name,
+    type: file.type || 'image/jpeg',
+    size: file.size,
+    kind: 'image',
+  };
+}
+
+export async function saveMediaFiles(files) {
+  const savedRefs = [];
+  if (!files || !files.length) return savedRefs;
+
+  const db = await openMediaDb();
+
+  for (const file of files) {
+    const prepared = await prepareMediaFile(file);
+    const id = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    // Guardar siempre en IndexedDB local
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put({
+        id,
+        name: prepared.name,
+        type: prepared.type,
+        size: prepared.size,
+        kind: prepared.kind,
+        blob: prepared.blob,
+        createdAt: new Date().toISOString(),
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+
+    let remoteUrl = '';
+    if (isSupabaseConfigured()) {
+      try {
+        remoteUrl = await uploadToSupabaseStorage(id, prepared);
+      } catch (err) {
+        console.warn('No se pudo subir multimedia a Supabase, guardado localmente:', err);
+      }
+    }
+
+    savedRefs.push({
+      id,
+      name: prepared.name,
+      type: prepared.type,
+      kind: prepared.kind,
+      size: prepared.size,
+      remoteUrl,
+    });
+  }
+
+  return savedRefs;
+}
+
+export async function getMediaRecord(id) {
+  const db = await openMediaDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function uploadToSupabaseStorage(id, prepared) {
+  const path = `${new Date().getFullYear()}/${id}-${prepared.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const url = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.storageBucket}/${path}`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_CONFIG.anonKey,
+      Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+      'Content-Type': prepared.type,
+    },
+    body: prepared.blob,
+  });
+  if (!resp.ok) throw new Error(`Storage HTTP ${resp.status}`);
+  return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.storageBucket}/${path}`;
+}
+
+export function loadReports() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore corrupt storage
+  }
+
+  // Sembrar 5 ejemplos la primera vez para que el panel y el mapa se vean con datos reales
+  if (!localStorage.getItem(DEMO_SEEDED_KEY)) {
+    localStorage.setItem(DEMO_SEEDED_KEY, '1');
+    saveReports(DEMO_REPORTS);
+    return [...DEMO_REPORTS];
+  }
+  return [];
+}
+
+export function saveReports(reports) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+}
+
+export async function addReport(reportData) {
+  const report = {
+    id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+    source: 'web',
+    ...reportData,
+  };
+
+  const current = loadReports();
+  current.unshift(report);
+  saveReports(current);
+
+  if (isSupabaseConfigured()) {
+    try {
+      await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_CONFIG.anonKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(toSupabaseRow(report)),
+      });
+    } catch (err) {
+      console.warn('No se pudo sincronizar con Supabase, guardado localmente:', err);
+    }
+  }
+
+  return report;
+}
+
+export function mergeImportedReports(importedList, replaceExisting = false) {
+  const existing = replaceExisting ? [] : loadReports().filter((r) => r.source !== 'demo');
+  const combined = [...importedList, ...existing];
+  saveReports(combined);
+  return combined;
+}
+
+export function updateReportById(id, patch) {
+  const current = loadReports();
+  const idx = current.findIndex((r) => r.id === id);
+  if (idx === -1) return null;
+  current[idx] = { ...current[idx], ...patch };
+  saveReports(current);
+  return current[idx];
+}
+
+export function deleteReportById(id) {
+  const current = loadReports().filter((r) => r.id !== id);
+  saveReports(current);
+  return current;
+}
+
+export function clearDemoReports() {
+  const current = loadReports().filter((r) => r.source !== 'demo');
+  saveReports(current);
+  return current;
+}
+
+function toSupabaseRow(r) {
+  return {
+    id: r.id,
+    created_at: r.createdAt,
+    source: r.source,
+    nombre: r.nombre,
+    telefono: r.telefono,
+    fecha: r.fecha || null,
+    hora: r.hora || null,
+    provincia: r.provincia,
+    localidad: r.localidad,
+    playa: r.playa,
+    direccion_viento: r.direccionViento,
+    intensidad_viento: r.intensidadViento,
+    claridad_agua: r.claridadAgua,
+    momento_marea: r.momentoMarea,
+    coeficiente: r.coeficiente ? Number(r.coeficiente) : null,
+    tecnica: r.tecnica,
+    cebo: r.cebo,
+    linea: r.linea,
+    anzuelo: r.anzuelo,
+    ejemplares: r.ejemplares,
+    sexo: r.sexo,
+    marca_visual: r.marcaVisual,
+    tamano: r.tamano,
+    devuelto: r.devuelto,
+    comentarios: r.comentarios,
+    media_urls: (r.media || []).map((m) => m.remoteUrl).filter(Boolean),
+  };
+}
