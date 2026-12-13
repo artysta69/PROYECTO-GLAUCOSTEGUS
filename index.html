@@ -544,7 +544,7 @@
           <p data-i18n="adminSub">Importa tu Excel histórico, completa automáticamente Viento y Mareas, explora el mapa de Cádiz y Huelva y exporta el archivo enriquecido.</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" id="btn-sync-cloud" class="btn btn-teal btn-sm">
+          <button type="button" id="btn-sync-cloud" class="btn btn-teal btn-sm" data-i18n="btnSyncCloud">
             ☁️ Subir a la nube
           </button>
           <button type="button" id="btn-export-excel" class="btn btn-primary" data-i18n="btnExport">
@@ -559,19 +559,19 @@
       <!-- TARJETAS DE RESUMEN (KPIs) -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">Registros totales</span>
+          <span class="kpi-label" data-i18n="kpiTotal">Registros totales</span>
           <strong class="kpi-value" id="kpi-total">0</strong>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Ejemplares estimados</span>
+          <span class="kpi-label" data-i18n="kpiSpecimens">Ejemplares estimados</span>
           <strong class="kpi-value" id="kpi-specimens">0</strong>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Devueltos / Vivos</span>
+          <span class="kpi-label" data-i18n="kpiReleased">Devueltos / Vivos</span>
           <strong class="kpi-value" id="kpi-released">0%</strong>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Cobertura Meteo y Mar</span>
+          <span class="kpi-label" data-i18n="kpiMeteo">Cobertura Meteo y Mar</span>
           <strong class="kpi-value" id="kpi-meteo">0%</strong>
         </div>
       </div>
@@ -579,16 +579,16 @@
       <!-- HERRAMIENTA DE IMPORTACIÓN EXCEL Y AUTO-RELLENO METEO/MAR -->
       <div class="backfill-panel">
         <div class="backfill-col">
-          <h3>1. Subir Excel histórico (~200 registros)</h3>
-          <p>Compatible con <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> exportados desde Google Forms. Reconoce automáticamente tus columnas.</p>
+          <h3 data-i18n="bf1Title">1. Subir Excel histórico (~200 registros)</h3>
+          <p data-i18n-html="bf1Desc">Compatible con <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> exportados desde Google Forms. Reconoce automáticamente tus columnas.</p>
           <div class="backfill-actions">
             <label class="btn btn-outline file-btn">
-              📂 Seleccionar archivo Excel
+              <span data-i18n="bfChooseExcel">📂 Seleccionar archivo Excel</span>
               <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" hidden />
             </label>
             <label class="checkbox-inline">
               <input type="checkbox" id="excel-replace-mode" />
-              <span>Reemplazar registros actuales</span>
+              <span data-i18n="bfReplace">Reemplazar registros actuales</span>
             </label>
           </div>
           <div id="excel-import-feedback" class="inline-feedback hidden"></div>
@@ -597,15 +597,15 @@
         <div class="backfill-divider"></div>
 
         <div class="backfill-col">
-          <h3>2. Auto-rellenar Meteo y Mar</h3>
-          <p>Completa <strong>Dirección y fuerza del viento</strong> (Open-Meteo histórico) + <strong>Marea y coeficiente</strong> a partir de Fecha, Hora y Localidad.</p>
+          <h3 data-i18n="bf2Title">2. Auto-rellenar Meteo y Mar</h3>
+          <p data-i18n-html="bf2Desc">Completa <strong>Dirección y fuerza del viento</strong> (Open-Meteo histórico) + <strong>Marea y coeficiente</strong> a partir de Fecha, Hora y Localidad.</p>
           <div class="backfill-actions">
             <button type="button" id="btn-run-backfill" class="btn btn-teal">
-              ⚡ Rellenar campos vacíos (<span id="missing-meteo-count">0</span>)
+              <span data-i18n="bfFillMissing">⚡ Rellenar campos vacíos</span> (<span id="missing-meteo-count">0</span>)
             </button>
             <label class="checkbox-inline">
               <input type="checkbox" id="backfill-overwrite-mode" />
-              <span>Recalcular también los ya rellenos</span>
+              <span data-i18n="bfOverwrite">Recalcular también los ya rellenos</span>
             </label>
           </div>
           <div id="backfill-progress-wrap" class="progress-wrap hidden">
@@ -617,7 +617,7 @@
 
       <!-- FILTROS -->
       <div class="filter-bar">
-        <input type="search" id="filter-search" placeholder="Buscar playa, localidad, cebo, comentarios..." />
+        <input type="search" id="filter-search" data-i18n-placeholder="phAdminSearch" placeholder="Buscar playa, localidad, cebo, comentarios..." />
         <select id="filter-provincia">
           <option value="">Todas las provincias</option>
           <option value="CÁDIZ">Cádiz</option>
@@ -634,17 +634,17 @@
           <option value="missing">Solo sin Meteo/Mar</option>
           <option value="complete">Solo con Meteo/Mar completo</option>
         </select>
-        <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm">Limpiar</button>
+        <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm" data-i18n="btnClearFilters">Limpiar</button>
       </div>
 
       <!-- MAPA INTERACTIVO CÁDIZ Y HUELVA -->
       <div class="map-card">
         <div class="map-card-head">
-          <h3>Mapa de avistamientos — Litoral de Cádiz y Huelva</h3>
+          <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Litoral de Cádiz y Huelva</h3>
           <div class="map-legend">
-            <span><i class="dot dot-green"></i> Devuelto / Vivo</span>
-            <span><i class="dot dot-amber"></i> No devuelto / Sin dato</span>
-            <span><i class="dot dot-red"></i> Encontrado muerto</span>
+            <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
+            <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
+            <span><i class="dot dot-red"></i> <span data-i18n="legendRed">Encontrado muerto</span></span>
           </div>
         </div>
         <div id="sightings-map" class="sightings-map"></div>
@@ -653,24 +653,24 @@
       <!-- TABLA DE REGISTROS -->
       <div class="table-card">
         <div class="table-card-head">
-          <h3>Registros (<span id="table-filtered-count">0</span>)</h3>
+          <h3><span data-i18n="tableRecordsTitle">Registros</span> (<span id="table-filtered-count">0</span>)</h3>
           <div class="table-head-right">
-            <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden">🧹 Eliminar duplicados (<span id="dup-count">0</span>)</button>
-            <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden">Quitar ejemplos demo</button>
+            <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden"><span data-i18n="btnDedup">🧹 Eliminar duplicados</span> (<span id="dup-count">0</span>)</button>
+            <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden" data-i18n="btnClearDemo">Quitar ejemplos demo</button>
           </div>
         </div>
         <div class="table-responsive">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Fecha / Hora</th>
-                <th>Localidad / Playa</th>
-                <th>Ejemplar</th>
-                <th>Devuelto</th>
-                <th>Viento</th>
-                <th>Marea / Coef.</th>
-                <th>Pesca</th>
-                <th>Acciones</th>
+                <th data-i18n="thDateTime">Fecha / Hora</th>
+                <th data-i18n="thLocBeach">Localidad / Playa</th>
+                <th data-i18n="thSpecimen">Ejemplar</th>
+                <th data-i18n="thReleased">Devuelto</th>
+                <th data-i18n="thWind">Viento</th>
+                <th data-i18n="thTideCoef">Marea / Coef.</th>
+                <th data-i18n="thFishing">Pesca</th>
+                <th data-i18n="thActions">Acciones</th>
               </tr>
             </thead>
             <tbody id="reports-tbody"></tbody>
@@ -734,12 +734,12 @@
       </div>
       <div id="modal-body" class="modal-body"></div>
       <div class="modal-foot">
-        <button type="button" id="modal-delete-btn" class="btn btn-danger-outline btn-sm">Eliminar registro</button>
+        <button type="button" id="modal-delete-btn" class="btn btn-danger-outline btn-sm" data-i18n="btnDeleteRec">Eliminar registro</button>
         <div class="modal-foot-right">
-          <button type="button" id="modal-edit-btn" class="btn btn-teal btn-sm">✏️ Editar</button>
-          <button type="button" id="modal-save-btn" class="btn btn-lg btn-sm modal-save-btn hidden">💾 Guardar cambios</button>
-          <button type="button" id="modal-cancel-edit-btn" class="btn btn-outline btn-sm hidden">Cancelar</button>
-          <button type="button" id="modal-close-btn" class="btn btn-primary btn-sm">Cerrar</button>
+          <button type="button" id="modal-edit-btn" class="btn btn-teal btn-sm" data-i18n="btnEditRec">✏️ Editar</button>
+          <button type="button" id="modal-save-btn" class="btn btn-lg btn-sm modal-save-btn hidden" data-i18n="btnSaveChanges">💾 Guardar cambios</button>
+          <button type="button" id="modal-cancel-edit-btn" class="btn btn-outline btn-sm hidden" data-i18n="btnCancel">Cancelar</button>
+          <button type="button" id="modal-close-btn" class="btn btn-primary btn-sm" data-i18n="btnClose">Cerrar</button>
         </div>
       </div>
     </div>
@@ -755,6 +755,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=31"></script>
+  <script type="module" src="./js/app.js?v=32"></script>
 </body>
 </html>

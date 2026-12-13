@@ -27,10 +27,11 @@ import {
   deduplicateReports,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=31';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=29';
-import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=25';
-import { SightingsMap } from './map.js?v=25';
+} from './storage.js?v=32';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=32';
+import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
+import { SightingsMap } from './map.js?v=32';
+import { t } from './i18n.js?v=32';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -173,11 +174,19 @@ export function initAdminDashboard({ onCountChange }) {
     }
     syncCloudBtn.disabled = true;
     syncCloudBtn.textContent = '☁️ Sincronizando...';
-    const ok = await upsertReportsToSupabase(nonDemo);
+    const res = await upsertReportsToSupabase(nonDemo);
     syncCloudBtn.disabled = false;
-    syncCloudBtn.textContent = ok ? `✅ ${nonDemo.length} en la nube` : '⚠️ Error al sincronizar';
+    if (res.ok) {
+      syncCloudBtn.textContent = `✅ ${res.synced} en la nube`;
+    } else if (res.synced > 0) {
+      syncCloudBtn.textContent = `⚠️ ${res.synced}/${nonDemo.length} subidos`;
+      alert(`Se subieron ${res.synced} de ${nonDemo.length} registros.\nErrores:\n${res.errors.slice(0, 5).join('\n')}`);
+    } else {
+      syncCloudBtn.textContent = '⚠️ Error al sincronizar';
+      alert(`Error al sincronizar con Supabase:\n${res.errors.slice(0, 5).join('\n') || 'Comprueba la conexión'}`);
+    }
     setTimeout(() => {
-      syncCloudBtn.textContent = '☁️ Subir a la nube';
+      syncCloudBtn.textContent = t('btnSyncCloud');
     }, 3500);
   });
 

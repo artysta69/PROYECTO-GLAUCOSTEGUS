@@ -221,29 +221,48 @@ export async function syncReportsFromSupabase() {
 }
 
 export async function upsertReportsToSupabase(reportsList) {
-  if (!isSupabaseConfigured() || !reportsList?.length) return false;
-  try {
-    // Subir en bloques de 50 filas para fiabilidad
-    for (let i = 0; i < reportsList.length; i += 50) {
-      const chunk = reportsList.slice(i, i + 50).map(toSupabaseRow);
-      const resp = await fetch(
-        `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
-        {
-          method: 'POST',
-          headers: getSupabaseHeaders({
-            'Content-Type': 'application/json',
-            Prefer: 'resolution=merge-duplicates,return=minimal',
-          }),
-          body: JSON.stringify(chunk),
-        }
-      );
-      if (!resp.ok) throw new Error(`Supabase UPSERT HTTP ${resp.status}`);
+  if (!isSupabaseConfigured() || !reportsList?.length) return { ok: false, synced: 0, errors: [] };
+  let synced = 0;
+  const errors = [];
+
+  async function postRows(rows) {
+    const resp = await fetch(
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
+      {
+        method: 'POST',
+        headers: getSupabaseHeaders({
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        }),
+        body: JSON.stringify(rows),
+      }
+    );
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => '');
+      throw new Error(`HTTP ${resp.status}${detail ? `: ${detail.slice(0, 140)}` : ''}`);
     }
-    return true;
-  } catch (err) {
-    console.warn('No se pudo sincronizar con Supabase:', err);
-    return false;
   }
+
+  for (let i = 0; i < reportsList.length; i += 50) {
+    const slice = reportsList.slice(i, i + 50);
+    const chunk = slice.map(toSupabaseRow);
+    try {
+      await postRows(chunk);
+      synced += chunk.length;
+    } catch (chunkErr) {
+      console.warn('Bloque rechazado por Supabase, reintentando fila por fila:', chunkErr);
+      for (const row of chunk) {
+        try {
+          await postRows([row]);
+          synced++;
+        } catch (rowErr) {
+          errors.push(`${row.id}: ${rowErr.message}`);
+        }
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, synced, errors };
 }
 
 export async function deleteReportFromSupabase(id) {
@@ -354,35 +373,51 @@ export function clearDemoReports() {
   return current;
 }
 
+function sanitizeIsoDateForPg(val) {
+  const s = String(val || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return null;
+  return s;
+}
+
+function sanitizeNumberForPg(val, isInt = false) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = isInt ? parseInt(String(val), 10) : Number(String(val).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
 function toSupabaseRow(r) {
   return {
     id: r.id,
-    created_at: r.createdAt,
-    source: r.source,
-    nombre: r.nombre,
-    telefono: r.telefono,
-    fecha: r.fecha || null,
+    created_at: r.createdAt || new Date().toISOString(),
+    source: r.source || 'web',
+    nombre: r.nombre || '',
+    telefono: r.telefono || '',
+    fecha: sanitizeIsoDateForPg(r.fecha),
     hora: r.hora || null,
-    provincia: r.provincia,
-    localidad: r.localidad,
-    playa: r.playa,
-    latitud: r.latitud ? Number(r.latitud) : null,
-    longitud: r.longitud ? Number(r.longitud) : null,
-    direccion_viento: r.direccionViento,
-    intensidad_viento: r.intensidadViento,
-    claridad_agua: r.claridadAgua,
-    momento_marea: r.momentoMarea,
-    coeficiente: r.coeficiente ? Number(r.coeficiente) : null,
-    tecnica: r.tecnica,
-    cebo: r.cebo,
-    linea: r.linea,
-    anzuelo: r.anzuelo,
-    ejemplares: r.ejemplares,
-    sexo: r.sexo,
-    marca_visual: r.marcaVisual,
-    tamano: r.tamano,
-    devuelto: r.devuelto,
-    comentarios: r.comentarios,
+    provincia: r.provincia || '',
+    localidad: r.localidad || '',
+    playa: r.playa || '',
+    latitud: sanitizeNumberForPg(r.latitud, false),
+    longitud: sanitizeNumberForPg(r.longitud, false),
+    direccion_viento: r.direccionViento || '',
+    intensidad_viento: r.intensidadViento || '',
+    claridad_agua: r.claridadAgua || '',
+    momento_marea: r.momentoMarea || '',
+    coeficiente: sanitizeNumberForPg(r.coeficiente, true),
+    tecnica: r.tecnica || '',
+    cebo: r.cebo || '',
+    linea: r.linea || '',
+    anzuelo: r.anzuelo || '',
+    ejemplares: r.ejemplares || '',
+    sexo: r.sexo || '',
+    marca_visual: r.marcaVisual || '',
+    tamano: r.tamano || '',
+    devuelto: r.devuelto || '',
+    comentarios: r.comentarios || '',
     media_urls: (r.media || []).map((m) => m.originalUrl || m.remoteUrl).filter(Boolean),
   };
 }
