@@ -15,9 +15,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=4" />
+  <link rel="stylesheet" href="./css/styles.css?v=5" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -63,11 +63,14 @@
     <section id="view-form" class="view active">
       <div class="hero-banner">
         <div class="hero-copy">
-          <span class="pill-tag">Ciencia Ciudadana · Sin registro ni cuenta de Google</span>
-          <h1>Registra tu avistamiento o captura en menos de 1 minuto</h1>
+          <div class="hero-badges">
+            <span class="pill-tag iucn-tag"><i class="iucn-dot"></i> En Peligro Crítico · UICN</span>
+            <span class="pill-tag">Ciencia Ciudadana · Sin registro</span>
+          </div>
+          <h1>Aporta un registro científico en menos de 1 minuto</h1>
           <p>
-            Cada registro ayuda a proteger al pez guitarra (<em>Glaucostegus cemiculus</em>) en el Golfo de Cádiz.
-            <strong>El viento y la marea se calculan automáticamente</strong> al indicar fecha, hora y localidad.
+            Tu observación de <em>Glaucostegus cemiculus</em> ayuda a mapear zonas de cría y supervivencia en el Golfo de Cádiz.
+            <strong>La telemetría de viento y marea se calcula automáticamente</strong> desde tu ubicación y hora.
           </p>
         </div>
         <div class="hero-contact">
@@ -80,14 +83,48 @@
         </div>
       </div>
 
+      <!-- BARRA DE IMPACTO CIENTÍFICO EN VIVO -->
+      <div class="mission-strip" aria-label="Resumen del estudio en vivo">
+        <div class="mission-stat">
+          <span class="mission-code">REGISTROS</span>
+          <strong class="mission-val" id="mission-total">0</strong>
+          <span class="mission-sub">en base de datos</span>
+        </div>
+        <div class="mission-stat">
+          <span class="mission-code">EJEMPLARES</span>
+          <strong class="mission-val" id="mission-specimens">0</strong>
+          <span class="mission-sub">documentados</span>
+        </div>
+        <div class="mission-stat">
+          <span class="mission-code">SUPERVIVENCIA</span>
+          <strong class="mission-val mission-val-green" id="mission-released">0%</strong>
+          <span class="mission-sub">devueltos / vivos</span>
+        </div>
+        <div class="mission-stat">
+          <span class="mission-code">LITORAL</span>
+          <strong class="mission-val" id="mission-towns">25</strong>
+          <span class="mission-sub">municipios CA · HU</span>
+        </div>
+      </div>
+
+      <!-- PROGRESO DEL PROTOCOLO DE CAMPO -->
+      <div class="protocol-stepper" id="protocol-stepper" aria-label="Progreso del protocolo">
+        <div class="step-pill active" data-step="1"><span class="step-idx">01</span> Ubicación</div>
+        <div class="step-pill" data-step="2"><span class="step-idx">02</span> Meteo y Mar</div>
+        <div class="step-pill" data-step="3"><span class="step-idx">03</span> Biometría</div>
+        <div class="step-pill" data-step="4"><span class="step-idx">04</span> Evidencia</div>
+        <div class="step-pill" data-step="5"><span class="step-idx">05</span> Arte y Contacto</div>
+      </div>
+
       <form id="sighting-form" class="report-form" novalidate>
         <!-- BLOQUE 1: ESPACIO Y TIEMPO -->
-        <div class="form-card">
+        <div class="form-card protocol-card" data-protocol="1">
           <div class="card-head">
-            <span class="step-num">1</span>
+            <span class="step-num">01</span>
             <div>
-              <h2>¿Cuándo y dónde?</h2>
-              <p>Al completar estos datos calcularemos automáticamente el viento y la marea.</p>
+              <span class="protocol-kicker">PROTOCOLO 01 · GEOLOCALIZACIÓN Y FECHA</span>
+              <h2>¿Cuándo y dónde ocurrió el avistamiento?</h2>
+              <p>Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.</p>
             </div>
           </div>
 
@@ -137,22 +174,43 @@
         </div>
 
         <!-- BLOQUE 2: METEO Y MAR (AUTO-RELLENABLE) -->
-        <div class="form-card meteo-card">
+        <div class="form-card protocol-card meteo-card" data-protocol="2">
           <div class="card-head">
-            <span class="step-num">2</span>
+            <span class="step-num">02</span>
             <div class="card-head-flex">
               <div>
-                <h2>Meteo y Mar</h2>
-                <p>Calculado vía Open-Meteo (histórico/actual) + modelo astronómico de mareas.</p>
+                <span class="protocol-kicker">PROTOCOLO 02 · TELEMETRÍA METEO-OCEANOGRÁFICA</span>
+                <h2>Condiciones de Viento y Marea</h2>
+                <p>Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).</p>
               </div>
               <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm">
-                ⚡ Auto-calcular
+                ⚡ Recalcular
               </button>
             </div>
           </div>
 
-          <div id="meteo-status" class="meteo-status hidden"></div>
-          <div id="tide-preview" class="tide-preview hidden"></div>
+          <!-- CONSOLA OCEANOGRÁFICA EN VIVO -->
+          <div id="telemetry-console" class="telemetry-console">
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="tele-label">VIENTO</span>
+                <strong class="tele-value" id="tele-wind">—</strong>
+                <span class="tele-meta" id="tele-wind-sub">Esperando ubicación...</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="tele-label">MAREA</span>
+                <strong class="tele-value" id="tele-tide">—</strong>
+                <span class="tele-meta" id="tele-tide-sub">Modelo Golfo de Cádiz</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="tele-label">COEFICIENTE</span>
+                <strong class="tele-value tele-coef" id="tele-coef">—</strong>
+                <span class="tele-meta" id="tele-coef-sub">Escala 20–120</span>
+              </div>
+            </div>
+            <div id="meteo-status" class="meteo-status hidden"></div>
+            <div id="tide-preview" class="tide-preview hidden"></div>
+          </div>
 
           <div class="grid-2">
             <div class="field">
@@ -190,12 +248,13 @@
         </div>
 
         <!-- BLOQUE 3: DATOS DEL EJEMPLAR -->
-        <div class="form-card">
+        <div class="form-card protocol-card" data-protocol="3">
           <div class="card-head">
-            <span class="step-num">3</span>
+            <span class="step-num">03</span>
             <div>
+              <span class="protocol-kicker">PROTOCOLO 03 · BIOMETRÍA Y CONSERVACIÓN</span>
               <h2>Datos del ejemplar</h2>
-              <p>Toca las opciones rápidas para describir lo observado.</p>
+              <p>Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.</p>
             </div>
           </div>
 
@@ -229,15 +288,21 @@
             <div class="pill-group" id="f-devuelto-group"></div>
             <input type="hidden" id="f-devuelto" name="devuelto" />
           </div>
+
+          <div class="conservation-tip">
+            <span>🛡️</span>
+            <span><strong>Recomendación científica:</strong> si lo liberas, mantén el ejemplar en la orilla húmeda, evita cogerlo por las branquias y devuélvelo en menos de 2 minutos.</span>
+          </div>
         </div>
 
         <!-- BLOQUE 4: FOTOS Y VÍDEOS DIRECTOS -->
-        <div class="form-card">
+        <div class="form-card protocol-card" data-protocol="4">
           <div class="card-head">
-            <span class="step-num">4</span>
+            <span class="step-num">04</span>
             <div>
+              <span class="protocol-kicker">PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA</span>
               <h2>Fotos o vídeos (directo, sin cuenta de Google)</h2>
-              <p>Las fotos ayudan a confirmar especie, sexo y posibles marcas. Se comprimen automáticamente para enviar rápido desde la playa.</p>
+              <p>Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.</p>
             </div>
           </div>
 
@@ -251,12 +316,13 @@
         </div>
 
         <!-- BLOQUE 5: PESCA Y CONTACTO (OPCIONAL / RÁPIDO) -->
-        <div class="form-card">
+        <div class="form-card protocol-card" data-protocol="5">
           <div class="card-head">
-            <span class="step-num">5</span>
+            <span class="step-num">05</span>
             <div>
+              <span class="protocol-kicker">PROTOCOLO 05 · ARTE DE PESCA Y OBSERVADOR</span>
               <h2>Pesca, comentarios y contacto</h2>
-              <p>Opcional si ha sido un avistamiento sin pesca.</p>
+              <p>Opcional si ha sido un avistamiento sin pesca. Tus datos de contacto solo se usan para seguimiento científico.</p>
             </div>
           </div>
 
@@ -314,9 +380,13 @@
 
       <!-- CONFIRMACIÓN TRAS ENVIAR -->
       <div id="form-success" class="success-card hidden">
-        <div class="success-icon">✅</div>
-        <h2>¡Gracias por colaborar con Proyecto Glaucostegus!</h2>
-        <p id="success-summary">Tu registro se ha guardado correctamente.</p>
+        <div class="success-badge-row">
+          <span class="success-protocol-id" id="success-expedition-id">GLC-2026-0001</span>
+          <span class="success-verified">✓ REGISTRO CIENTÍFICO VALIDADO</span>
+        </div>
+        <h2>¡Gracias por tu contribución a la conservación de <em>Glaucostegus cemiculus</em>!</h2>
+        <p id="success-summary">Tu registro se ha incorporado al archivo del Golfo de Cádiz.</p>
+        <div id="success-telemetry-chips" class="success-telemetry-chips"></div>
         <div class="success-actions">
           <button type="button" id="btn-new-report" class="btn btn-primary">Registrar otro avistamiento</button>
           <button type="button" id="btn-go-admin" class="btn btn-outline">Ver en el Panel Científico</button>
@@ -492,6 +562,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=4"></script>
+  <script type="module" src="./js/app.js?v=5"></script>
 </body>
 </html>

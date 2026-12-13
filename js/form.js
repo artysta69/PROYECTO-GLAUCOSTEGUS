@@ -46,6 +46,15 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const calcBtn = document.getElementById('btn-calc-meteo');
   const meteoStatusEl = document.getElementById('meteo-status');
   const tidePreviewEl = document.getElementById('tide-preview');
+  const teleWindEl = document.getElementById('tele-wind');
+  const teleWindSubEl = document.getElementById('tele-wind-sub');
+  const teleTideEl = document.getElementById('tele-tide');
+  const teleTideSubEl = document.getElementById('tele-tide-sub');
+  const teleCoefEl = document.getElementById('tele-coef');
+  const teleCoefSubEl = document.getElementById('tele-coef-sub');
+  const stepperEl = document.getElementById('protocol-stepper');
+  const successIdEl = document.getElementById('success-expedition-id');
+  const successChipsEl = document.getElementById('success-telemetry-chips');
 
   const tecnicaEl = document.getElementById('f-tecnica');
   const ceboEl = document.getElementById('f-cebo');
@@ -104,6 +113,27 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   calcBtn.addEventListener('click', () => runAutoMeteo(true));
   gpsBtn.addEventListener('click', handleGpsQuickFill);
 
+  // Clic en el stepper para saltar suavemente a cada protocolo
+  stepperEl?.querySelectorAll('.step-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const card = form.querySelector(`[data-protocol="${pill.dataset.step}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Actualizar estado visual del stepper y consola al editar campos
+  form.addEventListener('input', updateProtocolProgress);
+  form.addEventListener('change', updateProtocolProgress);
+  form.addEventListener('click', (e) => {
+    if (e.target.closest('.pill-btn')) {
+      setTimeout(updateProtocolProgress, 0);
+    }
+  });
+  [dirVientoEl, intVientoEl, mareaEl, coefEl].forEach((el) => {
+    el.addEventListener('change', syncTelemetryConsoleFromFields);
+    el.addEventListener('input', syncTelemetryConsoleFromFields);
+  });
+
   // Subida directa de fotos/vídeos (clic + drag & drop)
   mediaInput.addEventListener('change', () => {
     if (mediaInput.files?.length) {
@@ -155,8 +185,21 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
 
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
-      const mediaMsg = savedMedia.length ? ` con ${savedMedia.length} archivo(s) multimedia` : '';
-      successSummary.textContent = `Registro guardado para ${report.playa} (${report.localidad}) el ${report.fecha}${mediaMsg}.`;
+      const expCode = `GLC-${(report.fecha || new Date().toISOString().slice(0, 10)).slice(0, 4)}-${String(Date.now()).slice(-4)}`;
+      if (successIdEl) successIdEl.textContent = expCode;
+      const mediaMsg = savedMedia.length ? ` con ${savedMedia.length} archivo(s) de evidencia` : '';
+      successSummary.textContent = `Registro incorporado para ${report.playa} (${report.localidad}) el ${report.fecha}${mediaMsg}.`;
+
+      if (successChipsEl) {
+        const chips = [
+          report.localidad ? `📍 ${report.playa}, ${report.localidad}` : '',
+          report.tamano ? `📏 ${report.ejemplares || 1} ej. · ${report.tamano}` : '',
+          report.direccionViento ? `🌬️ ${report.direccionViento}` : '',
+          report.coeficiente ? `🌊 Coef. ${report.coeficiente}${report.momentoMarea ? ` (${report.momentoMarea})` : ''}` : '',
+          report.devuelto ? `🛡️ ${report.devuelto}` : '',
+        ].filter(Boolean);
+        successChipsEl.innerHTML = chips.map((c) => `<span class="success-chip">${escapeHtml(c)}</span>`).join('');
+      }
 
       onReportSaved?.(report);
     } catch (err) {
@@ -377,9 +420,12 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       if (res.momentoMarea) mareaEl.value = res.momentoMarea;
       if (res.coeficiente) coefEl.value = res.coeficiente;
 
+      syncTelemetryConsoleFromFields(res.meta);
+      updateProtocolProgress();
+
       const windSummary =
         res.meta.windKmh !== null
-          ? `Viento: ${res.meta.windKmh.toFixed(1)} km/h (${res.meta.windDeg}°) → ${res.direccionViento}`
+          ? `Estación Open-Meteo${res.meta.usedExactGps ? ' (GPS exacto)' : ''}: ${res.meta.windKmh.toFixed(1)} km/h (${res.meta.windDeg}°)`
           : `Marea calculada (viento no disponible: ${res.meta.weatherError || 'sin datos'})`;
 
       showMeteoStatus(
@@ -392,8 +438,49 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       showMeteoStatus('warn', err.message || 'No se pudieron calcular los datos meteo.');
     } finally {
       calcBtn.disabled = false;
-      calcBtn.textContent = '⚡ Auto-calcular';
+      calcBtn.textContent = '⚡ Recalcular';
     }
+  }
+
+  function syncTelemetryConsoleFromFields(meta = null) {
+    if (teleWindEl) {
+      teleWindEl.textContent = dirVientoEl.value || '—';
+      if (meta && meta.windKmh !== null && meta.windKmh !== undefined) {
+        teleWindSubEl.textContent = `${meta.windKmh.toFixed(1)} km/h · ${intVientoEl.value || ''}`;
+      } else {
+        teleWindSubEl.textContent = intVientoEl.value || 'Selecciona ubicación o edita';
+      }
+    }
+    if (teleTideEl) {
+      teleTideEl.textContent = mareaEl.value || '—';
+      teleTideSubEl.textContent = meta?.tideInfo?.currentHeight
+        ? `Altura est. ${meta.tideInfo.currentHeight} m`
+        : 'Modelo Golfo de Cádiz';
+    }
+    if (teleCoefEl) {
+      const c = Number(coefEl.value);
+      teleCoefEl.textContent = coefEl.value || '—';
+      if (!Number.isNaN(c) && c > 0) {
+        teleCoefSubEl.textContent = c >= 85 ? 'Marea viva' : c <= 45 ? 'Marea muerta' : 'Marea media';
+      } else {
+        teleCoefSubEl.textContent = 'Escala 20–120';
+      }
+    }
+  }
+
+  function updateProtocolProgress() {
+    if (!stepperEl) return;
+    const stepDone = {
+      1: Boolean(fechaEl.value && localidadEl.value && playaEl.value.trim()),
+      2: Boolean(dirVientoEl.value || mareaEl.value || coefEl.value),
+      3: Boolean(document.getElementById('f-ejemplares').value && document.getElementById('f-tamano').value),
+      4: pendingFiles.length > 0,
+      5: Boolean(tecnicaEl.value || ceboEl.value || document.getElementById('f-comentarios').value.trim()),
+    };
+    stepperEl.querySelectorAll('.step-pill').forEach((pill) => {
+      const n = Number(pill.dataset.step);
+      pill.classList.toggle('done', Boolean(stepDone[n]));
+    });
   }
 
   function showMeteoStatus(type, text) {
@@ -430,8 +517,8 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       const mx = padX + (tideInfo.targetMinuteOfDay / 1440) * (w - padX * 2);
       const my = h - padY - ((tideInfo.currentHeight - minH) / span) * (h - padY * 2);
       markerSvg = `
-        <line x1="${mx.toFixed(1)}" y1="4" x2="${mx.toFixed(1)}" y2="${h - 4}" stroke="#0B2545" stroke-dasharray="3,3" stroke-width="1.4" />
-        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="#0E7C7B" stroke="#fff" stroke-width="2" />
+        <line x1="${mx.toFixed(1)}" y1="4" x2="${mx.toFixed(1)}" y2="${h - 4}" stroke="#E4BA6E" stroke-dasharray="3,3" stroke-width="1.5" />
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.8" fill="#E4BA6E" stroke="#0B1C29" stroke-width="2" />
       `;
     }
 
@@ -444,12 +531,12 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
 
     tidePreviewEl.innerHTML = `
       <div class="tide-preview-top">
-        <strong>Curva de marea estimada (Coef. ${tideInfo.coeficiente})</strong>
+        <strong>Curva de marea astronómica (Coef. ${tideInfo.coeficiente})</strong>
         <div class="tide-extrema-list">${extremaHtml}</div>
       </div>
       <svg class="tide-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Curva de marea del día">
-        <polygon points="${areaPts}" fill="rgba(14, 124, 123, 0.14)" />
-        <polyline points="${pts.join(' ')}" fill="none" stroke="#0E7C7B" stroke-width="2.4" stroke-linejoin="round" />
+        <polygon points="${areaPts}" fill="rgba(126, 227, 224, 0.16)" />
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#7EE3E0" stroke-width="2.4" stroke-linejoin="round" />
         ${markerSvg}
       </svg>
     `;
@@ -538,6 +625,8 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       document.getElementById(id).value = '';
     });
     setDefaultDateTime();
+    syncTelemetryConsoleFromFields();
+    updateProtocolProgress();
   }
 
   function showError(msg) {
