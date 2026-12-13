@@ -120,9 +120,45 @@ a:hover {
   animation: logoTextFade 0.7s ease-out both;
 }
 
-.brand-layer-fish {
+/* Contenedor de desplazamiento horizontal: 1 sola curva continua (sin saltos ni tirones) */
+.fish-swim-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   will-change: transform, opacity;
-  animation: fishSwimIn 2.2s cubic-bezier(0.22, 0.88, 0.28, 1) both;
+  animation: fishGlideIn 2.8s cubic-bezier(0.16, 0.88, 0.34, 1) both;
+}
+
+/* Ondulación suave de todo el cuerpo al avanzar por el agua */
+.fish-swim-body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 72% 72%;
+  will-change: transform;
+  animation: fishBodyGlide 2.8s ease-in-out both;
+}
+
+/* Segmentos solapados para movimiento realista de cuerpo y cola */
+.fish-seg {
+  will-change: transform;
+}
+
+.fish-seg-head {
+  clip-path: inset(0 0 0 52%);
+  transform-origin: 75% 74%;
+  animation: fishHeadWave 2.8s ease-in-out both;
+}
+
+.fish-seg-mid {
+  clip-path: inset(0 45% 0 25%);
+  transform-origin: 54% 74%;
+  animation: fishMidWave 2.8s ease-in-out both;
+}
+
+.fish-seg-tail {
+  clip-path: inset(0 72% 0 0);
+  transform-origin: 27% 72%;
+  animation: fishTailWave 2.8s ease-in-out both;
 }
 
 @keyframes logoTextFade {
@@ -136,36 +172,68 @@ a:hover {
   }
 }
 
-@keyframes fishSwimIn {
+/* 2 únicos keyframes = movimiento horizontal 100% fluido a 60fps */
+@keyframes fishGlideIn {
   0% {
     opacity: 0;
-    transform: translate3d(-65vw, 3px, 0) rotate(-2.5deg) scale(0.96);
+    transform: translate3d(-62vw, 0, 0);
   }
-  12% {
+  8% {
     opacity: 1;
-    transform: translate3d(-52vw, -4px, 0) rotate(2deg) scale(0.98);
-  }
-  32% {
-    transform: translate3d(-34vw, 4px, 0) rotate(-2deg) scale(1);
-  }
-  52% {
-    transform: translate3d(-18vw, -3.5px, 0) rotate(1.6deg) scale(1);
-  }
-  72% {
-    transform: translate3d(-6vw, 2px, 0) rotate(-1deg) scale(1);
-  }
-  88% {
-    transform: translate3d(-1vw, -1px, 0) rotate(0.4deg) scale(1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0);
   }
+}
+
+@keyframes fishBodyGlide {
+  0%   { transform: translate3d(0, 2px, 0) rotate(-1.4deg); }
+  16%  { transform: translate3d(0, -2.5px, 0) rotate(1.3deg); }
+  34%  { transform: translate3d(0, 2.2px, 0) rotate(-1.2deg); }
+  52%  { transform: translate3d(0, -1.8px, 0) rotate(1deg); }
+  70%  { transform: translate3d(0, 1.2px, 0) rotate(-0.6deg); }
+  86%  { transform: translate3d(0, -0.5px, 0) rotate(0.25deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes fishHeadWave {
+  0%   { transform: rotate(0.8deg); }
+  20%  { transform: rotate(-0.9deg); }
+  40%  { transform: rotate(0.8deg); }
+  60%  { transform: rotate(-0.6deg); }
+  80%  { transform: rotate(0.3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes fishMidWave {
+  0%   { transform: rotate(-2.2deg) skewY(1.2deg); }
+  18%  { transform: rotate(2.4deg) skewY(-1.4deg); }
+  36%  { transform: rotate(-2.1deg) skewY(1.1deg); }
+  54%  { transform: rotate(1.7deg) skewY(-0.9deg); }
+  72%  { transform: rotate(-1.1deg) skewY(0.5deg); }
+  88%  { transform: rotate(0.4deg) skewY(-0.2deg); }
+  100% { transform: rotate(0deg) skewY(0deg); }
+}
+
+@keyframes fishTailWave {
+  0%   { transform: rotate(5.2deg) scaleX(0.96); }
+  15%  { transform: rotate(-5.8deg) scaleX(1.03); }
+  31%  { transform: rotate(5.4deg) scaleX(0.96); }
+  47%  { transform: rotate(-4.5deg) scaleX(1.02); }
+  63%  { transform: rotate(3.2deg) scaleX(0.98); }
+  79%  { transform: rotate(-1.8deg) scaleX(1.01); }
+  91%  { transform: rotate(0.6deg) scaleX(1); }
+  100% { transform: rotate(0deg) scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-layer-text,
-  .brand-layer-fish {
+  .fish-swim-track,
+  .fish-swim-body,
+  .fish-seg-head,
+  .fish-seg-mid,
+  .fish-seg-tail {
     animation: none;
   }
 }

@@ -45,12 +45,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Permitir volver a ver la animación del pez guitarra al tocar el logo
   const logoStage = document.getElementById('brand-logo-stage');
-  const fishLayer = logoStage?.querySelector('.brand-layer-fish');
-  if (logoStage && fishLayer) {
+  if (logoStage) {
     logoStage.addEventListener('click', () => {
-      fishLayer.style.animation = 'none';
-      void fishLayer.offsetWidth;
-      fishLayer.style.animation = '';
+      const animatedNodes = logoStage.querySelectorAll(
+        '.fish-swim-track, .fish-swim-body, .fish-seg'
+      );
+      animatedNodes.forEach((el) => {
+        el.style.animation = 'none';
+      });
+      void logoStage.offsetWidth;
+      animatedNodes.forEach((el) => {
+        el.style.animation = '';
+      });
     });
   }
 
