@@ -1828,16 +1828,16 @@ textarea:focus {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
 .data-table th {
   text-align: left;
-  padding: 11px 14px;
+  padding: 10px 10px;
   background: rgba(11, 30, 45, 0.55);
   color: var(--gold);
   font-weight: 700;
-  font-size: 0.77rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   border-bottom: 1px solid var(--border);
@@ -1845,9 +1845,56 @@ textarea:focus {
 }
 
 .data-table td {
-  padding: 12px 14px;
+  padding: 10px 10px;
   border-bottom: 1px solid rgba(130, 206, 224, 0.14);
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+/* Proporciones limpias de columnas para evitar huecos vacíos */
+.data-table th:nth-child(1),
+.data-table td:nth-child(1) {
+  width: 96px;
+  white-space: nowrap;
+}
+
+.data-table th:nth-child(2),
+.data-table td:nth-child(2) {
+  width: 24%;
+}
+
+.data-table th:nth-child(3),
+.data-table td:nth-child(3) {
+  width: 16%;
+}
+
+.data-table th:nth-child(4),
+.data-table td:nth-child(4) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.data-table th:nth-child(5),
+.data-table td:nth-child(5) {
+  width: 16%;
+}
+
+.data-table th:nth-child(6),
+.data-table td:nth-child(6) {
+  width: 12%;
+  white-space: nowrap;
+}
+
+.data-table th:nth-child(7),
+.data-table td:nth-child(7) {
+  width: 14%;
+}
+
+.data-table th:nth-child(8),
+.data-table td:nth-child(8) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .data-table tbody tr:hover {
