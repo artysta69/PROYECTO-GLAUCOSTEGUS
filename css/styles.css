@@ -1,33 +1,35 @@
 /* Proyecto Glaucostegus — Diseño costero atlántico (móvil primero) */
 
 :root {
-  --navy: #0e2231;
-  --navy-mid: #143247;
-  --navy-light: #1c445f;
-  --gold: #d0a04a;
-  --gold-dark: #a67727;
-  --gold-soft: #fbf4e6;
-  --teal: #166678;
-  --teal-dark: #0f4c5a;
-  --teal-soft: #e3f1f4;
-  --ocean: #1b6588;
-  --sand: #dfe8ee;
-  --surface: #f9fbfd;
-  --field-bg: #edf3f7;
-  --pill-bg: #e4eef4;
-  --border: #c9d7e1;
-  --text: #122433;
-  --text-muted: #506475;
-  --danger: #c0392b;
-  --danger-soft: #fdecea;
-  --success: #167a4b;
-  --success-soft: #e5f5ec;
-  --amber: #a8620c;
-  --amber-soft: #fef4e6;
+  --navy: #0b1e2d;
+  --navy-mid: #113046;
+  --navy-light: #194561;
+  --gold: #d7a64c;
+  --gold-dark: #b6842f;
+  --gold-soft: rgba(215, 166, 76, 0.18);
+  --teal: #228499;
+  --teal-dark: #166273;
+  --teal-soft: rgba(126, 227, 224, 0.14);
+  --ocean: #7ee3e0;
+  --sand: #0f3a4f;
+  --surface: rgba(20, 70, 94, 0.88);
+  --surface-solid: #14465e;
+  --field-bg: #1b5a76;
+  --field-focus: #216b8a;
+  --pill-bg: #1b5975;
+  --border: rgba(130, 206, 224, 0.28);
+  --text: #eef7fa;
+  --text-muted: #b0d2df;
+  --danger: #ff7b6e;
+  --danger-soft: rgba(192, 57, 43, 0.26);
+  --success: #6ee7b7;
+  --success-soft: rgba(22, 122, 75, 0.28);
+  --amber: #fcd38d;
+  --amber-soft: rgba(180, 105, 14, 0.28);
   --radius: 14px;
   --radius-sm: 9px;
-  --shadow: 0 6px 24px rgba(14, 34, 49, 0.09);
-  --shadow-lg: 0 14px 38px rgba(14, 34, 49, 0.18);
+  --shadow: 0 8px 28px rgba(4, 15, 24, 0.32);
+  --shadow-lg: 0 14px 40px rgba(4, 15, 24, 0.45);
 }
 
 *,
@@ -579,9 +581,9 @@ a:hover {
 /* ===== AJUSTE MANUAL METEO COLAPSABLE ===== */
 .meteo-override {
   margin-top: 12px;
-  border: 1px dashed #9eb9c9;
+  border: 1px dashed rgba(130, 206, 224, 0.42);
   border-radius: var(--radius-sm);
-  background: #e9f1f6;
+  background: rgba(11, 30, 45, 0.38);
   padding: 9px 12px;
 }
 
@@ -589,7 +591,7 @@ a:hover {
   cursor: pointer;
   font-size: 0.83rem;
   font-weight: 600;
-  color: var(--navy);
+  color: #d8eff7;
   list-style: none;
   display: flex;
   align-items: center;
@@ -648,8 +650,8 @@ a:hover {
 }
 
 .size-slider-box {
-  background: #e9f1f6;
-  border: 1.5px solid #c2d3de;
+  background: var(--field-bg);
+  border: 1.5px solid rgba(130, 206, 224, 0.34);
   border-radius: var(--radius-sm);
   padding: 12px 14px 10px;
 }
@@ -660,7 +662,7 @@ a:hover {
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #b8d3da 0%, var(--teal) 50%, var(--navy) 100%);
+  background: linear-gradient(90deg, #52a4ba 0%, #7ee3e0 55%, var(--gold) 100%);
   outline: none;
   margin: 4px 0 8px;
   cursor: pointer;
@@ -705,7 +707,7 @@ a:hover {
 }
 
 .size-ticks span.active {
-  color: var(--navy);
+  color: var(--gold);
   font-weight: 800;
 }
 
@@ -722,10 +724,10 @@ a:hover {
   margin-top: 16px;
   padding: 11px 14px;
   border-radius: 10px;
-  background: #f2f7f5;
-  border: 1px solid #cde2d9;
+  background: rgba(22, 122, 75, 0.24);
+  border: 1px solid rgba(110, 231, 183, 0.35);
   font-size: 0.83rem;
-  color: #1c4c39;
+  color: #d6f7e8;
 }
 
 /* ===== CERTIFICADO / RECIBO CIENTÍFICO ===== */
@@ -995,12 +997,12 @@ a:hover {
   display: block;
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--navy);
+  color: #dff2f8;
   margin-bottom: 6px;
 }
 
 .req {
-  color: var(--danger);
+  color: var(--gold);
 }
 
 input[type="text"],
@@ -1013,22 +1015,34 @@ select,
 textarea {
   width: 100%;
   padding: 11px 13px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid rgba(130, 206, 224, 0.34);
   border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 0.96rem;
-  color: var(--text);
+  color: #ffffff;
   background: var(--field-bg);
+  color-scheme: dark;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(196, 226, 236, 0.65);
+}
+
+select option,
+select optgroup {
+  background: #0f3347;
+  color: #ffffff;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  background: #ffffff;
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(22, 102, 120, 0.16);
+  background: var(--field-focus);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(215, 166, 76, 0.22);
 }
 
 /* ===== PILL BUTTONS (TAP RÁPIDO MÓVIL) ===== */
@@ -1040,9 +1054,9 @@ textarea:focus {
 
 .pill-btn {
   appearance: none;
-  border: 1.5px solid #c2d3de;
+  border: 1.5px solid rgba(130, 206, 224, 0.34);
   background: var(--pill-bg);
-  color: var(--navy);
+  color: #eaf6fa;
   padding: 9px 14px;
   border-radius: 999px;
   font-family: inherit;
@@ -1053,15 +1067,16 @@ textarea:focus {
 }
 
 .pill-btn:hover {
-  border-color: var(--teal);
-  background: #d5e6ef;
+  border-color: var(--gold);
+  background: #226b8a;
 }
 
 .pill-btn.selected {
-  background: var(--navy);
-  color: #ffffff;
+  background: var(--gold);
+  color: var(--navy);
   border-color: var(--gold);
-  box-shadow: 0 3px 10px rgba(14, 34, 49, 0.28);
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(215, 166, 76, 0.32);
 }
 
 /* ===== METEO STATUS & TIDE SPARKLINE ===== */
@@ -1133,17 +1148,17 @@ textarea:focus {
   justify-content: center;
   text-align: center;
   padding: 26px 16px;
-  border: 2px dashed #89aec2;
+  border: 2px dashed rgba(126, 227, 224, 0.45);
   border-radius: var(--radius-sm);
-  background: #e9f1f6;
+  background: var(--field-bg);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 
 .dropzone:hover,
 .dropzone.dragover {
-  border-color: var(--teal);
-  background: var(--teal-soft);
+  border-color: var(--gold);
+  background: var(--field-focus);
 }
 
 .dropzone-icon {
@@ -1153,7 +1168,7 @@ textarea:focus {
 
 .dropzone-title {
   font-weight: 700;
-  color: var(--navy);
+  color: #ffffff;
   font-size: 0.95rem;
 }
 
@@ -1255,14 +1270,14 @@ textarea:focus {
 }
 
 .btn-outline {
-  background: #fff;
-  color: var(--navy);
-  border: 1.5px solid var(--border);
+  background: rgba(11, 30, 45, 0.45);
+  color: #eef7fa;
+  border: 1.5px solid rgba(130, 206, 224, 0.4);
 }
 
 .btn-outline:hover:not(:disabled) {
-  border-color: var(--navy);
-  background: #f6f8fb;
+  border-color: var(--gold);
+  background: rgba(11, 30, 45, 0.75);
 }
 
 .btn-ghost {
@@ -1271,14 +1286,14 @@ textarea:focus {
 }
 
 .btn-ghost:hover {
-  background: rgba(11, 37, 69, 0.06);
-  color: var(--navy);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 .btn-danger-outline {
-  background: #fff;
+  background: rgba(192, 57, 43, 0.16);
   color: var(--danger);
-  border: 1.5px solid rgba(192, 57, 43, 0.35);
+  border: 1.5px solid rgba(255, 123, 110, 0.45);
 }
 
 .btn-danger-outline:hover {
@@ -1338,8 +1353,18 @@ textarea:focus {
 }
 
 .success-card h2 {
-  color: var(--navy);
+  color: #ffffff;
   margin-bottom: 8px;
+}
+
+.success-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  color: #ffffff;
+  padding: 5px 11px;
+  border-radius: 8px;
 }
 
 .success-actions {
@@ -1405,7 +1430,7 @@ textarea:focus {
   display: block;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1.75rem;
-  color: var(--navy);
+  color: #ffffff;
   margin-top: 4px;
 }
 
@@ -1431,7 +1456,7 @@ textarea:focus {
 
 .backfill-col h3 {
   font-size: 1rem;
-  color: var(--navy);
+  color: #ffffff;
   margin-bottom: 5px;
 }
 
@@ -1482,7 +1507,7 @@ textarea:focus {
 .progress-bar {
   flex: 1;
   height: 10px;
-  background: #e6ecf2;
+  background: rgba(11, 30, 45, 0.55);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -1490,14 +1515,14 @@ textarea:focus {
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--teal), #1bb1a8);
+  background: linear-gradient(90deg, var(--gold), #7ee3e0);
   transition: width 0.15s;
 }
 
 .progress-text {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--navy);
+  color: #ffffff;
   white-space: nowrap;
 }
 
@@ -1513,7 +1538,7 @@ textarea:focus {
 .filter-bar select {
   padding: 9px 11px;
   font-size: 0.88rem;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--field-bg);
 }
 
 .filter-bar .btn-ghost {
@@ -1549,7 +1574,7 @@ textarea:focus {
 
 .map-card-head h3 {
   font-size: 1rem;
-  color: var(--navy);
+  color: #ffffff;
 }
 
 .map-legend {
@@ -1598,7 +1623,7 @@ textarea:focus {
 
 .table-card-head h3 {
   font-size: 1rem;
-  color: var(--navy);
+  color: #ffffff;
 }
 
 .table-responsive {
@@ -1614,8 +1639,8 @@ textarea:focus {
 .data-table th {
   text-align: left;
   padding: 11px 14px;
-  background: #f5f8fb;
-  color: var(--text-muted);
+  background: rgba(11, 30, 45, 0.55);
+  color: var(--gold);
   font-weight: 700;
   font-size: 0.77rem;
   text-transform: uppercase;
@@ -1626,17 +1651,17 @@ textarea:focus {
 
 .data-table td {
   padding: 12px 14px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid rgba(130, 206, 224, 0.14);
   vertical-align: top;
 }
 
 .data-table tbody tr:hover {
-  background: #f9fbfd;
+  background: rgba(11, 30, 45, 0.28);
 }
 
 .cell-main {
   font-weight: 600;
-  color: var(--navy);
+  color: #ffffff;
 }
 
 .cell-sub {
@@ -1693,7 +1718,8 @@ textarea:focus {
 
 .modal-dialog {
   position: relative;
-  background: #fff;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   width: 100%;
   max-width: 680px;
@@ -1706,6 +1732,8 @@ textarea:focus {
 
 .modal-head {
   padding: 16px 20px;
+  background: var(--navy);
+  color: #ffffff;
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -1724,8 +1752,8 @@ textarea:focus {
 }
 
 .btn-icon:hover {
-  background: #f0f4f8;
-  color: var(--navy);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .modal-body {
@@ -1739,7 +1767,7 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f9fbfd;
+  background: var(--navy);
 }
 
 .detail-grid {
@@ -1750,8 +1778,8 @@ textarea:focus {
 }
 
 .detail-item {
-  background: #f7f9fc;
-  border: 1px solid #e7edf4;
+  background: var(--field-bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 12px;
 }
@@ -1760,14 +1788,14 @@ textarea:focus {
   display: block;
   font-size: 0.74rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--gold);
   text-transform: uppercase;
 }
 
 .detail-item strong {
   display: block;
   font-size: 0.92rem;
-  color: var(--navy);
+  color: #ffffff;
   margin-top: 2px;
 }
 
