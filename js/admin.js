@@ -8,9 +8,10 @@ import {
   deleteReportById,
   clearDemoReports,
   getMediaRecord,
+  saveMediaFiles,
 } from './storage.js';
-import { parseExcelFile, exportReportsToExcel } from './excel.js';
-import { batchBackfillMeteoAndTide } from './meteo.js?v=22';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=23';
+import { batchBackfillMeteoAndTide } from './meteo.js?v=23';
 import { SightingsMap } from './map.js';
 
 export function initAdminDashboard({ onCountChange }) {
@@ -95,9 +96,12 @@ export function initAdminDashboard({ onCountChange }) {
     importFeedback.classList.remove('hidden');
 
     try {
-      const result = await parseExcelFile(file);
+      const result = await parseExcelFile(file, saveMediaFiles);
       allReports = mergeImportedReports(result.reports, replaceModeEl.checked);
-      importFeedback.textContent = `Importados ${result.totalRows} registros (${result.matchedColumns} columnas reconocidas). ${result.missingMeteoCount} sin datos completos de Meteo y Mar.`;
+      const photoNote = result.totalPhotosFound
+        ? ` · 📷 ${result.totalPhotosFound} foto(s)/enlace(s) detectados`
+        : '';
+      importFeedback.textContent = `Importados ${result.totalRows} registros (${result.matchedColumns} columnas reconocidas${photoNote}). ${result.missingMeteoCount} pendientes de Meteo y Mar.`;
       renderAll();
     } catch (err) {
       importFeedback.className = 'inline-feedback error';
@@ -347,11 +351,12 @@ export function initAdminDashboard({ onCountChange }) {
     // Cargar fotos/vídeos guardados en IndexedDB o URL remota
     if (r.media && r.media.length) {
       const mediaSection = document.getElementById('modal-media-section');
-      mediaSection.innerHTML = `<h4 style="margin:0 0 8px;color:#0B2545;">Fotos y vídeos adjuntos (${r.media.length})</h4><div class="detail-media-grid" id="modal-media-grid"></div>`;
+      mediaSection.innerHTML = `<h4 style="margin:0 0 8px;color:#d7a64c;">Fotos y vídeos adjuntos (${r.media.length})</h4><div class="detail-media-grid" id="modal-media-grid"></div>`;
       const grid = document.getElementById('modal-media-grid');
 
       for (const ref of r.media) {
         let src = ref.remoteUrl || '';
+        const openHref = ref.originalUrl || src;
         if (!src && ref.id) {
           const rec = await getMediaRecord(ref.id);
           if (rec?.blob) src = URL.createObjectURL(rec.blob);
@@ -360,7 +365,7 @@ export function initAdminDashboard({ onCountChange }) {
         const el =
           ref.kind === 'video'
             ? `<video src="${src}" controls playsinline></video>`
-            : `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${escapeHtml(ref.name)}" /></a>`;
+            : `<a href="${escapeHtml(openHref || src)}" target="_blank" rel="noopener" title="Abrir imagen original"><img src="${escapeHtml(src)}" alt="${escapeHtml(ref.name)}" loading="lazy" /></a>`;
         grid.insertAdjacentHTML('beforeend', el);
       }
     }

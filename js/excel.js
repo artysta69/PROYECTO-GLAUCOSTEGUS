@@ -1,5 +1,6 @@
 // Importación y exportación de Excel (.xlsx / .xls / .csv) con SheetJS
 // Mapeo flexible de cabeceras del Google Form histórico de Proyecto Glaucostegus
+// Soporta enlaces de Google Drive / URLs de fotos Y también imágenes incrustadas dentro de .xlsx
 
 import { EXCEL_COLUMNS, findLocalidad, normalizeText } from './data.js';
 
@@ -16,7 +17,7 @@ const HEADER_ALIASES = {
   longitud: ['LONGITUD', 'LON', 'LNG', 'GPS LON'],
   direccionViento: ['DIRECCION DEL VIENTO', 'VIENTO DIRECCION', 'DIR VIENTO'],
   intensidadViento: ['INTENSIDAD DEL VIENTO', 'FUERZA DEL VIENTO', 'VELOCIDAD DEL VIENTO', 'VIENTO'],
-  claridadAgua: ['CLARIDAD DEL AGUA', 'ESTADO DEL AGUA', 'VISIBILIDAD', 'TURBIDEZ'],
+  claridadAgua: ['CLARIDAD DEL AGUA', 'ESTADO DEL AGUA', 'ESTADO DEL MAR', 'VISIBILIDAD', 'TURBIDEZ', 'CLARIDAD'],
   momentoMarea: ['MOMENTO DE LA MAREA', 'ESTADO DE LA MAREA', 'MAREA'],
   coeficiente: ['COEFICIENTE', 'COEFICIENTE DE MAREA', 'COEF'],
   tecnica: ['TECNICA O ARTE EMPLEADO', 'TECNICA', 'ARTE', 'MODALIDAD', 'MODALIDAD DE PESCA'],
@@ -27,23 +28,224 @@ const HEADER_ALIASES = {
   sexo: ['SEXO'],
   marcaVisual: ['MARCA VISUAL', 'MARCADO', 'MARCA'],
   tamano: ['TAMANO APROXIMADO', 'TAMANO', 'TALLA', 'LONGITUD', 'TAMANO APROXIMADO*'],
-  devuelto: ['DEVUELTO AL MEDIO', 'DEVUELTO', 'ESTADO', 'LIBERADO'],
+  devuelto: ['DEVUELTO AL MEDIO', 'DEVUELTO', 'DEVOLUCION', 'LIBERADO', 'ESTADO DEL EJEMPLAR'],
   comentarios: ['COMENTARIOS', 'OBSERVACIONES', 'NOTAS'],
+  mediaUrls: [
+    'FOTOS / VIDEOS',
+    'FOTOS',
+    'FOTO',
+    'FOTOGRAFIA',
+    'FOTOGRAFIAS',
+    'IMAGEN',
+    'IMAGENES',
+    'VIDEO',
+    'VIDEOS',
+    'MULTIMEDIA',
+    'ARCHIVO',
+    'ARCHIVOS',
+    'ADJUNTAR',
+    'ENLACE FOTO',
+    'LINK FOTO',
+    'SUBIR FOTO',
+  ],
 };
 
 function matchHeaderToKey(rawHeader) {
   const norm = normalizeText(rawHeader).replace(/\*/g, '').replace(/\s+/g, ' ').trim();
   if (!norm) return null;
 
+  // 1. Primero buscar coincidencia EXACTA para evitar colisiones (ej. "ESTADO DEL AGUA" vs "ESTADO")
   for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
     for (const alias of aliases) {
       const aNorm = normalizeText(alias).replace(/\*/g, '').trim();
-      if (norm === aNorm || norm.startsWith(aNorm)) {
+      if (norm === aNorm) return key;
+    }
+  }
+
+  // 2. Después buscar coincidencia por prefijo (ej. "FOTOS O VIDEOS DE LA CAPTURA")
+  for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
+    for (const alias of aliases) {
+      const aNorm = normalizeText(alias).replace(/\*/g, '').trim();
+      if (aNorm.length >= 4 && (norm.startsWith(aNorm) || norm.includes(aNorm))) {
         return key;
       }
     }
   }
   return null;
+}
+
+/**
+ * Convierte enlaces de Google Drive (open?id=, file/d/ID/view) en URLs de miniatura visibles directamente en <img>,
+ * manteniendo también el enlace original para abrir a tamaño completo.
+ */
+function parseMediaUrlsFromCell(rawVal) {
+  if (!rawVal) return [];
+  const str = String(rawVal).trim();
+  if (!str) return [];
+
+  const matches = str.match(/https?:\/\/[^\s,;]+/gi) || [];
+  return matches.map((url, idx) => {
+    const cleanUrl = url.replace(/[)"'\]>]+$/, '');
+    let thumbUrl = cleanUrl;
+    let kind = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(cleanUrl) ? 'video' : 'image';
+
+    // Detectar ID de Google Drive
+    const driveMatch =
+      cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+      cleanUrl.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i) ||
+      cleanUrl.match(/drive\.google\.com\/uc\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+
+    if (driveMatch) {
+      const fileId = driveMatch[1];
+      thumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+      kind = 'image';
+    }
+
+    return {
+      name: `Foto Excel ${idx + 1}`,
+      kind,
+      remoteUrl: thumbUrl,
+      originalUrl: cleanUrl,
+    };
+  });
+}
+
+/**
+ * Extrae imágenes incrustadas directamente dentro de un archivo .xlsx (ZIP) y las asocia
+ * a su fila de datos (índice 0-based en rawRows) leyendo xl/drawings/drawing*.xml.
+ */
+async function extractEmbeddedXlsxImages(arrayBuffer) {
+  const imagesByDataRow = new Map();
+  if (typeof DecompressionStream === 'undefined') return imagesByDataRow;
+
+  try {
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+
+    // Verificar firma ZIP (PK\x03\x04)
+    if (bytes.length < 22 || view.getUint32(0, true) !== 0x04034b50) {
+      return imagesByDataRow;
+    }
+
+    // Buscar End of Central Directory (EOCD: 0x06054b50)
+    let eocdOffset = -1;
+    const minSearch = Math.max(0, bytes.length - 65557);
+    for (let i = bytes.length - 22; i >= minSearch; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) return imagesByDataRow;
+
+    const cdCount = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+
+    const entries = new Map();
+    let ptr = cdOffset;
+    const decoder = new TextDecoder('utf-8');
+
+    for (let i = 0; i < cdCount; i++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const compMethod = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+      entries.set(name, { compMethod, compSize, localHeaderOffset });
+      ptr += 46 + nameLen + extraLen + commentLen;
+    }
+
+    async function readEntryBytes(name) {
+      const e = entries.get(name);
+      if (!e) return null;
+      const lh = e.localHeaderOffset;
+      if (view.getUint32(lh, true) !== 0x04034b50) return null;
+      const nLen = view.getUint16(lh + 26, true);
+      const eLen = view.getUint16(lh + 28, true);
+      const start = lh + 30 + nLen + eLen;
+      const slice = bytes.subarray(start, start + e.compSize);
+
+      if (e.compMethod === 0) return slice;
+      if (e.compMethod === 8) {
+        const ds = new DecompressionStream('deflate-raw');
+        const stream = new Blob([slice]).stream().pipeThrough(ds);
+        const ab = await new Response(stream).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+      return null;
+    }
+
+    // Buscar archivos de dibujo (xl/drawings/drawing1.xml) y sus relaciones
+    const drawingFiles = Array.from(entries.keys()).filter((k) => /^xl\/drawings\/drawing\d+\.xml$/i.test(k));
+    for (const drawingPath of drawingFiles) {
+      const drawingBytes = await readEntryBytes(drawingPath);
+      if (!drawingBytes) continue;
+      const drawingXml = decoder.decode(drawingBytes);
+
+      const relsPath = drawingPath.replace('xl/drawings/', 'xl/drawings/_rels/') + '.rels';
+      const relsBytes = await readEntryBytes(relsPath);
+      if (!relsBytes) continue;
+      const relsXml = decoder.decode(relsBytes);
+
+      const rIdToTarget = new Map();
+      const relRegex = /<Relationship[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"/gi;
+      let rm;
+      while ((rm = relRegex.exec(relsXml)) !== null) {
+        rIdToTarget.set(rm[1], rm[2]);
+      }
+
+      // Parsear cada ancla (<xdr:twoCellAnchor> o <xdr:oneCellAnchor>) para saber fila + rId de la imagen
+      const anchorRegex = /<[^>]*CellAnchor[\s\S]*?<\/[^>]*CellAnchor>/gi;
+      let am;
+      while ((am = anchorRegex.exec(drawingXml)) !== null) {
+        const block = am[0];
+        const rowMatch = block.match(/<[^>]*from>[\s\S]*?<[^>]*row>(\d+)<\/[^>]*row>/i);
+        const embedMatch = block.match(/r:embed="([^"]+)"/i);
+        if (!rowMatch || !embedMatch) continue;
+
+        const excelRow0 = Number(rowMatch[1]); // fila 0 es cabecera, fila 1 -> rawRows[0]
+        const dataRowIdx = excelRow0 - 1;
+        if (dataRowIdx < 0) continue;
+
+        const target = rIdToTarget.get(embedMatch[1]);
+        if (!target) continue;
+
+        const mediaPath = target.startsWith('../')
+          ? `xl/${target.replace(/^\.\.\//, '')}`
+          : target.startsWith('/')
+            ? target.slice(1)
+            : `xl/drawings/${target}`;
+
+        const imgBytes = await readEntryBytes(mediaPath);
+        if (!imgBytes) continue;
+
+        const ext = (mediaPath.split('.').pop() || 'jpg').toLowerCase();
+        const mime =
+          ext === 'png'
+            ? 'image/png'
+            : ext === 'webp'
+              ? 'image/webp'
+              : ext === 'gif'
+                ? 'image/gif'
+                : 'image/jpeg';
+
+        // Convertir a File/Blob para guardarlo en IndexedDB
+        const fileName = mediaPath.split('/').pop() || `imagen-${dataRowIdx + 1}.${ext}`;
+        const fileObj = new File([imgBytes], fileName, { type: mime });
+
+        if (!imagesByDataRow.has(dataRowIdx)) imagesByDataRow.set(dataRowIdx, []);
+        imagesByDataRow.get(dataRowIdx).push(fileObj);
+      }
+    }
+  } catch (err) {
+    console.warn('No se pudieron extraer imágenes incrustadas del .xlsx:', err);
+  }
+
+  return imagesByDataRow;
 }
 
 /**
@@ -70,12 +272,10 @@ function parseExcelDate(val) {
   }
 
   const str = String(val).trim();
-  // YYYY-MM-DD
   const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
   if (isoMatch) {
     return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
   }
-  // DD/MM/YYYY o DD-MM-YYYY
   const esMatch = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
   if (esMatch) {
     const year = esMatch[3].length === 2 ? `20${esMatch[3]}` : esMatch[3];
@@ -112,9 +312,10 @@ function parseExcelTime(val) {
 }
 
 /**
- * Lee un archivo Excel/CSV y devuelve los registros normalizados + metadatos de importación.
+ * Lee un archivo Excel/CSV y devuelve los registros normalizados + metadatos de importación
+ * (incluyendo enlaces de fotos/Google Drive e imágenes incrustadas en .xlsx).
  */
-export async function parseExcelFile(file) {
+export async function parseExcelFile(file, saveMediaFn = null) {
   if (typeof window.XLSX === 'undefined') {
     throw new Error('La librería SheetJS (XLSX) no se ha cargado. Comprueba tu conexión.');
   }
@@ -129,24 +330,30 @@ export async function parseExcelFile(file) {
     throw new Error('El archivo Excel está vacío.');
   }
 
-  // Detectar correspondencia de cabeceras
+  // Extraer posibles imágenes incrustadas dentro del .xlsx
+  const embeddedImagesByRow = file.name.toLowerCase().endsWith('.xlsx')
+    ? await extractEmbeddedXlsxImages(buffer)
+    : new Map();
+
+  // Detectar correspondencia de cabeceras (permitiendo varias columnas de fotos si existen)
   const sampleHeaders = Object.keys(rawRows[0]);
   const columnMap = new Map();
-  const extraHeaders = [];
+  const usedKeys = new Set();
 
   for (const h of sampleHeaders) {
     const matchedKey = matchHeaderToKey(h);
-    if (matchedKey && !Array.from(columnMap.values()).includes(matchedKey)) {
+    if (matchedKey && (matchedKey === 'mediaUrls' || !usedKeys.has(matchedKey))) {
       columnMap.set(h, matchedKey);
-    } else {
-      extraHeaders.push(h);
+      usedKeys.add(matchedKey);
     }
   }
 
   const reports = [];
   let missingMeteoCount = 0;
+  let totalPhotosFound = 0;
 
-  rawRows.forEach((row, idx) => {
+  for (let idx = 0; idx < rawRows.length; idx++) {
+    const row = rawRows[idx];
     const rec = {
       id: `xls-${Date.now()}-${idx}`,
       createdAt: new Date().toISOString(),
@@ -183,12 +390,20 @@ export async function parseExcelFile(file) {
       const key = columnMap.get(header);
       if (!key) {
         if (val !== '' && val !== null && val !== undefined) {
-          rec.extraFields[header] = val instanceof Date ? parseExcelDate(val) : String(val);
+          const strVal = val instanceof Date ? parseExcelDate(val) : String(val).trim();
+          // Detectar URLs de fotos/Google Drive incluso en columnas con nombre no estándar
+          if (/https?:\/\/(drive\.google\.com|lh\d\.googleusercontent\.com|.*\.(jpg|jpeg|png|webp|mp4|mov))/i.test(strVal)) {
+            rec.media.push(...parseMediaUrlsFromCell(strVal));
+          } else {
+            rec.extraFields[header] = strVal;
+          }
         }
         continue;
       }
 
-      if (key === 'fecha') {
+      if (key === 'mediaUrls') {
+        rec.media.push(...parseMediaUrlsFromCell(val));
+      } else if (key === 'fecha') {
         rec.fecha = parseExcelDate(val);
       } else if (key === 'hora') {
         rec.hora = parseExcelTime(val);
@@ -199,11 +414,21 @@ export async function parseExcelFile(file) {
       }
     }
 
+    // Guardar imágenes incrustadas de esta fila en IndexedDB (si las hay)
+    const embeddedFiles = embeddedImagesByRow.get(idx);
+    if (embeddedFiles && embeddedFiles.length && saveMediaFn) {
+      try {
+        const savedRefs = await saveMediaFn(embeddedFiles);
+        rec.media.push(...savedRefs);
+      } catch (err) {
+        console.warn('No se pudieron guardar imágenes incrustadas de la fila', idx, err);
+      }
+    }
+
     // Normalizar localidad y provincia si es posible
     const matchedLoc = findLocalidad(rec.localidad) || findLocalidad(rec.playa);
     if (matchedLoc) {
-      if (!rec.localidad) rec.localidad = matchedLoc.name;
-      else rec.localidad = matchedLoc.name;
+      rec.localidad = matchedLoc.name;
       if (!rec.provincia) rec.provincia = matchedLoc.provincia;
     } else if (rec.provincia) {
       const pNorm = normalizeText(rec.provincia);
@@ -211,16 +436,17 @@ export async function parseExcelFile(file) {
       else if (pNorm.includes('HUELVA')) rec.provincia = 'HUELVA';
     }
 
-    // Saltar filas completamente vacías
     const hasContent = rec.fecha || rec.localidad || rec.playa || rec.nombre || rec.comentarios;
-    if (!hasContent) return;
+    if (!hasContent) continue;
 
-    if (!rec.direccionViento || !rec.intensidadViento || !rec.momentoMarea || !rec.coeficiente) {
+    if (rec.media.length) totalPhotosFound += rec.media.length;
+
+    if (!rec.direccionViento || !rec.intensidadViento || !rec.coeficiente || (rec.hora && !rec.momentoMarea)) {
       missingMeteoCount++;
     }
 
     reports.push(rec);
-  });
+  }
 
   return {
     reports,
@@ -228,6 +454,7 @@ export async function parseExcelFile(file) {
     totalRows: reports.length,
     matchedColumns: columnMap.size,
     missingMeteoCount,
+    totalPhotosFound,
   };
 }
 
@@ -239,7 +466,6 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
     throw new Error('La librería SheetJS (XLSX) no se ha cargado.');
   }
 
-  // Recopilar posibles columnas extra preservadas de una importación previa
   const extraKeys = new Set();
   for (const r of reports) {
     if (r.extraFields) {
@@ -253,7 +479,7 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
       out[col.header] = r[col.key] ?? '';
     }
     out['FOTOS / VIDEOS'] = (r.media || [])
-      .map((m) => m.remoteUrl || m.name)
+      .map((m) => m.originalUrl || m.remoteUrl || m.name)
       .filter(Boolean)
       .join(', ');
     for (const ek of extraKeys) {
@@ -264,7 +490,6 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
 
   const worksheet = window.XLSX.utils.json_to_sheet(rows);
 
-  // Ajustar anchos de columna para lectura cómoda
   const colWidths = EXCEL_COLUMNS.map((c) => ({
     wch: Math.max(c.header.length + 2, c.key === 'comentarios' ? 38 : 18),
   }));
