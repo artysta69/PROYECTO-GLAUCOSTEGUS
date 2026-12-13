@@ -43,6 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   });
 
+  // Permitir volver a ver la animación del pez guitarra al tocar el logo
+  const logoStage = document.getElementById('brand-logo-stage');
+  const fishLayer = logoStage?.querySelector('.brand-layer-fish');
+  if (logoStage && fishLayer) {
+    logoStage.addEventListener('click', () => {
+      fishLayer.style.animation = 'none';
+      void fishLayer.offsetWidth;
+      fishLayer.style.animation = '';
+    });
+  }
+
   // Permitir abrir directamente el panel con #admin
   if (window.location.hash === '#admin') {
     switchView('admin');
