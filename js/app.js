@@ -1,7 +1,7 @@
 // Punto de entrada de Proyecto Glaucostegus
 
 import { initPublicForm } from './form.js?v=26';
-import { initAdminDashboard } from './admin.js?v=26';
+import { initAdminDashboard } from './admin.js?v=28';
 import { loadReports } from './storage.js?v=26';
 import { normalizeText } from './data.js?v=26';
 import { SightingsMap } from './map.js?v=26';

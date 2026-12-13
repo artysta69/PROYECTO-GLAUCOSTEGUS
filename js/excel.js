@@ -6,8 +6,8 @@ import { EXCEL_COLUMNS, findLocalidad, normalizeText } from './data.js';
 
 // Alias aceptados para cada columna canónica (todos en mayúsculas sin tildes)
 const HEADER_ALIASES = {
-  nombre: ['NOMBRE', 'NOMBRE Y APELLIDOS', 'PESCADOR', 'OBSERVADOR'],
-  telefono: ['TELEFONO DE CONTACTO', 'TELEFONO', 'TLF', 'MOVIL', 'CONTACTO', 'WHATSAPP'],
+  nombre: ['NOMBRE', 'NOMBRE Y APELLIDOS', 'CONTACTO', 'PESCADOR', 'OBSERVADOR'],
+  telefono: ['TELEFONO DE CONTACTO', 'TELEFONO', 'TLF', 'MOVIL', 'WHATSAPP'],
   fecha: ['FECHA', 'DIA', 'FECHA DE CAPTURA', 'FECHA DEL AVISTAMIENTO'],
   hora: ['HORA', 'HORA APROXIMADA', 'HORA DE CAPTURA'],
   provincia: ['PROVINCIA'],
@@ -403,6 +403,27 @@ export async function parseExcelFile(file, saveMediaFn = null) {
 
       if (key === 'mediaUrls') {
         rec.media.push(...parseMediaUrlsFromCell(val));
+      } else if (key === 'nombre') {
+        const raw = val === null || val === undefined ? '' : String(val).trim();
+        // Si la columna CONTACTO contiene un teléfono o "NOMBRE 600123456", separarlo inteligentemente
+        const phoneMatch = raw.match(/(?:\+?\d[\d\s\-().]{6,}\d)/);
+        if (phoneMatch) {
+          const phone = phoneMatch[0].trim();
+          const namePart = raw.replace(phoneMatch[0], '').replace(/[-–—/|,]+$/g, '').trim();
+          if (namePart) rec.nombre = namePart;
+          if (!rec.telefono) rec.telefono = phone;
+        } else {
+          rec.nombre = raw;
+        }
+      } else if (key === 'telefono') {
+        const raw = val === null || val === undefined ? '' : String(val).trim();
+        // Si en TELEFONO venía un nombre sin dígitos, moverlo a NOMBRE
+        const digitCount = (raw.match(/\d/g) || []).length;
+        if (raw && digitCount < 5 && !rec.nombre) {
+          rec.nombre = raw;
+        } else {
+          rec.telefono = raw;
+        }
       } else if (key === 'fecha') {
         rec.fecha = parseExcelDate(val);
       } else if (key === 'hora') {
@@ -429,7 +450,13 @@ export async function parseExcelFile(file, saveMediaFn = null) {
     const matchedLoc = findLocalidad(rec.localidad) || findLocalidad(rec.playa);
     if (matchedLoc) {
       rec.localidad = matchedLoc.name;
-      if (!rec.provincia) rec.provincia = matchedLoc.provincia;
+      // Si provincia está vacía o tiene erróneamente un nombre de localidad (ej. "EL PUERTO DE SANTA MARÍA"), corregirla
+      const pNorm = normalizeText(rec.provincia);
+      if (!pNorm || (pNorm !== 'CADIZ' && pNorm !== 'HUELVA')) {
+        rec.provincia = matchedLoc.provincia;
+      } else {
+        rec.provincia = pNorm === 'CADIZ' ? 'CÁDIZ' : 'HUELVA';
+      }
     } else if (rec.provincia) {
       const pNorm = normalizeText(rec.provincia);
       if (pNorm.includes('CADIZ')) rec.provincia = 'CÁDIZ';
@@ -490,10 +517,22 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
 
   const worksheet = window.XLSX.utils.json_to_sheet(rows);
 
+  const customWidths = {
+    nombre: 24,
+    telefono: 20,
+    fecha: 13,
+    hora: 10,
+    provincia: 14,
+    localidad: 26,
+    playa: 28,
+    direccionViento: 20,
+    intensidadViento: 26,
+    comentarios: 40,
+  };
   const colWidths = EXCEL_COLUMNS.map((c) => ({
-    wch: Math.max(c.header.length + 2, c.key === 'comentarios' ? 38 : 18),
+    wch: customWidths[c.key] || Math.max(c.header.length + 2, 18),
   }));
-  colWidths.push({ wch: 24 });
+  colWidths.push({ wch: 28 });
   worksheet['!cols'] = colWidths;
 
   const workbook = window.XLSX.utils.book_new();
