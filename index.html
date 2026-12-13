@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=15" />
+  <link rel="stylesheet" href="./css/styles.css?v=16" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -42,21 +42,58 @@
         </div>
       </div>
 
-      <nav class="main-nav" aria-label="Navegación principal">
-        <button type="button" class="nav-tab active" data-view="form" id="nav-form">
-          <span class="nav-icon">📝</span>
-          <span>Reportar</span>
+      <div class="topbar-right">
+        <nav class="main-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-tab active" data-view="form" id="nav-form">
+            <span class="nav-icon">📝</span>
+            <span data-i18n="navForm">Reportar</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="map" id="nav-map">
+            <span class="nav-icon">🗺️</span>
+            <span data-i18n="navMap">Mapa</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
+            <span class="nav-icon" id="nav-admin-icon">🔒</span>
+            <span data-i18n="navAdmin">Admin</span>
+            <span class="nav-badge hidden" id="nav-count-badge">0</span>
+          </button>
+        </nav>
+
+        <!-- Selector de idioma ES / EN con banderas España y EE.UU. -->
+        <button
+          type="button"
+          id="lang-toggle"
+          class="lang-switch"
+          role="switch"
+          aria-checked="false"
+          aria-label="Cambiar idioma / Switch language (Español / English)"
+          title="Español / English (US)"
+        >
+          <svg class="flag-icon flag-es" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
+            <rect width="24" height="16" rx="2" fill="#AA151B"/>
+            <rect y="4" width="24" height="8" fill="#F1BF00"/>
+            <rect x="5" y="6" width="3" height="4" rx="0.5" fill="#AA151B"/>
+          </svg>
+          <span class="lang-track"><span class="lang-knob"></span></span>
+          <svg class="flag-icon flag-us" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
+            <rect width="24" height="16" rx="2" fill="#B22234"/>
+            <rect y="2" width="24" height="1.5" fill="#FFFFFF"/>
+            <rect y="5" width="24" height="1.5" fill="#FFFFFF"/>
+            <rect y="8" width="24" height="1.5" fill="#FFFFFF"/>
+            <rect y="11" width="24" height="1.5" fill="#FFFFFF"/>
+            <rect y="14" width="24" height="1.5" fill="#FFFFFF"/>
+            <rect width="10.5" height="9" fill="#3C3B6E"/>
+            <circle cx="2.3" cy="2" r="0.7" fill="#FFFFFF"/>
+            <circle cx="5.2" cy="2" r="0.7" fill="#FFFFFF"/>
+            <circle cx="8.1" cy="2" r="0.7" fill="#FFFFFF"/>
+            <circle cx="3.7" cy="4.4" r="0.7" fill="#FFFFFF"/>
+            <circle cx="6.6" cy="4.4" r="0.7" fill="#FFFFFF"/>
+            <circle cx="2.3" cy="6.8" r="0.7" fill="#FFFFFF"/>
+            <circle cx="5.2" cy="6.8" r="0.7" fill="#FFFFFF"/>
+            <circle cx="8.1" cy="6.8" r="0.7" fill="#FFFFFF"/>
+          </svg>
         </button>
-        <button type="button" class="nav-tab" data-view="map" id="nav-map">
-          <span class="nav-icon">🗺️</span>
-          <span>Mapa</span>
-        </button>
-        <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
-          <span class="nav-icon" id="nav-admin-icon">🔒</span>
-          <span>Admin</span>
-          <span class="nav-badge hidden" id="nav-count-badge">0</span>
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -68,11 +105,11 @@
       <div class="hero-banner">
         <div class="hero-copy">
           <div class="hero-badges">
-            <span class="pill-tag iucn-tag"><i class="iucn-dot"></i> En Peligro Crítico · UICN</span>
-            <span class="pill-tag">Ciencia Ciudadana · Sin registro</span>
+            <span class="pill-tag iucn-tag"><i class="iucn-dot"></i> <span data-i18n="heroIucn">En Peligro Crítico · UICN</span></span>
+            <span class="pill-tag" data-i18n="heroCitizen">Ciencia Ciudadana · Sin registro</span>
           </div>
-          <h1>Aporta un registro científico en menos de 1 minuto</h1>
-          <p>
+          <h1 data-i18n="heroTitle">Aporta un registro científico en menos de 1 minuto</h1>
+          <p data-i18n-html="heroDesc">
             Tu observación de <em>Glaucostegus cemiculus</em> ayuda a mapear zonas de cría y supervivencia en el Golfo de Cádiz.
             <strong>La telemetría de viento y marea se calcula automáticamente</strong> desde tu ubicación y hora.
           </p>
@@ -90,24 +127,24 @@
       <!-- BARRA DE IMPACTO CIENTÍFICO EN VIVO -->
       <div class="mission-strip" aria-label="Resumen del estudio en vivo">
         <div class="mission-stat">
-          <span class="mission-code">REGISTROS</span>
+          <span class="mission-code" data-i18n="statRecords">REGISTROS</span>
           <strong class="mission-val" id="mission-total">0</strong>
-          <span class="mission-sub">en base de datos</span>
+          <span class="mission-sub" data-i18n="statRecordsSub">en base de datos</span>
         </div>
         <div class="mission-stat">
-          <span class="mission-code">EJEMPLARES</span>
+          <span class="mission-code" data-i18n="statSpecimens">EJEMPLARES</span>
           <strong class="mission-val" id="mission-specimens">0</strong>
-          <span class="mission-sub">documentados</span>
+          <span class="mission-sub" data-i18n="statSpecimensSub">documentados</span>
         </div>
         <div class="mission-stat">
-          <span class="mission-code">SUPERVIVENCIA</span>
+          <span class="mission-code" data-i18n="statSurvival">SUPERVIVENCIA</span>
           <strong class="mission-val mission-val-green" id="mission-released">0%</strong>
-          <span class="mission-sub">devueltos / vivos</span>
+          <span class="mission-sub" data-i18n="statSurvivalSub">devueltos / vivos</span>
         </div>
         <div class="mission-stat">
-          <span class="mission-code">LITORAL</span>
+          <span class="mission-code" data-i18n="statCoast">LITORAL</span>
           <strong class="mission-val" id="mission-towns">25</strong>
-          <span class="mission-sub">municipios CA · HU</span>
+          <span class="mission-sub" data-i18n="statCoastSub">municipios CA · HU</span>
         </div>
       </div>
 
@@ -117,16 +154,16 @@
           <div class="card-head">
             <span class="step-num">01</span>
             <div>
-              <span class="protocol-kicker">PROTOCOLO 01 · GEOLOCALIZACIÓN Y FECHA</span>
-              <h2>¿Cuándo y dónde ocurrió el avistamiento?</h2>
-              <p>Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.</p>
+              <span class="protocol-kicker" data-i18n="p1Kicker">PROTOCOLO 01 · GEOLOCALIZACIÓN Y FECHA</span>
+              <h2 data-i18n="p1Title">¿Cuándo y dónde ocurrió el avistamiento?</h2>
+              <p data-i18n="p1Sub">Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.</p>
             </div>
           </div>
 
           <div class="gps-bar">
             <button type="button" id="btn-gps-locate" class="btn btn-gps">
               <span>📍</span>
-              <span>Usar mi ubicación GPS y hora actual</span>
+              <span data-i18n="gpsBtn">Usar mi ubicación GPS y hora actual</span>
             </button>
             <div id="gps-status" class="gps-status hidden"></div>
             <input type="hidden" id="f-latitud" name="latitud" />
@@ -135,17 +172,17 @@
 
           <div class="grid-2 grid-2-mobile">
             <div class="field">
-              <label for="f-fecha">Fecha <span class="req">*</span></label>
+              <label for="f-fecha"><span data-i18n="lblFecha">Fecha</span> <span class="req">*</span></label>
               <input type="date" id="f-fecha" name="fecha" required />
             </div>
             <div class="field">
-              <label for="f-hora">Hora aprox.</label>
+              <label for="f-hora" data-i18n="lblHora">Hora aprox.</label>
               <input type="time" id="f-hora" name="hora" />
             </div>
           </div>
 
           <div class="field">
-            <label>Provincia</label>
+            <label data-i18n="lblProvincia">Provincia</label>
             <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia">
               <button type="button" class="pill-btn" data-value="CÁDIZ">CÁDIZ</button>
               <button type="button" class="pill-btn" data-value="HUELVA">HUELVA</button>
@@ -155,13 +192,13 @@
 
           <div class="grid-2">
             <div class="field">
-              <label for="f-localidad">Localidad <span class="req">*</span></label>
+              <label for="f-localidad"><span data-i18n="lblLocalidad">Localidad</span> <span class="req">*</span></label>
               <select id="f-localidad" name="localidad" required>
                 <option value="">Selecciona una localidad...</option>
               </select>
             </div>
             <div class="field">
-              <label for="f-playa-select">Nombre de la playa <span class="req">*</span></label>
+              <label for="f-playa-select"><span data-i18n="lblPlaya">Nombre de la playa</span> <span class="req">*</span></label>
               <select id="f-playa-select">
                 <option value="">Selecciona primero una localidad...</option>
               </select>
@@ -170,6 +207,7 @@
                 id="f-playa"
                 name="playa"
                 class="playa-custom-input hidden"
+                data-i18n-placeholder="phPlayaCustom"
                 placeholder="Escribe el nombre de la playa o zona..."
                 required
               />
@@ -183,11 +221,11 @@
             <span class="step-num">02</span>
             <div class="card-head-flex">
               <div>
-                <span class="protocol-kicker">PROTOCOLO 02 · TELEMETRÍA METEO-OCEANOGRÁFICA</span>
-                <h2>Condiciones de Viento y Marea</h2>
-                <p>Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).</p>
+                <span class="protocol-kicker" data-i18n="p2Kicker">PROTOCOLO 02 · TELEMETRÍA METEO-OCEANOGRÁFICA</span>
+                <h2 data-i18n="p2Title">Condiciones de Viento y Marea</h2>
+                <p data-i18n="p2Sub">Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).</p>
               </div>
-              <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm">
+              <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm" data-i18n="btnRecalc">
                 ⚡ Recalcular
               </button>
             </div>
@@ -197,17 +235,17 @@
           <div id="telemetry-console" class="telemetry-console">
             <div class="telemetry-grid">
               <div class="telemetry-cell">
-                <span class="tele-label">VIENTO</span>
+                <span class="tele-label" data-i18n="teleWind">VIENTO</span>
                 <strong class="tele-value" id="tele-wind">—</strong>
                 <span class="tele-meta" id="tele-wind-sub">Esperando ubicación...</span>
               </div>
               <div class="telemetry-cell">
-                <span class="tele-label">MAREA</span>
+                <span class="tele-label" data-i18n="teleTide">MAREA</span>
                 <strong class="tele-value" id="tele-tide">—</strong>
                 <span class="tele-meta" id="tele-tide-sub">Modelo Golfo de Cádiz</span>
               </div>
               <div class="telemetry-cell">
-                <span class="tele-label">COEFICIENTE</span>
+                <span class="tele-label" data-i18n="teleCoef">COEFICIENTE</span>
                 <strong class="tele-value tele-coef" id="tele-coef">—</strong>
                 <span class="tele-meta" id="tele-coef-sub">Escala 20–120</span>
               </div>
@@ -217,24 +255,24 @@
           </div>
 
           <div class="field">
-            <label for="f-claridad">Claridad del agua</label>
+            <label for="f-claridad" data-i18n="lblClaridad">Claridad del agua</label>
             <select id="f-claridad" name="claridadAgua">
               <option value="">Sin especificar</option>
             </select>
           </div>
 
           <details class="meteo-override">
-            <summary>✏️ Ajustar manualmente viento y marea (opcional)</summary>
+            <summary data-i18n="meteoOverrideSummary">✏️ Ajustar manualmente viento y marea (opcional)</summary>
             <div class="meteo-override-body">
               <div class="grid-2">
                 <div class="field">
-                  <label for="f-dir-viento">Dirección del viento</label>
+                  <label for="f-dir-viento" data-i18n="lblDirViento">Dirección del viento</label>
                   <select id="f-dir-viento" name="direccionViento">
                     <option value="">Sin especificar</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="f-int-viento">Intensidad del viento</label>
+                  <label for="f-int-viento" data-i18n="lblIntViento">Intensidad del viento</label>
                   <select id="f-int-viento" name="intensidadViento">
                     <option value="">Sin especificar</option>
                   </select>
@@ -243,13 +281,13 @@
 
               <div class="grid-2">
                 <div class="field">
-                  <label for="f-marea">Momento de la marea</label>
+                  <label for="f-marea" data-i18n="lblMarea">Momento de la marea</label>
                   <select id="f-marea" name="momentoMarea">
                     <option value="">Sin especificar</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="f-coeficiente">Coeficiente (20–120)</label>
+                  <label for="f-coeficiente" data-i18n="lblCoef">Coeficiente (20–120)</label>
                   <input type="number" id="f-coeficiente" name="coeficiente" min="20" max="120" placeholder="Ej. 78" />
                 </div>
               </div>
@@ -262,21 +300,21 @@
           <div class="card-head">
             <span class="step-num">03</span>
             <div>
-              <span class="protocol-kicker">PROTOCOLO 03 · BIOMETRÍA Y CONSERVACIÓN</span>
-              <h2>Datos del ejemplar</h2>
-              <p>Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.</p>
+              <span class="protocol-kicker" data-i18n="p3Kicker">PROTOCOLO 03 · BIOMETRÍA Y CONSERVACIÓN</span>
+              <h2 data-i18n="p3Title">Datos del ejemplar</h2>
+              <p data-i18n="p3Sub">Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.</p>
             </div>
           </div>
 
           <div class="field">
-            <label>Número de ejemplares <span class="req">*</span></label>
+            <label><span data-i18n="lblEjemplares">Número de ejemplares</span> <span class="req">*</span></label>
             <div class="pill-group" id="f-ejemplares-group"></div>
             <input type="hidden" id="f-ejemplares" name="ejemplares" required />
           </div>
 
           <div class="field">
             <div class="slider-label-row">
-              <label for="f-tamano-slider">Tamaño aproximado <span class="req">*</span></label>
+              <label for="f-tamano-slider"><span data-i18n="lblTamano">Tamaño aproximado</span> <span class="req">*</span></label>
               <span class="size-readout" id="size-readout">80-100 cm · Juvenil / Subadulto</span>
             </div>
             <div class="size-slider-box">
@@ -295,26 +333,26 @@
 
           <div class="grid-2">
             <div class="field">
-              <label>Sexo</label>
+              <label data-i18n="lblSexo">Sexo</label>
               <div class="pill-group" id="f-sexo-group"></div>
               <input type="hidden" id="f-sexo" name="sexo" />
             </div>
             <div class="field">
-              <label>¿Tiene marca visual?</label>
+              <label data-i18n="lblMarca">¿Tiene marca visual?</label>
               <div class="pill-group" id="f-marca-group"></div>
               <input type="hidden" id="f-marca" name="marcaVisual" />
             </div>
           </div>
 
           <div class="field">
-            <label>Devuelto al medio</label>
+            <label data-i18n="lblDevuelto">Devuelto al medio</label>
             <div class="pill-group" id="f-devuelto-group"></div>
             <input type="hidden" id="f-devuelto" name="devuelto" />
           </div>
 
           <div class="conservation-tip">
             <span>🛡️</span>
-            <span><strong>Recomendación científica:</strong> si lo liberas, mantén el ejemplar en la orilla húmeda, evita cogerlo por las branquias y devuélvelo en menos de 2 minutos.</span>
+            <span data-i18n-html="conservationTip"><strong>Recomendación científica:</strong> si lo liberas, mantén el ejemplar en la orilla húmeda, evita cogerlo por las branquias y devuélvelo en menos de 2 minutos.</span>
           </div>
         </div>
 
@@ -323,9 +361,9 @@
           <div class="card-head">
             <span class="step-num">04</span>
             <div>
-              <span class="protocol-kicker">PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA</span>
-              <h2>Fotos o vídeos</h2>
-              <p>Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.</p>
+              <span class="protocol-kicker" data-i18n="p4Kicker">PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA</span>
+              <h2 data-i18n="p4Title">Fotos o vídeos</h2>
+              <p data-i18n="p4Sub">Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.</p>
             </div>
           </div>
 
@@ -333,8 +371,8 @@
             <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
             <div class="dropzone-icon">📷</div>
             <div class="dropzone-copy">
-              <div class="dropzone-title">Toca para hacer foto/vídeo o seleccionar archivos</div>
-              <div class="dropzone-sub">JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
+              <div class="dropzone-title" data-i18n="dropTitle">Toca para hacer foto/vídeo o seleccionar archivos</div>
+              <div class="dropzone-sub" data-i18n="dropSub">JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
             </div>
           </label>
           <div id="media-preview-grid" class="media-preview-grid"></div>
@@ -345,21 +383,21 @@
           <div class="card-head">
             <span class="step-num">05</span>
             <div>
-              <span class="protocol-kicker">PROTOCOLO 05 · ARTE DE PESCA Y OBSERVADOR</span>
-              <h2>Pesca, comentarios y contacto</h2>
-              <p>Opcional si ha sido un avistamiento sin pesca. Tus datos de contacto solo se usan para seguimiento científico.</p>
+              <span class="protocol-kicker" data-i18n="p5Kicker">PROTOCOLO 05 · ARTE DE PESCA Y OBSERVADOR</span>
+              <h2 data-i18n="p5Title">Pesca, comentarios y contacto</h2>
+              <p data-i18n="p5Sub">Opcional si ha sido un avistamiento sin pesca. Tus datos de contacto solo se usan para seguimiento científico.</p>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="f-tecnica">Técnica o arte empleado</label>
+              <label for="f-tecnica" data-i18n="lblTecnica">Técnica o arte empleado</label>
               <select id="f-tecnica" name="tecnica">
                 <option value="">Sin especificar</option>
               </select>
             </div>
             <div class="field">
-              <label for="f-cebo">Cebo usado</label>
+              <label for="f-cebo" data-i18n="lblCebo">Cebo usado</label>
               <select id="f-cebo" name="cebo">
                 <option value="">Sin especificar</option>
               </select>
@@ -368,27 +406,27 @@
 
           <div class="grid-2">
             <div class="field">
-              <label for="f-linea">Diámetro/tipo de línea y gameta usado</label>
-              <input type="text" id="f-linea" name="linea" placeholder="Ej. Trenzado 0.20 + fluoro 0.40 mm" />
+              <label for="f-linea" data-i18n="lblLinea">Diámetro/tipo de línea y gameta usado</label>
+              <input type="text" id="f-linea" name="linea" data-i18n-placeholder="phLinea" placeholder="Ej. Trenzado 0.20 + fluoro 0.40 mm" />
             </div>
             <div class="field">
-              <label for="f-anzuelo">Número y tipo de anzuelo usado</label>
-              <input type="text" id="f-anzuelo" name="anzuelo" placeholder="Ej. Nº 2/0 pico loro" />
+              <label for="f-anzuelo" data-i18n="lblAnzuelo">Número y tipo de anzuelo usado</label>
+              <input type="text" id="f-anzuelo" name="anzuelo" data-i18n-placeholder="phAnzuelo" placeholder="Ej. Nº 2/0 pico loro" />
             </div>
           </div>
 
           <div class="field">
-            <label for="f-comentarios">Comentarios</label>
-            <textarea id="f-comentarios" name="comentarios" rows="3" placeholder="Estado del animal, profundidad, número de marca si la tenía, observaciones..."></textarea>
+            <label for="f-comentarios" data-i18n="lblComentarios">Comentarios</label>
+            <textarea id="f-comentarios" name="comentarios" rows="3" data-i18n-placeholder="phComentarios" placeholder="Estado del animal, profundidad, número de marca si la tenía, observaciones..."></textarea>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="f-nombre">Nombre (opcional)</label>
-              <input type="text" id="f-nombre" name="nombre" placeholder="Tu nombre o alias" />
+              <label for="f-nombre" data-i18n="lblNombre">Nombre (opcional)</label>
+              <input type="text" id="f-nombre" name="nombre" data-i18n-placeholder="phNombre" placeholder="Tu nombre o alias" />
             </div>
             <div class="field">
-              <label for="f-telefono">Teléfono de contacto (opcional)</label>
+              <label for="f-telefono" data-i18n="lblTelefono">Teléfono de contacto (opcional)</label>
               <input type="tel" id="f-telefono" name="telefono" placeholder="Ej. 614 020 290" />
             </div>
           </div>
@@ -397,7 +435,7 @@
         <!-- BOTÓN DE ENVÍO -->
         <div class="submit-bar">
           <div id="form-error" class="form-error hidden"></div>
-          <button type="submit" id="btn-submit" class="btn btn-primary btn-lg">
+          <button type="submit" id="btn-submit" class="btn btn-primary btn-lg" data-i18n="btnSubmit">
             Enviar avistamiento
           </button>
         </div>
@@ -407,13 +445,13 @@
       <div id="form-success" class="success-card hidden">
         <div class="success-badge-row">
           <span class="success-protocol-id" id="success-expedition-id">GLC-2026-0001</span>
-          <span class="success-verified">✓ REGISTRO CIENTÍFICO VALIDADO</span>
+          <span class="success-verified" data-i18n="successVerified">✓ REGISTRO CIENTÍFICO VALIDADO</span>
         </div>
-        <h2>¡Gracias por tu contribución a la conservación de <em>Glaucostegus cemiculus</em>!</h2>
+        <h2 data-i18n-html="successTitle">¡Gracias por tu contribución a la conservación de <em>Glaucostegus cemiculus</em>!</h2>
         <p id="success-summary">Tu registro se ha incorporado al archivo del Golfo de Cádiz.</p>
         <div id="success-telemetry-chips" class="success-telemetry-chips"></div>
         <div class="success-actions">
-          <button type="button" id="btn-new-report" class="btn btn-primary">Registrar otro avistamiento</button>
+          <button type="button" id="btn-new-report" class="btn btn-primary" data-i18n="btnNewReport">Registrar otro avistamiento</button>
         </div>
         <p class="success-footer">
           ¿Tienes vídeos largos o dudas? Escríbenos por WhatsApp al <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a> o a <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a>.
@@ -427,11 +465,11 @@
     <section id="view-map" class="view">
       <div class="admin-header">
         <div>
-          <h1>Mapa de Avistamientos — Cádiz y Huelva</h1>
-          <p>Distribución ciudadana de <em>Glaucostegus cemiculus</em> en el Golfo de Cádiz. Los datos personales de los observadores permanecen privados.</p>
+          <h1 data-i18n="mapTitle">Mapa de Avistamientos — Cádiz y Huelva</h1>
+          <p data-i18n-html="mapSub">Distribución ciudadana de <em>Glaucostegus cemiculus</em> en el Golfo de Cádiz. Los datos personales de los observadores permanecen privados.</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" id="btn-map-to-report" class="btn btn-lg btn-map-cta">
+          <button type="button" id="btn-map-to-report" class="btn btn-lg btn-map-cta" data-i18n="btnMapReport">
             📝 Reportar nuevo avistamiento
           </button>
         </div>
@@ -455,11 +493,11 @@
 
       <div class="map-card">
         <div class="map-card-head">
-          <h3>Litoral del Golfo de Cádiz</h3>
+          <h3 data-i18n="mapCardTitle">Litoral del Golfo de Cádiz</h3>
           <div class="map-legend">
-            <span><i class="dot dot-green"></i> Devuelto / Vivo</span>
-            <span><i class="dot dot-amber"></i> No devuelto / Sin dato</span>
-            <span><i class="dot dot-red"></i> Encontrado muerto</span>
+            <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
+            <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
+            <span><i class="dot dot-red"></i> <span data-i18n="legendRed">Encontrado muerto</span></span>
           </div>
         </div>
         <div id="public-sightings-map" class="sightings-map sightings-map-tall"></div>
@@ -473,21 +511,21 @@
       <!-- PANTALLA DE ACCESO ADMINISTRADOR -->
       <div id="admin-auth-gate" class="auth-gate-card">
         <div class="auth-gate-head">
-          <span class="protocol-kicker">ACCESO RESTRINGIDO · EQUIPO INVESTIGADOR</span>
-          <h2>🔒 Panel Científico</h2>
-          <p>Solo disponible para administradores de Proyecto Glaucostegus.</p>
+          <span class="protocol-kicker" data-i18n="authKicker">ACCESO RESTRINGIDO · EQUIPO INVESTIGADOR</span>
+          <h2 data-i18n="authTitle">🔒 Panel Científico</h2>
+          <p data-i18n="authSub">Solo disponible para administradores de Proyecto Glaucostegus.</p>
         </div>
         <form id="admin-login-form" class="auth-gate-body" autocomplete="on">
           <div class="field">
-            <label for="admin-user">Usuario</label>
-            <input type="text" id="admin-user" name="username" autocomplete="username" placeholder="Introduce tu usuario" required />
+            <label for="admin-user" data-i18n="lblAdminUser">Usuario</label>
+            <input type="text" id="admin-user" name="username" autocomplete="username" placeholder="admin" required />
           </div>
           <div class="field">
-            <label for="admin-pass">Contraseña</label>
+            <label for="admin-pass" data-i18n="lblAdminPass">Contraseña</label>
             <input type="password" id="admin-pass" name="password" autocomplete="current-password" placeholder="••••••••" required />
           </div>
           <div id="admin-login-error" class="form-error hidden">Usuario o contraseña incorrectos.</div>
-          <button type="submit" class="btn btn-lg">Entrar al Panel Científico</button>
+          <button type="submit" class="btn btn-lg" data-i18n="btnAdminEnter">Entrar al Panel Científico</button>
         </form>
       </div>
 
@@ -495,14 +533,14 @@
       <div id="admin-protected-content" class="hidden">
       <div class="admin-header">
         <div>
-          <h1>Panel Científico y Backfill Histórico</h1>
-          <p>Importa tu Excel histórico, completa automáticamente Viento y Mareas, explora el mapa de Cádiz y Huelva y exporta el archivo enriquecido.</p>
+          <h1 data-i18n="adminTitle">Panel Científico y Backfill Histórico</h1>
+          <p data-i18n="adminSub">Importa tu Excel histórico, completa automáticamente Viento y Mareas, explora el mapa de Cádiz y Huelva y exporta el archivo enriquecido.</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" id="btn-export-excel" class="btn btn-primary">
+          <button type="button" id="btn-export-excel" class="btn btn-primary" data-i18n="btnExport">
             📥 Exportar Excel (.xlsx)
           </button>
-          <button type="button" id="btn-admin-logout" class="btn btn-outline btn-sm">
+          <button type="button" id="btn-admin-logout" class="btn btn-outline btn-sm" data-i18n="btnLogout">
             🔒 Cerrar sesión
           </button>
         </div>
@@ -658,6 +696,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=15"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

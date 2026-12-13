@@ -1,0 +1,277 @@
+// Internacionalización ES / EN (EE.UU.) para Proyecto Glaucostegus
+// Mantiene los valores canónicos en español al guardar/exportar Excel para consistencia científica.
+
+const LANG_KEY = 'glaucostegus_lang_v1';
+
+const DICT = {
+  es: {
+    regionTag: 'Cádiz & Huelva',
+    navForm: 'Reportar',
+    navMap: 'Mapa',
+    navAdmin: 'Admin',
+    heroIucn: 'En Peligro Crítico · UICN',
+    heroCitizen: 'Ciencia Ciudadana · Sin registro',
+    heroTitle: 'Aporta un registro científico en menos de 1 minuto',
+    heroDesc:
+      'Tu observación de <em>Glaucostegus cemiculus</em> ayuda a mapear zonas de cría y supervivencia en el Golfo de Cádiz. <strong>La telemetría de viento y marea se calcula automáticamente</strong> desde tu ubicación y hora.',
+    statRecords: 'REGISTROS',
+    statRecordsSub: 'en base de datos',
+    statSpecimens: 'EJEMPLARES',
+    statSpecimensSub: 'documentados',
+    statSurvival: 'SUPERVIVENCIA',
+    statSurvivalSub: 'devueltos / vivos',
+    statCoast: 'LITORAL',
+    statCoastSub: 'municipios CA · HU',
+
+    p1Kicker: 'PROTOCOLO 01 · GEOLOCALIZACIÓN Y FECHA',
+    p1Title: '¿Cuándo y dónde ocurrió el avistamiento?',
+    p1Sub: 'Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.',
+    gpsBtn: 'Usar mi ubicación GPS y hora actual',
+    lblFecha: 'Fecha',
+    lblHora: 'Hora aprox.',
+    lblProvincia: 'Provincia',
+    lblLocalidad: 'Localidad',
+    lblPlaya: 'Nombre de la playa',
+    phPlayaCustom: 'Escribe el nombre de la playa o zona...',
+
+    p2Kicker: 'PROTOCOLO 02 · TELEMETRÍA METEO-OCEANOGRÁFICA',
+    p2Title: 'Condiciones de Viento y Marea',
+    p2Sub: 'Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).',
+    btnRecalc: '⚡ Recalcular',
+    teleWind: 'VIENTO',
+    teleTide: 'MAREA',
+    teleCoef: 'COEFICIENTE',
+    lblClaridad: 'Claridad del agua',
+    meteoOverrideSummary: '✏️ Ajustar manualmente viento y marea (opcional)',
+    lblDirViento: 'Dirección del viento',
+    lblIntViento: 'Intensidad del viento',
+    lblMarea: 'Momento de la marea',
+    lblCoef: 'Coeficiente (20–120)',
+
+    p3Kicker: 'PROTOCOLO 03 · BIOMETRÍA Y CONSERVACIÓN',
+    p3Title: 'Datos del ejemplar',
+    p3Sub: 'Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.',
+    lblEjemplares: 'Número de ejemplares',
+    lblTamano: 'Tamaño aproximado',
+    lblSexo: 'Sexo',
+    lblMarca: '¿Tiene marca visual?',
+    lblDevuelto: 'Devuelto al medio',
+    conservationTip:
+      '<strong>Recomendación científica:</strong> si lo liberas, mantén el ejemplar en la orilla húmeda, evita cogerlo por las branquias y devuélvelo en menos de 2 minutos.',
+
+    p4Kicker: 'PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA',
+    p4Title: 'Fotos o vídeos',
+    p4Sub: 'Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.',
+    dropTitle: 'Toca para hacer foto/vídeo o seleccionar archivos',
+    dropSub: 'JPG, PNG, HEIC, MP4, MOV · Múltiples archivos',
+
+    p5Kicker: 'PROTOCOLO 05 · ARTE DE PESCA Y OBSERVADOR',
+    p5Title: 'Pesca, comentarios y contacto',
+    p5Sub: 'Opcional si ha sido un avistamiento sin pesca. Tus datos de contacto solo se usan para seguimiento científico.',
+    lblTecnica: 'Técnica o arte empleado',
+    lblCebo: 'Cebo usado',
+    lblLinea: 'Diámetro/tipo de línea y gameta usado',
+    phLinea: 'Ej. Trenzado 0.20 + fluoro 0.40 mm',
+    lblAnzuelo: 'Número y tipo de anzuelo usado',
+    phAnzuelo: 'Ej. Nº 2/0 pico loro',
+    lblComentarios: 'Comentarios',
+    phComentarios: 'Estado del animal, profundidad, número de marca si la tenía, observaciones...',
+    lblNombre: 'Nombre (opcional)',
+    phNombre: 'Tu nombre o alias',
+    lblTelefono: 'Teléfono de contacto (opcional)',
+    btnSubmit: 'Enviar avistamiento',
+
+    successVerified: '✓ REGISTRO CIENTÍFICO VALIDADO',
+    successTitle: '¡Gracias por tu contribución a la conservación de <em>Glaucostegus cemiculus</em>!',
+    btnNewReport: 'Registrar otro avistamiento',
+
+    mapTitle: 'Mapa de Avistamientos — Cádiz y Huelva',
+    mapSub: 'Distribución ciudadana de <em>Glaucostegus cemiculus</em> en el Golfo de Cádiz. Los datos personales de los observadores permanecen privados.',
+    btnMapReport: '📝 Reportar nuevo avistamiento',
+    mapCardTitle: 'Litoral del Golfo de Cádiz',
+    legendGreen: 'Devuelto / Vivo',
+    legendAmber: 'No devuelto / Sin dato',
+    legendRed: 'Encontrado muerto',
+
+    authKicker: 'ACCESO RESTRINGIDO · EQUIPO INVESTIGADOR',
+    authTitle: '🔒 Panel Científico',
+    authSub: 'Solo disponible para administradores de Proyecto Glaucostegus.',
+    lblAdminUser: 'Usuario',
+    lblAdminPass: 'Contraseña',
+    btnAdminEnter: 'Entrar al Panel Científico',
+    adminTitle: 'Panel Científico y Backfill Histórico',
+    adminSub: 'Importa tu Excel histórico, completa automáticamente Viento y Mareas, explora el mapa de Cádiz y Huelva y exporta el archivo enriquecido.',
+    btnExport: '📥 Exportar Excel (.xlsx)',
+    btnLogout: '🔒 Cerrar sesión',
+
+    sizeStages: [
+      'Neonato / Cría',
+      'Juvenil pequeño',
+      'Juvenil / Subadulto',
+      'Subadulto',
+      'Adulto',
+      'Adulto grande',
+    ],
+  },
+
+  en: {
+    regionTag: 'Cádiz & Huelva',
+    navForm: 'Report',
+    navMap: 'Map',
+    navAdmin: 'Admin',
+    heroIucn: 'Critically Endangered · IUCN',
+    heroCitizen: 'Citizen Science · No sign-in',
+    heroTitle: 'Log a scientific sighting in under 1 minute',
+    heroDesc:
+      'Your sighting of <em>Glaucostegus cemiculus</em> (blackchin guitarfish) helps map nursery zones and survival across the Gulf of Cádiz. <strong>Wind and tide telemetry are auto-calculated</strong> from your location and time.',
+    statRecords: 'RECORDS',
+    statRecordsSub: 'in database',
+    statSpecimens: 'SPECIMENS',
+    statSpecimensSub: 'documented',
+    statSurvival: 'SURVIVAL',
+    statSurvivalSub: 'released / alive',
+    statCoast: 'COASTLINE',
+    statCoastSub: 'towns CA · HU',
+
+    p1Kicker: 'PROTOCOL 01 · GEOLOCATION & DATE',
+    p1Title: 'When and where was the sighting?',
+    p1Sub: 'Tap GPS to capture exact coordinates and phone time, or pick the coastal town below.',
+    gpsBtn: 'Use my exact GPS & current time',
+    lblFecha: 'Date',
+    lblHora: 'Approx. time',
+    lblProvincia: 'Province',
+    lblLocalidad: 'Town / Locality',
+    lblPlaya: 'Beach name',
+    phPlayaCustom: 'Type the beach or spot name...',
+
+    p2Kicker: 'PROTOCOL 02 · METEO & OCEAN TELEMETRY',
+    p2Title: 'Wind & Tide Conditions',
+    p2Sub: 'Auto-calculated via Open-Meteo and Gulf of Cádiz harmonic tide model (editable).',
+    btnRecalc: '⚡ Recalculate',
+    teleWind: 'WIND',
+    teleTide: 'TIDE',
+    teleCoef: 'COEFFICIENT',
+    lblClaridad: 'Water clarity',
+    meteoOverrideSummary: '✏️ Manually adjust wind & tide (optional)',
+    lblDirViento: 'Wind direction',
+    lblIntViento: 'Wind strength',
+    lblMarea: 'Tide state',
+    lblCoef: 'Tide coefficient (20–120)',
+
+    p3Kicker: 'PROTOCOL 03 · BIOMETRY & CONSERVATION',
+    p3Title: 'Specimen Details',
+    p3Sub: 'Quick-tap options to log count, approximate length, sex, tagging, and release status.',
+    lblEjemplares: 'Number of specimens',
+    lblTamano: 'Approximate length',
+    lblSexo: 'Sex',
+    lblMarca: 'Visual tag present?',
+    lblDevuelto: 'Returned to sea',
+    conservationTip:
+      '<strong>Scientific guidance:</strong> if releasing, keep the fish in wet shallows, avoid holding by the gills, and return it to the water in under 2 minutes.',
+
+    p4Kicker: 'PROTOCOL 04 · PHOTO EVIDENCE',
+    p4Title: 'Photos or videos',
+    p4Sub: 'A dorsal or ventral photo helps confirm species, sex, and scientific tags. Auto-compressed for beach 4G.',
+    dropTitle: 'Tap to take a photo/video or choose files',
+    dropSub: 'JPG, PNG, HEIC, MP4, MOV · Multiple files',
+
+    p5Kicker: 'PROTOCOL 05 · FISHING GEAR & OBSERVER',
+    p5Title: 'Fishing gear, notes & contact',
+    p5Sub: 'Optional for non-fishing sightings. Contact info is strictly used for scientific follow-up.',
+    lblTecnica: 'Fishing technique / gear',
+    lblCebo: 'Bait used',
+    lblLinea: 'Line & leader diameter/type',
+    phLinea: 'e.g. 0.20mm braid + 0.40mm fluorocarbon',
+    lblAnzuelo: 'Hook size & type',
+    phAnzuelo: 'e.g. #2/0 circle hook',
+    lblComentarios: 'Comments',
+    phComentarios: 'Animal condition, depth, tag number if present, observations...',
+    lblNombre: 'Name (optional)',
+    phNombre: 'Your name or alias',
+    lblTelefono: 'Contact phone (optional)',
+    btnSubmit: 'Submit sighting',
+
+    successVerified: '✓ SCIENTIFIC RECORD LOGGED',
+    successTitle: 'Thank you for helping protect <em>Glaucostegus cemiculus</em>!',
+    btnNewReport: 'Log another sighting',
+
+    mapTitle: 'Sightings Map — Cádiz & Huelva',
+    mapSub: 'Citizen-science distribution of <em>Glaucostegus cemiculus</em> in the Gulf of Cádiz. Observer contact details remain private.',
+    btnMapReport: '📝 Log new sighting',
+    mapCardTitle: 'Gulf of Cádiz Coastline',
+    legendGreen: 'Released / Alive',
+    legendAmber: 'Not released / Unknown',
+    legendRed: 'Found dead',
+
+    authKicker: 'RESTRICTED ACCESS · RESEARCH TEAM',
+    authTitle: '🔒 Scientific Panel',
+    authSub: 'Available only to Proyecto Glaucostegus administrators.',
+    lblAdminUser: 'Username',
+    lblAdminPass: 'Password',
+    btnAdminEnter: 'Sign in to Scientific Panel',
+    adminTitle: 'Scientific Panel & Historical Excel Backfill',
+    adminSub: 'Upload your historical Excel file, auto-fill missing Wind & Tide fields, explore the map, and export enriched data.',
+    btnExport: '📥 Export Excel (.xlsx)',
+    btnLogout: '🔒 Sign out',
+
+    sizeStages: [
+      'Neonate / Pup',
+      'Small juvenile',
+      'Juvenile / Subadult',
+      'Subadult',
+      'Adult',
+      'Large adult',
+    ],
+  },
+};
+
+export function getLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  return saved === 'en' ? 'en' : 'es';
+}
+
+export function t(key) {
+  const lang = getLang();
+  return DICT[lang]?.[key] ?? DICT.es[key] ?? key;
+}
+
+export function setLang(lang) {
+  const next = lang === 'en' ? 'en' : 'es';
+  localStorage.setItem(LANG_KEY, next);
+  document.documentElement.lang = next;
+  applyTranslations();
+  window.dispatchEvent(new CustomEvent('glaucostegus:langchange', { detail: { lang: next } }));
+}
+
+export function applyTranslations() {
+  const lang = getLang();
+  const strings = DICT[lang] || DICT.es;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (strings[key] !== undefined) {
+      el.textContent = strings[key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (strings[key] !== undefined) {
+      el.innerHTML = strings[key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (strings[key] !== undefined) {
+      el.placeholder = strings[key];
+    }
+  });
+
+  // Sincronizar estado visual del interruptor ES / EN
+  const toggleBtn = document.getElementById('lang-toggle');
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-checked', String(lang === 'en'));
+    toggleBtn.classList.toggle('is-en', lang === 'en');
+  }
+}

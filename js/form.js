@@ -18,6 +18,7 @@ import {
 } from './data.js';
 import { fetchMeteoAndTide } from './meteo.js';
 import { addReport, saveMediaFiles } from './storage.js';
+import { t } from './i18n.js?v=16';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
@@ -98,14 +99,16 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     if (!tamanoSliderEl) return;
     const idx = Math.max(0, Math.min(TAMANOS_APROXIMADOS.length - 1, Number(tamanoSliderEl.value) || 0));
     const label = TAMANOS_APROXIMADOS[idx];
+    const stages = t('sizeStages');
     tamanoHiddenEl.value = label;
     if (sizeReadoutEl) {
-      sizeReadoutEl.textContent = `${label} · ${SIZE_STAGES[idx]}`;
+      sizeReadoutEl.textContent = `${label} · ${stages[idx] || ''}`;
     }
     document.querySelectorAll('.size-ticks span').forEach((sp, i) => {
       sp.classList.toggle('active', i === idx);
     });
   }
+  window.addEventListener('glaucostegus:langchange', syncSizeSlider);
   ['input', 'change', 'touchend', 'pointerup'].forEach((evt) => {
     tamanoSliderEl?.addEventListener(evt, () => {
       syncSizeSlider();
