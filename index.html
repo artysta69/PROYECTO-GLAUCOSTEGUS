@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=19" />
+  <link rel="stylesheet" href="./css/styles.css?v=20" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -330,7 +330,13 @@
 
           <div class="grid-2">
             <div class="field">
-              <label data-i18n="lblSexo">Sexo</label>
+              <div class="label-with-help">
+                <label data-i18n="lblSexo">Sexo</label>
+                <button type="button" id="btn-sex-help" class="help-chip-btn">
+                  <span>ℹ️</span>
+                  <span data-i18n="btnHowToId">¿Cómo identificar?</span>
+                </button>
+              </div>
               <div class="pill-group" id="f-sexo-group"></div>
               <input type="hidden" id="f-sexo" name="sexo" />
             </div>
@@ -667,6 +673,49 @@
     </section>
   </main>
 
+  <!-- MODAL GUÍA VISUAL: CÓMO IDENTIFICAR EL SEXO -->
+  <div id="sex-id-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sex-modal-title">
+    <div class="modal-backdrop" id="sex-modal-backdrop"></div>
+    <div class="modal-dialog sex-modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="protocol-kicker" data-i18n="sexModalKicker">GUÍA DE IDENTIFICACIÓN VENTRAL</span>
+          <h3 id="sex-modal-title" data-i18n="sexModalTitle">¿Cómo diferenciar Macho y Hembra?</h3>
+        </div>
+        <button type="button" id="sex-modal-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="sex-guide-intro" data-i18n="sexModalIntro">
+          Observa la parte inferior (ventral) junto a las aletas pélvicas, en la base de la cola:
+        </p>
+        <div class="sex-guide-img-wrap">
+          <img
+            src="./assets/sex-id-glaucostegus.jpg?v=20"
+            alt="Comparación ventral de aletas pélvicas: Macho con pterigópodos vs Hembra sin pterigópodos"
+            class="sex-guide-img"
+          />
+        </div>
+        <div class="sex-guide-cards">
+          <div class="sex-guide-card">
+            <strong data-i18n="sexMaleTitle">♂ MACHO</strong>
+            <p data-i18n="sexMaleDesc">Presenta dos órganos alargados y cilíndricos llamados <strong>pterigópodos</strong> (claspers) que sobresalen entre las aletas pélvicas.</p>
+          </div>
+          <div class="sex-guide-card">
+            <strong data-i18n="sexFemaleTitle">♀ HEMBRA</strong>
+            <p data-i18n="sexFemaleDesc">Las aletas pélvicas son lisas y redondeadas, <strong>sin prolongaciones</strong> alargadas (solo se observa la cloaca central).</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot sex-modal-foot">
+        <div class="sex-quick-picks">
+          <button type="button" class="btn btn-outline btn-sm" data-pick-sex="MACHO" data-i18n="pickMale">Elegir MACHO</button>
+          <button type="button" class="btn btn-outline btn-sm" data-pick-sex="HEMBRA" data-i18n="pickFemale">Elegir HEMBRA</button>
+        </div>
+        <button type="button" id="sex-modal-close-btn" class="btn btn-primary btn-sm" data-i18n="btnClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DETALLE DE REGISTRO -->
   <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
@@ -693,6 +742,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=17"></script>
+  <script type="module" src="./js/app.js?v=20"></script>
 </body>
 </html>

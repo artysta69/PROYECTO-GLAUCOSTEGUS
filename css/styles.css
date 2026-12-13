@@ -719,6 +719,103 @@ a:hover {
   gap: 2px;
 }
 
+/* ===== BOTÓN Y MODAL DE IDENTIFICACIÓN DE SEXO ===== */
+.label-with-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.label-with-help label {
+  margin-bottom: 0;
+}
+
+.help-chip-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 166, 76, 0.55);
+  background: rgba(11, 30, 45, 0.55);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.help-chip-btn:hover {
+  background: rgba(215, 166, 76, 0.22);
+  border-color: var(--gold);
+}
+
+.sex-modal-dialog {
+  max-width: 720px;
+}
+
+.sex-guide-intro {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.sex-guide-img-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(215, 166, 76, 0.4);
+  background: #0e2231;
+  margin-bottom: 14px;
+}
+
+.sex-guide-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sex-guide-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sex-guide-card {
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.sex-guide-card strong {
+  display: block;
+  color: var(--gold);
+  font-size: 0.86rem;
+  margin-bottom: 4px;
+}
+
+.sex-guide-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.sex-modal-foot {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sex-quick-picks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .conservation-tip {
   display: flex;
   align-items: flex-start;
@@ -1985,6 +2082,7 @@ textarea:focus {
   .grid-2,
   .grid-3,
   .detail-grid,
+  .sex-guide-cards,
   .filter-bar {
     grid-template-columns: 1fr;
     gap: 10px;

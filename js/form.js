@@ -18,7 +18,7 @@ import {
 } from './data.js';
 import { fetchMeteoAndTide } from './meteo.js';
 import { addReport, saveMediaFiles } from './storage.js';
-import { t } from './i18n.js?v=17';
+import { t } from './i18n.js?v=20';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
@@ -124,6 +124,30 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     });
   });
   syncSizeSlider();
+
+  // Modal guía visual para identificar el sexo (aletas pélvicas ventrales)
+  const sexHelpBtn = document.getElementById('btn-sex-help');
+  const sexModal = document.getElementById('sex-id-modal');
+  const closeSexModal = () => sexModal?.classList.add('hidden');
+  sexHelpBtn?.addEventListener('click', () => sexModal?.classList.remove('hidden'));
+  document.getElementById('sex-modal-close')?.addEventListener('click', closeSexModal);
+  document.getElementById('sex-modal-close-btn')?.addEventListener('click', closeSexModal);
+  document.getElementById('sex-modal-backdrop')?.addEventListener('click', closeSexModal);
+  sexModal?.querySelectorAll('[data-pick-sex]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.pickSex;
+      const sexoHidden = document.getElementById('f-sexo');
+      const sexoGroup = document.getElementById('f-sexo-group');
+      if (sexoHidden && sexoGroup) {
+        sexoHidden.value = val;
+        sexoGroup.querySelectorAll('.pill-btn').forEach((b) => {
+          b.classList.toggle('selected', b.dataset.value === val);
+        });
+      }
+      closeSexModal();
+      updateProtocolProgress();
+    });
+  });
 
   // Valores por defecto: hoy y hora actual
   setDefaultDateTime();
