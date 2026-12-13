@@ -290,8 +290,6 @@ export function reportFingerprint(r) {
     normalizeText(r.playa),
     normalizeText(r.tamano),
     normalizeText(r.sexo),
-    normalizeText(r.nombre),
-    normalizeText(r.comentarios).slice(0, 40),
   ].join('|');
 }
 
@@ -325,13 +323,33 @@ export function deduplicateReports(list) {
   return out;
 }
 
-export function mergeImportedReports(importedList, replaceExisting = false) {
+export async function clearAllSupabaseSightings() {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const resp = await fetch(
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=neq.__keep_none__`,
+      {
+        method: 'DELETE',
+        headers: getSupabaseHeaders(),
+      }
+    );
+    return resp.ok;
+  } catch (err) {
+    console.warn('No se pudieron limpiar los registros anteriores en Supabase:', err);
+    return false;
+  }
+}
+
+export async function mergeImportedReports(importedList, replaceExisting = false) {
   const existing = replaceExisting ? [] : loadReports().filter((r) => r.source !== 'demo');
   // Los recién importados van primero y se deduplican automáticamente contra los ya guardados
   const combined = deduplicateReports([...importedList, ...existing]);
   saveReports(combined);
   if (isSupabaseConfigured()) {
-    upsertReportsToSupabase(combined);
+    if (replaceExisting) {
+      await clearAllSupabaseSightings();
+    }
+    await upsertReportsToSupabase(combined);
   }
   return combined;
 }

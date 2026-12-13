@@ -27,7 +27,7 @@ import {
   deduplicateReports,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=32';
+} from './storage.js?v=33';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=32';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
 import { SightingsMap } from './map.js?v=32';
@@ -124,7 +124,7 @@ export function initAdminDashboard({ onCountChange }) {
 
     try {
       const result = await parseExcelFile(file, saveMediaFiles);
-      allReports = mergeImportedReports(result.reports, replaceModeEl.checked);
+      allReports = await mergeImportedReports(result.reports, replaceModeEl.checked);
       const photoNote = result.totalPhotosFound
         ? ` · 📷 ${result.totalPhotosFound} foto(s)/enlace(s) detectados`
         : '';
