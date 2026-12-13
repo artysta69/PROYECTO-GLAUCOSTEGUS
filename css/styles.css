@@ -42,11 +42,12 @@ body {
   padding: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
-  background-color: var(--sand);
+  background-color: #0f3a4f;
   background-image:
-    radial-gradient(rgba(14, 34, 49, 0.07) 1px, transparent 1px),
-    linear-gradient(180deg, #d7e3eb 0%, #e6eef3 40%, #dde6ec 100%);
-  background-size: 22px 22px, 100% 100%;
+    radial-gradient(ellipse 80% 45% at 20% 10%, rgba(56, 178, 196, 0.32) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 50% at 85% 28%, rgba(28, 138, 162, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 50% 85%, rgba(14, 34, 49, 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, #124861 0%, #19647c 32%, #134a63 68%, #0c2b3d 100%);
   background-attachment: fixed;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -446,35 +447,36 @@ a:hover {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid var(--border);
+  background: rgba(14, 34, 49, 0.55);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font-size: 0.79rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.88);
   cursor: pointer;
   transition: all 0.16s;
 }
 
 .step-pill:hover {
-  border-color: var(--navy);
-  color: var(--navy);
+  border-color: var(--gold);
+  color: #ffffff;
 }
 
 .step-pill .step-idx {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--gold-dark);
+  color: var(--gold);
 }
 
 .step-pill.done {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #fff;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
 }
 
 .step-pill.done .step-idx {
-  color: var(--gold);
+  color: var(--navy);
 }
 
 .protocol-kicker {
@@ -1365,12 +1367,13 @@ textarea:focus {
 
 .admin-header h1 {
   font-size: 1.55rem;
-  color: var(--navy);
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
 .admin-header p {
   margin: 4px 0 0;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.92rem;
 }
 
@@ -1510,6 +1513,18 @@ textarea:focus {
 .filter-bar select {
   padding: 9px 11px;
   font-size: 0.88rem;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.filter-bar .btn-ghost {
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(14, 34, 49, 0.35);
+}
+
+.filter-bar .btn-ghost:hover {
+  background: rgba(14, 34, 49, 0.6);
+  color: #ffffff;
 }
 
 /* ===== MAP ===== */
@@ -1774,11 +1789,19 @@ textarea:focus {
 
 /* ===== FOOTER ===== */
 .site-footer {
-  border-top: 1px solid var(--border);
-  background: #fff;
+  border-top: 1px solid rgba(208, 160, 74, 0.28);
+  background: var(--navy);
   padding: 18px 0;
   font-size: 0.84rem;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.site-footer strong {
+  color: #ffffff;
+}
+
+.site-footer a {
+  color: var(--gold);
 }
 
 .footer-inner {
