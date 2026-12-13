@@ -93,6 +93,7 @@ export class SightingsMap {
     this.publicMode = Boolean(options.publicMode);
     this.map = null;
     this.markersLayer = null;
+    this.lastReports = [];
   }
 
   init() {
@@ -110,6 +111,13 @@ export class SightingsMap {
     }).addTo(this.map);
 
     this.markersLayer = window.L.layerGroup().addTo(this.map);
+
+    // Re-escalar burbujas y círculos al hacer zoom para ver con precisión el tramo de costa
+    this.map.on('zoomend', () => {
+      if (this.lastReports.length) {
+        this.renderReports(this.lastReports);
+      }
+    });
   }
 
   refreshSize() {
@@ -123,7 +131,12 @@ export class SightingsMap {
     if (!this.map) this.init();
     if (!this.markersLayer) return;
 
+    this.lastReports = reports;
     this.markersLayer.clearLayers();
+
+    // Factor de escala según el zoom: al acercar (zoom >= 10) los círculos se hacen más finos y pequeños
+    const zoom = this.map.getZoom ? this.map.getZoom() : 8;
+    const zoomShrink = zoom <= 8 ? 1 : Math.max(0.58, 1 - (zoom - 8) * 0.085);
 
     // Agrupamos registros en la misma coordenada costera (playa/localidad) en un marcador limpio
     // para evitar dispersar puntos tierra adentro. Los registros con GPS exacto mantienen su punto exacto.
@@ -189,19 +202,23 @@ export class SightingsMap {
       if (count === 1) {
         const r = group.items[0];
         const singleColor = pickMarkerColor(r.devuelto);
+        const radius = Math.max(4.2, Number((6.2 * zoomShrink).toFixed(1)));
         marker = window.L.circleMarker([group.lat, group.lon], {
-          radius: 7.5,
+          radius,
           fillColor: singleColor,
           color: '#ffffff',
-          weight: 2,
+          weight: zoom >= 11 ? 1.4 : 1.8,
           opacity: 1,
-          fillOpacity: 0.92,
+          fillOpacity: 0.9,
         });
       } else {
-        const size = Math.min(40, 24 + Math.round(Math.sqrt(count) * 4));
+        const baseSize = Math.min(28, 18 + Math.round(Math.sqrt(count) * 2.4));
+        const size = Math.max(15, Math.round(baseSize * zoomShrink));
+        const fontSize = Math.max(9.5, Math.round(size * 0.45));
+        const borderW = zoom >= 11 ? 1.5 : 2;
         const icon = window.L.divIcon({
           className: 'map-cluster-wrap',
-          html: `<div style="width:${size}px;height:${size}px;border-radius:999px;background:${color};color:#fff;border:2.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-weight:800;font-size:${size > 30 ? 13 : 11.5}px;">${count}</div>`,
+          html: `<div style="width:${size}px;height:${size}px;border-radius:999px;background:${color};color:#fff;border:${borderW}px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,0.38);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-weight:800;font-size:${fontSize}px;line-height:1;">${count}</div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         });

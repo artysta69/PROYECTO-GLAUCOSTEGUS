@@ -30,7 +30,7 @@ import {
 } from './storage.js?v=34';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=32';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
-import { SightingsMap } from './map.js?v=36';
+import { SightingsMap } from './map.js?v=39';
 import { t } from './i18n.js?v=32';
 
 export function initAdminDashboard({ onCountChange }) {
