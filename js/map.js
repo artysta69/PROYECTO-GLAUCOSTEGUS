@@ -3,9 +3,10 @@
 import { findLocalidad, normalizeText } from './data.js';
 
 export class SightingsMap {
-  constructor(containerId, onSelectReport) {
+  constructor(containerId, onSelectReport = null, options = {}) {
     this.containerId = containerId;
     this.onSelectReport = onSelectReport;
+    this.publicMode = Boolean(options.publicMode);
     this.map = null;
     this.markersLayer = null;
   }
@@ -97,7 +98,11 @@ export class SightingsMap {
           <div><b>Estado:</b> ${escapeHtml(r.devuelto || 'Sin especificar')}</div>
           ${r.direccionViento ? `<div><b>Viento:</b> ${escapeHtml(r.direccionViento)}</div>` : ''}
           ${r.momentoMarea ? `<div><b>Marea:</b> ${escapeHtml(r.momentoMarea)} (Coef. ${escapeHtml(r.coeficiente || '—')})</div>` : ''}
-          <button type="button" data-open-report="${escapeHtml(r.id)}" style="margin-top:8px;width:100%;padding:5px 8px;border:none;border-radius:6px;background:#0B2545;color:#fff;font-weight:600;cursor:pointer;">Ver ficha completa</button>
+          ${
+            !this.publicMode && this.onSelectReport
+              ? `<button type="button" data-open-report="${escapeHtml(r.id)}" style="margin-top:8px;width:100%;padding:5px 8px;border:none;border-radius:6px;background:#0B2545;color:#fff;font-weight:600;cursor:pointer;">Ver ficha completa</button>`
+              : ''
+          }
         </div>
       `;
 

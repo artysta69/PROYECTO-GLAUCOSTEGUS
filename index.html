@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=14" />
+  <link rel="stylesheet" href="./css/styles.css?v=15" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -45,11 +45,15 @@
       <nav class="main-nav" aria-label="Navegación principal">
         <button type="button" class="nav-tab active" data-view="form" id="nav-form">
           <span class="nav-icon">📝</span>
-          <span>Reportar avistamiento</span>
+          <span>Reportar</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="map" id="nav-map">
+          <span class="nav-icon">🗺️</span>
+          <span>Mapa</span>
         </button>
         <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
           <span class="nav-icon" id="nav-admin-icon">🔒</span>
-          <span>Panel Científico</span>
+          <span>Admin</span>
           <span class="nav-badge hidden" id="nav-count-badge">0</span>
         </button>
       </nav>
@@ -418,7 +422,52 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- VISTA 2: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
+    <!-- VISTA 2: MAPA PÚBLICO DE AVISTAMIENTOS (SIN DATOS PRIVADOS)-->
+    <!-- ========================================================= -->
+    <section id="view-map" class="view">
+      <div class="admin-header">
+        <div>
+          <h1>Mapa de Avistamientos — Cádiz y Huelva</h1>
+          <p>Distribución ciudadana de <em>Glaucostegus cemiculus</em> en el Golfo de Cádiz. Los datos personales de los observadores permanecen privados.</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="btn-map-to-report" class="btn btn-lg btn-map-cta">
+            📝 Reportar nuevo avistamiento
+          </button>
+        </div>
+      </div>
+
+      <div class="public-map-filters">
+        <select id="pub-map-provincia">
+          <option value="">Todas las provincias (Cádiz y Huelva)</option>
+          <option value="CÁDIZ">Solo Cádiz</option>
+          <option value="HUELVA">Solo Huelva</option>
+        </select>
+        <select id="pub-map-devuelto">
+          <option value="">Todos los estados</option>
+          <option value="SI">Devuelto al medio (SI)</option>
+          <option value="OBSERVADO VIVO">Observado vivo</option>
+          <option value="NO">No devuelto</option>
+          <option value="ENCONTRADO MUERTO">Encontrado muerto</option>
+        </select>
+        <span class="pub-map-count" id="pub-map-count">0 avistamientos</span>
+      </div>
+
+      <div class="map-card">
+        <div class="map-card-head">
+          <h3>Litoral del Golfo de Cádiz</h3>
+          <div class="map-legend">
+            <span><i class="dot dot-green"></i> Devuelto / Vivo</span>
+            <span><i class="dot dot-amber"></i> No devuelto / Sin dato</span>
+            <span><i class="dot dot-red"></i> Encontrado muerto</span>
+          </div>
+        </div>
+        <div id="public-sightings-map" class="sightings-map sightings-map-tall"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
     <!-- ========================================================= -->
     <section id="view-admin" class="view">
       <!-- PANTALLA DE ACCESO ADMINISTRADOR -->
@@ -609,6 +658,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=14"></script>
+  <script type="module" src="./js/app.js?v=15"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=14';
-import { initAdminDashboard } from './admin.js?v=14';
-import { loadReports } from './storage.js?v=14';
-import { normalizeText } from './data.js?v=14';
+import { initPublicForm } from './form.js?v=15';
+import { initAdminDashboard } from './admin.js?v=15';
+import { loadReports } from './storage.js?v=15';
+import { normalizeText } from './data.js?v=15';
+import { SightingsMap } from './map.js?v=15';
 
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
@@ -44,6 +45,7 @@ function updateMissionStrip() {
 document.addEventListener('DOMContentLoaded', () => {
   const navTabs = document.querySelectorAll('.nav-tab');
   const viewForm = document.getElementById('view-form');
+  const viewMap = document.getElementById('view-map');
   const viewAdmin = document.getElementById('view-admin');
   const countBadge = document.getElementById('nav-count-badge');
   const navAdminIcon = document.getElementById('nav-admin-icon');
@@ -54,10 +56,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginError = document.getElementById('admin-login-error');
   const logoutBtn = document.getElementById('btn-admin-logout');
 
+  // Mapa público de avistamientos (sin datos privados)
+  const publicMap = new SightingsMap('public-sightings-map', null, { publicMode: true });
+  const pubProvEl = document.getElementById('pub-map-provincia');
+  const pubDevEl = document.getElementById('pub-map-devuelto');
+  const pubCountEl = document.getElementById('pub-map-count');
+
+  function renderPublicMap() {
+    const prov = pubProvEl?.value || '';
+    const dev = pubDevEl?.value || '';
+    const list = loadReports().filter((r) => {
+      if (prov && normalizeText(r.provincia) !== normalizeText(prov)) return false;
+      if (dev && normalizeText(r.devuelto) !== normalizeText(dev)) return false;
+      return true;
+    });
+    if (pubCountEl) {
+      pubCountEl.textContent = `${list.length} avistamiento${list.length === 1 ? '' : 's'}`;
+    }
+    publicMap.renderReports(list);
+  }
+
+  pubProvEl?.addEventListener('change', renderPublicMap);
+  pubDevEl?.addEventListener('change', renderPublicMap);
+  document.getElementById('btn-map-to-report')?.addEventListener('click', () => switchView('form'));
+
   const admin = initAdminDashboard({
     onCountChange: (count) => {
       countBadge.textContent = String(count);
       updateMissionStrip();
+      if (viewMap?.classList.contains('active')) {
+        renderPublicMap();
+      }
     },
   });
   updateMissionStrip();
@@ -103,15 +132,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function switchView(target) {
-    const isAdmin = target === 'admin';
-    viewForm.classList.toggle('active', !isAdmin);
-    viewAdmin.classList.toggle('active', isAdmin);
+    viewForm.classList.toggle('active', target === 'form');
+    viewMap?.classList.toggle('active', target === 'map');
+    viewAdmin.classList.toggle('active', target === 'admin');
 
     navTabs.forEach((tab) => {
       tab.classList.toggle('active', tab.dataset.view === target);
     });
 
-    if (isAdmin) {
+    if (target === 'map') {
+      publicMap.refreshSize();
+      renderPublicMap();
+    } else if (target === 'admin') {
       applyAuthUi();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,8 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Permitir abrir directamente el panel con #admin
+  // Permitir abrir directamente el panel con #admin o el mapa con #mapa
   if (window.location.hash === '#admin') {
     switchView('admin');
+  } else if (window.location.hash === '#mapa') {
+    switchView('map');
   }
 });
