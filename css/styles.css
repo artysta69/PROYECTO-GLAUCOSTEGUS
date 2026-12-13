@@ -1,27 +1,30 @@
 /* Proyecto Glaucostegus — Diseño costero atlántico (móvil primero) */
 
 :root {
-  --navy: #0b2545;
-  --navy-light: #133c6e;
-  --teal: #0e7c7b;
-  --teal-dark: #095c5b;
-  --teal-soft: #e6f4f4;
-  --ocean: #1d6fa5;
-  --sand: #f6f4ef;
+  --navy: #0e2231;
+  --navy-light: #18374e;
+  --gold: #c89742;
+  --gold-dark: #a57729;
+  --gold-soft: #fbf4e6;
+  --teal: #186475;
+  --teal-dark: #114b59;
+  --teal-soft: #eaf3f5;
+  --ocean: #1b6588;
+  --sand: #f4efe6;
   --surface: #ffffff;
-  --border: #dde3ea;
-  --text: #162436;
-  --text-muted: #5b6b7f;
+  --border: #e2dcd0;
+  --text: #182735;
+  --text-muted: #5c6a76;
   --danger: #c0392b;
   --danger-soft: #fdecea;
-  --success: #16794c;
-  --success-soft: #e7f6ee;
-  --amber: #b4690e;
+  --success: #1b7349;
+  --success-soft: #e8f5ee;
+  --amber: #a8620c;
   --amber-soft: #fef4e6;
   --radius: 14px;
   --radius-sm: 9px;
-  --shadow: 0 4px 20px rgba(11, 37, 69, 0.06);
-  --shadow-lg: 0 12px 36px rgba(11, 37, 69, 0.14);
+  --shadow: 0 4px 20px rgba(14, 34, 49, 0.07);
+  --shadow-lg: 0 12px 36px rgba(14, 34, 49, 0.16);
 }
 
 *,
@@ -93,32 +96,24 @@ a:hover {
   gap: 12px;
 }
 
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #17a398, #0e7c7b);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+.brand-logo {
+  height: 54px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-title {
-  font-size: 1.08rem;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.15;
-}
-
-.brand-sub {
-  font-size: 0.77rem;
-  color: rgba(255, 255, 255, 0.78);
+.brand-region-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  border: 1px solid rgba(200, 151, 66, 0.45);
+  background: rgba(200, 151, 66, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .main-nav {
@@ -153,12 +148,12 @@ a:hover {
 }
 
 .nav-badge {
-  background: var(--teal);
-  color: #fff;
+  background: var(--gold);
+  color: var(--navy);
   font-size: 0.74rem;
   padding: 1px 7px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 /* ===== VIEWS ===== */
@@ -177,69 +172,91 @@ a:hover {
 
 /* ===== HERO BANNER ===== */
 .hero-banner {
-  background: linear-gradient(135deg, var(--navy) 0%, #144574 62%, var(--teal) 100%);
+  position: relative;
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(
+      95deg,
+      rgba(14, 34, 49, 0.94) 0%,
+      rgba(14, 34, 49, 0.84) 44%,
+      rgba(14, 34, 49, 0.34) 74%,
+      rgba(14, 34, 49, 0.14) 100%
+    ),
+    url('../assets/banner-glaucostegus.jpg');
+  background-size: cover;
+  background-position: right center;
   color: #fff;
   border-radius: var(--radius);
-  padding: 24px 26px;
-  margin-bottom: 20px;
+  padding: 36px 32px;
+  min-height: 250px;
+  margin-bottom: 22px;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 20px;
-  flex-wrap: wrap;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
+  border-bottom: 3px solid var(--gold);
+  overflow: hidden;
 }
 
 .hero-copy {
-  max-width: 680px;
+  max-width: 560px;
 }
 
 .pill-tag {
   display: inline-block;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.16);
-  padding: 4px 10px;
+  letter-spacing: 0.05em;
+  color: #f6d89c;
+  background: rgba(200, 151, 66, 0.22);
+  border: 1px solid rgba(200, 151, 66, 0.45);
+  padding: 4px 11px;
   border-radius: 999px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .hero-banner h1 {
-  font-size: clamp(1.35rem, 3vw, 1.85rem);
-  line-height: 1.2;
-  margin-bottom: 8px;
+  font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+  line-height: 1.18;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .hero-banner p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.96rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
 }
 
 .hero-contact {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .contact-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 13px;
-  border-radius: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 600;
   color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 34, 49, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(200, 151, 66, 0.45);
   white-space: nowrap;
 }
 
 .contact-chip:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(200, 151, 66, 0.28);
+  border-color: var(--gold);
   text-decoration: none;
 }
 
@@ -261,7 +278,7 @@ a:hover {
 }
 
 .meteo-card {
-  border-left: 4px solid var(--teal);
+  border-left: 4px solid var(--gold);
 }
 
 .card-head {
@@ -284,9 +301,9 @@ a:hover {
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: var(--navy);
-  color: #fff;
-  font-weight: 700;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 800;
   font-size: 0.9rem;
   display: grid;
   place-items: center;
@@ -315,12 +332,13 @@ a:hover {
 
 .btn-gps {
   width: 100%;
-  background: linear-gradient(135deg, #0e7c7b 0%, #14638c 100%);
+  background: linear-gradient(135deg, var(--navy) 0%, #1a4b63 100%);
   color: #fff;
   padding: 13px 16px;
   font-size: 0.96rem;
   border-radius: var(--radius-sm);
-  box-shadow: 0 3px 12px rgba(14, 124, 123, 0.24);
+  border: 1px solid rgba(200, 151, 66, 0.4);
+  box-shadow: 0 3px 12px rgba(14, 34, 49, 0.2);
 }
 
 .btn-gps:hover:not(:disabled) {
@@ -1211,7 +1229,20 @@ textarea:focus {
     padding: 16px;
   }
   .hero-banner {
-    padding: 18px;
+    padding: 22px 18px;
+    min-height: 220px;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(14, 34, 49, 0.88) 0%,
+        rgba(14, 34, 49, 0.72) 55%,
+        rgba(14, 34, 49, 0.82) 100%
+      ),
+      url('../assets/banner-glaucostegus.jpg');
+    background-position: 72% center;
+  }
+  .brand-logo {
+    height: 46px;
   }
   .topbar-inner {
     justify-content: center;
