@@ -1,20 +1,35 @@
 // Panel Científico / Admin: KPIs, importación Excel, backfill Meteo y Mar, filtros, tabla, mapa y exportación
 
-import { LOCALIDADES, DEVUELTO_AL_MEDIO, normalizeText } from './data.js';
+import {
+  LOCALIDADES,
+  DEVUELTO_AL_MEDIO,
+  DIRECCIONES_VIENTO,
+  INTENSIDADES_VIENTO,
+  CLARIDAD_AGUA,
+  MOMENTOS_MAREA,
+  TECNICAS_PESCA,
+  CEBOS_USADOS,
+  SEXOS,
+  MARCA_VISUAL,
+  NUMERO_EJEMPLARES,
+  TAMANOS_APROXIMADOS,
+  normalizeText,
+} from './data.js?v=25';
 import {
   loadReports,
   saveReports,
   mergeImportedReports,
+  updateReportById,
   deleteReportById,
   clearDemoReports,
   getMediaRecord,
   saveMediaFiles,
   deduplicateReports,
   removeDuplicateReports,
-} from './storage.js?v=24';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=24';
-import { batchBackfillMeteoAndTide } from './meteo.js?v=24';
-import { SightingsMap } from './map.js';
+} from './storage.js?v=25';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=25';
+import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=25';
+import { SightingsMap } from './map.js?v=25';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -48,12 +63,17 @@ export function initAdminDashboard({ onCountChange }) {
   const tbody = document.getElementById('reports-tbody');
   const filteredCountEl = document.getElementById('table-filtered-count');
 
-  // Modal de detalle
+  // Modal de detalle y edición
   const modal = document.getElementById('detail-modal');
   const modalBody = document.getElementById('modal-body');
   const modalTitle = document.getElementById('modal-title');
   const modalDeleteBtn = document.getElementById('modal-delete-btn');
+  const modalEditBtn = document.getElementById('modal-edit-btn');
+  const modalSaveBtn = document.getElementById('modal-save-btn');
+  const modalCancelEditBtn = document.getElementById('modal-cancel-edit-btn');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
   let activeModalReportId = null;
+  let isModalEditing = false;
 
   let allReports = loadReports();
 
@@ -167,8 +187,15 @@ export function initAdminDashboard({ onCountChange }) {
 
   // Eventos del modal
   document.getElementById('modal-close').addEventListener('click', closeModal);
-  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  modalCloseBtn.addEventListener('click', closeModal);
   document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+  modalEditBtn?.addEventListener('click', () => {
+    if (activeModalReportId) openEditMode(activeModalReportId);
+  });
+  modalCancelEditBtn?.addEventListener('click', () => {
+    if (activeModalReportId) openDetailModal(activeModalReportId);
+  });
+  modalSaveBtn?.addEventListener('click', handleSaveModalEdit);
   modalDeleteBtn.addEventListener('click', () => {
     if (!activeModalReportId) return;
     if (!confirm('¿Seguro que quieres eliminar este registro?')) return;
@@ -316,10 +343,19 @@ export function initAdminDashboard({ onCountChange }) {
     });
   }
 
+  function setModalMode(editing) {
+    isModalEditing = editing;
+    modalEditBtn?.classList.toggle('hidden', editing);
+    modalCloseBtn?.classList.toggle('hidden', editing);
+    modalSaveBtn?.classList.toggle('hidden', !editing);
+    modalCancelEditBtn?.classList.toggle('hidden', !editing);
+  }
+
   async function openDetailModal(id) {
     const r = allReports.find((item) => item.id === id);
     if (!r) return;
     activeModalReportId = id;
+    setModalMode(false);
     modalTitle.textContent = `${r.playa || 'Avistamiento'} — ${r.localidad || ''} (${r.fecha || ''})`;
 
     const items = [
@@ -388,9 +424,207 @@ export function initAdminDashboard({ onCountChange }) {
     }
   }
 
+  function openEditMode(id) {
+    const r = allReports.find((item) => item.id === id);
+    if (!r) return;
+    setModalMode(true);
+    modalTitle.textContent = `Editando: ${r.playa || 'Avistamiento'} (${r.fecha || ''})`;
+
+    const optHtml = (list, current) => {
+      const hasCurrent = current && !list.includes(current);
+      const items = [
+        `<option value="">Sin especificar</option>`,
+        ...(hasCurrent ? [`<option value="${escapeHtml(current)}" selected>${escapeHtml(current)}</option>`] : []),
+        ...list.map(
+          (v) => `<option value="${escapeHtml(v)}"${v === current ? ' selected' : ''}>${escapeHtml(v)}</option>`
+        ),
+      ];
+      return items.join('');
+    };
+
+    modalBody.innerHTML = `
+      <form id="modal-edit-form" class="modal-edit-grid">
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" name="fecha" value="${escapeHtml(r.fecha || '')}" />
+        </div>
+        <div class="field">
+          <label>Hora</label>
+          <input type="text" name="hora" value="${escapeHtml(r.hora || '')}" placeholder="HH:MM" />
+        </div>
+        <div class="field">
+          <label>Provincia</label>
+          <input type="text" name="provincia" value="${escapeHtml(r.provincia || '')}" placeholder="CÁDIZ / HUELVA" />
+        </div>
+        <div class="field">
+          <label>Localidad</label>
+          <input type="text" name="localidad" value="${escapeHtml(r.localidad || '')}" />
+        </div>
+        <div class="field modal-edit-full">
+          <label>Nombre de la playa</label>
+          <input type="text" name="playa" value="${escapeHtml(r.playa || '')}" />
+        </div>
+        <div class="field">
+          <label>Latitud GPS</label>
+          <input type="text" name="latitud" value="${escapeHtml(r.latitud || '')}" placeholder="Ej. 36.5170" />
+        </div>
+        <div class="field">
+          <label>Longitud GPS</label>
+          <input type="text" name="longitud" value="${escapeHtml(r.longitud || '')}" placeholder="Ej. -6.2830" />
+        </div>
+
+        <div class="modal-edit-meteo-bar modal-edit-full">
+          <span id="edit-meteo-msg">Puedes recalcular viento y marea para esta ficha con un clic.</span>
+          <button type="button" id="btn-edit-recalc-meteo" class="btn btn-teal btn-sm">⚡ Recalcular Meteo/Marea</button>
+        </div>
+
+        <div class="field">
+          <label>Dirección del viento</label>
+          <select name="direccionViento">${optHtml(DIRECCIONES_VIENTO, r.direccionViento)}</select>
+        </div>
+        <div class="field">
+          <label>Intensidad del viento</label>
+          <select name="intensidadViento">${optHtml(INTENSIDADES_VIENTO.map((x) => x.label), r.intensidadViento)}</select>
+        </div>
+        <div class="field">
+          <label>Momento de la marea</label>
+          <select name="momentoMarea">${optHtml(MOMENTOS_MAREA, r.momentoMarea)}</select>
+        </div>
+        <div class="field">
+          <label>Coeficiente</label>
+          <input type="number" name="coeficiente" min="20" max="120" value="${escapeHtml(r.coeficiente || '')}" />
+        </div>
+        <div class="field">
+          <label>Claridad del agua</label>
+          <select name="claridadAgua">${optHtml(CLARIDAD_AGUA, r.claridadAgua)}</select>
+        </div>
+        <div class="field">
+          <label>Devuelto al medio</label>
+          <select name="devuelto">${optHtml(DEVUELTO_AL_MEDIO, r.devuelto)}</select>
+        </div>
+
+        <div class="field">
+          <label>Número de ejemplares</label>
+          <select name="ejemplares">${optHtml(NUMERO_EJEMPLARES, r.ejemplares)}</select>
+        </div>
+        <div class="field">
+          <label>Tamaño aproximado</label>
+          <select name="tamano">${optHtml(TAMANOS_APROXIMADOS, r.tamano)}</select>
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <select name="sexo">${optHtml(SEXOS, r.sexo)}</select>
+        </div>
+        <div class="field">
+          <label>Marca visual</label>
+          <select name="marcaVisual">${optHtml(MARCA_VISUAL, r.marcaVisual)}</select>
+        </div>
+
+        <div class="field">
+          <label>Técnica o arte</label>
+          <select name="tecnica">${optHtml(TECNICAS_PESCA, r.tecnica)}</select>
+        </div>
+        <div class="field">
+          <label>Cebo usado</label>
+          <select name="cebo">${optHtml(CEBOS_USADOS, r.cebo)}</select>
+        </div>
+        <div class="field">
+          <label>Línea y gameta</label>
+          <input type="text" name="linea" value="${escapeHtml(r.linea || '')}" />
+        </div>
+        <div class="field">
+          <label>Anzuelo</label>
+          <input type="text" name="anzuelo" value="${escapeHtml(r.anzuelo || '')}" />
+        </div>
+
+        <div class="field">
+          <label>Nombre</label>
+          <input type="text" name="nombre" value="${escapeHtml(r.nombre || '')}" />
+        </div>
+        <div class="field">
+          <label>Teléfono</label>
+          <input type="tel" name="telefono" value="${escapeHtml(r.telefono || '')}" />
+        </div>
+
+        <div class="field modal-edit-full">
+          <label>Comentarios</label>
+          <textarea name="comentarios" rows="3">${escapeHtml(r.comentarios || '')}</textarea>
+        </div>
+
+        <div class="field modal-edit-full">
+          <label>Añadir fotos o vídeos adicionales (opcional)</label>
+          <input type="file" id="modal-edit-media" accept="image/*,video/*" multiple />
+        </div>
+      </form>
+    `;
+
+    const editForm = document.getElementById('modal-edit-form');
+    const recalcBtn = document.getElementById('btn-edit-recalc-meteo');
+    const msgEl = document.getElementById('edit-meteo-msg');
+
+    recalcBtn?.addEventListener('click', async () => {
+      const fd = new FormData(editForm);
+      recalcBtn.disabled = true;
+      msgEl.textContent = 'Consultando Open-Meteo y calculando marea...';
+      try {
+        const res = await fetchMeteoAndTide({
+          fecha: String(fd.get('fecha') || '').trim(),
+          hora: String(fd.get('hora') || '').trim(),
+          localidad: String(fd.get('localidad') || '').trim(),
+          provincia: String(fd.get('provincia') || '').trim(),
+          playa: String(fd.get('playa') || '').trim(),
+          lat: String(fd.get('latitud') || '').trim(),
+          lon: String(fd.get('longitud') || '').trim(),
+        });
+        if (res.direccionViento) editForm.elements.direccionViento.value = res.direccionViento;
+        if (res.intensidadViento) editForm.elements.intensidadViento.value = res.intensidadViento;
+        if (res.momentoMarea) editForm.elements.momentoMarea.value = res.momentoMarea;
+        if (res.coeficiente) editForm.elements.coeficiente.value = res.coeficiente;
+        msgEl.textContent = `Actualizado: ${res.direccionViento || '—'} · Coef. ${res.coeficiente || '—'}`;
+      } catch (err) {
+        msgEl.textContent = err.message || 'No se pudo recalcular.';
+      } finally {
+        recalcBtn.disabled = false;
+      }
+    });
+  }
+
+  async function handleSaveModalEdit() {
+    if (!activeModalReportId || !isModalEditing) return;
+    const editForm = document.getElementById('modal-edit-form');
+    if (!editForm) return;
+
+    modalSaveBtn.disabled = true;
+    modalSaveBtn.textContent = 'Guardando...';
+
+    try {
+      const fd = new FormData(editForm);
+      const patch = {};
+      for (const [k, v] of fd.entries()) {
+        patch[k] = String(v || '').trim();
+      }
+
+      const existing = allReports.find((x) => x.id === activeModalReportId);
+      const fileInput = document.getElementById('modal-edit-media');
+      if (fileInput?.files?.length) {
+        const newMedia = await saveMediaFiles(Array.from(fileInput.files));
+        patch.media = [...(existing?.media || []), ...newMedia];
+      }
+
+      updateReportById(activeModalReportId, patch);
+      allReports = loadReports();
+      renderAll();
+      await openDetailModal(activeModalReportId);
+    } finally {
+      modalSaveBtn.disabled = false;
+      modalSaveBtn.textContent = '💾 Guardar cambios';
+    }
+  }
+
   function closeModal() {
     modal.classList.add('hidden');
     activeModalReportId = null;
+    setModalMode(false);
   }
 
   // Render inicial

@@ -1963,7 +1963,67 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   background: var(--navy);
+}
+
+.modal-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-save-btn {
+  width: auto;
+  padding: 7px 14px;
+  font-size: 0.84rem;
+}
+
+.modal-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.modal-edit-full {
+  grid-column: 1 / -1;
+}
+
+.modal-edit-grid .field {
+  margin-bottom: 0;
+}
+
+.modal-edit-grid label {
+  font-size: 0.75rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.modal-edit-grid input,
+.modal-edit-grid select,
+.modal-edit-grid textarea {
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+.modal-edit-meteo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(11, 30, 45, 0.5);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.modal-edit-meteo-bar span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
 .detail-grid {
@@ -2083,6 +2143,7 @@ textarea:focus {
   .grid-2,
   .grid-3,
   .detail-grid,
+  .modal-edit-grid,
   .sex-guide-cards,
   .filter-bar {
     grid-template-columns: 1fr;

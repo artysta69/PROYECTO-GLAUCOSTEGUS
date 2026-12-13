@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=22" />
+  <link rel="stylesheet" href="./css/styles.css?v=25" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -732,7 +732,12 @@
       <div id="modal-body" class="modal-body"></div>
       <div class="modal-foot">
         <button type="button" id="modal-delete-btn" class="btn btn-danger-outline btn-sm">Eliminar registro</button>
-        <button type="button" id="modal-close-btn" class="btn btn-primary btn-sm">Cerrar</button>
+        <div class="modal-foot-right">
+          <button type="button" id="modal-edit-btn" class="btn btn-teal btn-sm">✏️ Editar</button>
+          <button type="button" id="modal-save-btn" class="btn btn-lg btn-sm modal-save-btn hidden">💾 Guardar cambios</button>
+          <button type="button" id="modal-cancel-edit-btn" class="btn btn-outline btn-sm hidden">Cancelar</button>
+          <button type="button" id="modal-close-btn" class="btn btn-primary btn-sm">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -747,6 +752,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=24"></script>
+  <script type="module" src="./js/app.js?v=25"></script>
 </body>
 </html>
