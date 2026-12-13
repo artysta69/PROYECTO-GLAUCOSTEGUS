@@ -9,9 +9,11 @@ import {
   clearDemoReports,
   getMediaRecord,
   saveMediaFiles,
-} from './storage.js';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=23';
-import { batchBackfillMeteoAndTide } from './meteo.js?v=23';
+  deduplicateReports,
+  removeDuplicateReports,
+} from './storage.js?v=24';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=24';
+import { batchBackfillMeteoAndTide } from './meteo.js?v=24';
 import { SightingsMap } from './map.js';
 
 export function initAdminDashboard({ onCountChange }) {
@@ -33,6 +35,8 @@ export function initAdminDashboard({ onCountChange }) {
 
   const exportBtn = document.getElementById('btn-export-excel');
   const clearDemoBtn = document.getElementById('btn-clear-demo');
+  const dedupBtn = document.getElementById('btn-dedup-reports');
+  const dupCountEl = document.getElementById('dup-count');
 
   const filterSearch = document.getElementById('filter-search');
   const filterProvincia = document.getElementById('filter-provincia');
@@ -154,6 +158,13 @@ export function initAdminDashboard({ onCountChange }) {
     renderAll();
   });
 
+  // Eliminar duplicados ya guardados
+  dedupBtn?.addEventListener('click', () => {
+    const res = removeDuplicateReports();
+    allReports = res.reports;
+    renderAll();
+  });
+
   // Eventos del modal
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-close-btn').addEventListener('click', closeModal);
@@ -223,6 +234,12 @@ export function initAdminDashboard({ onCountChange }) {
 
     const hasDemo = allReports.some((r) => r.source === 'demo');
     clearDemoBtn.classList.toggle('hidden', !hasDemo);
+
+    const dupCount = allReports.length - deduplicateReports(allReports).length;
+    if (dedupBtn && dupCountEl) {
+      dupCountEl.textContent = String(dupCount);
+      dedupBtn.classList.toggle('hidden', dupCount === 0);
+    }
 
     const filtered = getFilteredReports();
     filteredCountEl.textContent = String(filtered.length);

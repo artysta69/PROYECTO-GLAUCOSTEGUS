@@ -1,6 +1,6 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
-import { DEMO_REPORTS } from './data.js';
+import { DEMO_REPORTS, normalizeText } from './data.js';
 import { SUPABASE_CONFIG, isSupabaseConfigured } from './supabase-config.js';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
@@ -210,11 +210,65 @@ export async function addReport(reportData) {
   return report;
 }
 
+export function reportFingerprint(r) {
+  return [
+    r.fecha || '',
+    r.hora || '',
+    normalizeText(r.localidad),
+    normalizeText(r.playa),
+    normalizeText(r.tamano),
+    normalizeText(r.sexo),
+    normalizeText(r.nombre),
+    normalizeText(r.comentarios).slice(0, 40),
+  ].join('|');
+}
+
+export function deduplicateReports(list) {
+  const seen = new Map();
+  const out = [];
+  for (const r of list) {
+    const fp = reportFingerprint(r);
+    if (!seen.has(fp)) {
+      seen.set(fp, out.length);
+      out.push(r);
+    } else {
+      // Conservar la versión que tenga más datos (meteo o fotos)
+      const prevIdx = seen.get(fp);
+      const prev = out[prevIdx];
+      const prevScore =
+        (prev.direccionViento ? 1 : 0) +
+        (prev.momentoMarea ? 1 : 0) +
+        (prev.coeficiente ? 1 : 0) +
+        ((prev.media || []).length > 0 ? 2 : 0);
+      const currScore =
+        (r.direccionViento ? 1 : 0) +
+        (r.momentoMarea ? 1 : 0) +
+        (r.coeficiente ? 1 : 0) +
+        ((r.media || []).length > 0 ? 2 : 0);
+      if (currScore > prevScore) {
+        out[prevIdx] = r;
+      }
+    }
+  }
+  return out;
+}
+
 export function mergeImportedReports(importedList, replaceExisting = false) {
   const existing = replaceExisting ? [] : loadReports().filter((r) => r.source !== 'demo');
-  const combined = [...importedList, ...existing];
+  // Los recién importados van primero y se deduplican automáticamente contra los ya guardados
+  const combined = deduplicateReports([...importedList, ...existing]);
   saveReports(combined);
   return combined;
+}
+
+export function removeDuplicateReports() {
+  const current = loadReports();
+  const cleaned = deduplicateReports(current);
+  saveReports(cleaned);
+  return {
+    reports: cleaned,
+    removedCount: current.length - cleaned.length,
+  };
 }
 
 export function updateReportById(id, patch) {

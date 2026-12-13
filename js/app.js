@@ -1,11 +1,11 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=23';
-import { initAdminDashboard } from './admin.js?v=23';
-import { loadReports } from './storage.js?v=23';
-import { normalizeText } from './data.js?v=23';
-import { SightingsMap } from './map.js?v=23';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=23';
+import { initPublicForm } from './form.js?v=24';
+import { initAdminDashboard } from './admin.js?v=24';
+import { loadReports } from './storage.js?v=24';
+import { normalizeText } from './data.js?v=24';
+import { SightingsMap } from './map.js?v=24';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=24';
 
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
