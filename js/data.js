@@ -20,7 +20,7 @@ export const LOCALIDADES = [
     lat: 36.1830,
     lon: -5.3830,
     tideOffsetMin: -12,
-    beaches: ['Guadarranque', 'Torreguadiaro', 'Sotogrande', 'La Alcaidesa', 'Campamento'],
+    beaches: ['Guadarranque', 'Puente Mayorga', 'Campamento', 'La Alcaidesa', 'Torreguadiaro', 'Sotogrande', 'Cala Sardina'],
   },
   {
     name: 'La Línea de la Concepción',
@@ -28,7 +28,7 @@ export const LOCALIDADES = [
     lat: 36.1681,
     lon: -5.3486,
     tideOffsetMin: -15,
-    beaches: ['Levante', 'Poniente', 'Sobrevela', 'La Alcaidesa', 'Torrenueva', 'Santa Bárbara'],
+    beaches: ['Levante', 'Poniente', 'Santa Bárbara', 'Sobrevela', 'Torrenueva', 'La Atunara', 'La Alcaidesa'],
   },
   {
     name: 'Los Barrios',
@@ -36,7 +36,7 @@ export const LOCALIDADES = [
     lat: 36.1780,
     lon: -5.4370,
     tideOffsetMin: -12,
-    beaches: ['Palmones'],
+    beaches: ['Palmones', 'Guadacorte'],
   },
   {
     name: 'Algeciras',
@@ -44,7 +44,7 @@ export const LOCALIDADES = [
     lat: 36.1310,
     lon: -5.4470,
     tideOffsetMin: -10,
-    beaches: ['Getares', 'El Rinconcillo', 'San García', 'La Concha'],
+    beaches: ['El Rinconcillo', 'Getares', 'San García', 'La Concha', 'Cala Arenas'],
   },
   {
     name: 'Tarifa',
@@ -52,7 +52,7 @@ export const LOCALIDADES = [
     lat: 36.0139,
     lon: -5.6069,
     tideOffsetMin: -8,
-    beaches: ['Los Lances', 'Valdevaqueros', 'Bolonia', 'Playa Chica', 'Atlanterra', 'Punta Paloma'],
+    beaches: ['Playa Chica', 'Los Lances Sur', 'Los Lances Norte', 'Valdevaqueros', 'Punta Paloma', 'Bolonia', 'El Cañuelo', 'Atlanterra', 'Los Alemanes'],
   },
   {
     name: 'Barbate',
@@ -60,7 +60,7 @@ export const LOCALIDADES = [
     lat: 36.1924,
     lon: -5.9219,
     tideOffsetMin: -4,
-    beaches: ['El Carmen', 'Hierbabuena', 'Zahara de los Atunes', 'Los Caños de Meca', 'Zahora'],
+    beaches: ['El Carmen', 'Hierbabuena', 'Zahara de los Atunes', 'Pajares', 'Los Caños de Meca', 'Faro de Trafalgar', 'Zahora'],
   },
   {
     name: 'Vejer de la Frontera',
@@ -68,7 +68,7 @@ export const LOCALIDADES = [
     lat: 36.2380,
     lon: -6.0580,
     tideOffsetMin: -2,
-    beaches: ['El Palmar'],
+    beaches: ['El Palmar', 'Torre Nueva (El Palmar)'],
   },
   {
     name: 'Conil de la Frontera',
@@ -76,7 +76,7 @@ export const LOCALIDADES = [
     lat: 36.2770,
     lon: -6.0885,
     tideOffsetMin: -1,
-    beaches: ['Los Bateles', 'La Fontanilla', 'Fuente del Gallo', 'Roche', 'Castilnovo', 'El Roqueo'],
+    beaches: ['Castilnovo', 'Los Bateles', 'La Fontanilla', 'El Roqueo', 'Fuente del Gallo', 'Cala del Aceite', 'Calas de Roche', 'Roche'],
   },
   {
     name: 'Chiclana de la Frontera',
@@ -84,7 +84,7 @@ export const LOCALIDADES = [
     lat: 36.3730,
     lon: -6.1780,
     tideOffsetMin: 0,
-    beaches: ['La Barrosa', 'Sancti Petri', 'Lavaculos'],
+    beaches: ['La Barrosa', 'Novo Sancti Petri', 'Sancti Petri', 'La Loma del Puerco', 'Lavaculos'],
   },
   {
     name: 'San Fernando',
@@ -92,7 +92,7 @@ export const LOCALIDADES = [
     lat: 36.4530,
     lon: -6.2250,
     tideOffsetMin: 0,
-    beaches: ['Camposoto', 'La Casería', 'Punta del Boquerón'],
+    beaches: ['Camposoto', 'Punta del Boquerón', 'La Casería', 'El Castillo'],
   },
   {
     name: 'Cádiz',
@@ -100,7 +100,7 @@ export const LOCALIDADES = [
     lat: 36.5170,
     lon: -6.2830,
     tideOffsetMin: 0,
-    beaches: ['La Victoria', 'Cortadura', 'La Caleta', 'Santa María del Mar'],
+    beaches: ['Cortadura', 'La Victoria', 'Santa María del Mar', 'La Caleta'],
   },
   {
     name: 'Puerto Real',
@@ -108,7 +108,7 @@ export const LOCALIDADES = [
     lat: 36.5280,
     lon: -6.1910,
     tideOffsetMin: 6,
-    beaches: ['La Cachucha', 'El Río San Pedro', 'La Ministra'],
+    beaches: ['La Cachucha', 'Río San Pedro', 'La Ministra', 'El Conchal'],
   },
   {
     name: 'El Puerto de Santa María',
@@ -116,7 +116,7 @@ export const LOCALIDADES = [
     lat: 36.5940,
     lon: -6.2370,
     tideOffsetMin: 3,
-    beaches: ['Valdelagrana', 'La Puntilla', 'Las Redes', 'Fuentebravía', 'Santa Catalina', 'La Muralla'],
+    beaches: ['Valdelagrana', 'Levante (Los Toruños)', 'La Puntilla', 'La Calita', 'La Muralla', 'Puerto Sherry', 'Las Redes', 'El Ancla', 'Santa Catalina', 'Fuentebravía'],
   },
   {
     name: 'Rota',
@@ -124,7 +124,7 @@ export const LOCALIDADES = [
     lat: 36.6230,
     lon: -6.3600,
     tideOffsetMin: 4,
-    beaches: ['La Costilla', 'Costa Ballena', 'Punta Candor', 'El Chorrillo', 'La Ballena'],
+    beaches: ['El Chorrillo', 'La Costilla', 'Punta Candor', 'Piedras Gordas', 'Los Corrales', 'Aguadulce', 'Costa Ballena'],
   },
   {
     name: 'Chipiona',
@@ -132,7 +132,7 @@ export const LOCALIDADES = [
     lat: 36.7360,
     lon: -6.4370,
     tideOffsetMin: 8,
-    beaches: ['Regla', 'Las Tres Piedras', 'Camarón', 'Cruz del Mar', 'Micaela'],
+    beaches: ['Las Tres Piedras', 'Camarón - La Laguna', 'Regla', 'Cruz del Mar', 'Las Canteras', 'Micaela', 'Montijo'],
   },
   {
     name: 'Sanlúcar de Barrameda',
@@ -140,7 +140,7 @@ export const LOCALIDADES = [
     lat: 36.7780,
     lon: -6.3570,
     tideOffsetMin: 12,
-    beaches: ['Bajo de Guía', 'La Calzada', 'Las Piletas', 'La Jara', 'Bonanza'],
+    beaches: ['La Jara', 'Las Piletas', 'La Calzada', 'Bajo de Guía', 'Bonanza'],
   },
 
   // HUELVA
@@ -150,7 +150,7 @@ export const LOCALIDADES = [
     lat: 37.0070,
     lon: -6.5610,
     tideOffsetMin: 15,
-    beaches: ['Matalascañas', 'Cuesta Maneli', 'Torre de la Higuera', 'Playa de Castilla'],
+    beaches: ['Matalascañas', 'Torre de la Higuera', 'Caño Guerrero', 'Playa de Castilla', 'Cuesta Maneli', 'Doñana'],
   },
   {
     name: 'Moguer',
@@ -158,7 +158,7 @@ export const LOCALIDADES = [
     lat: 37.1360,
     lon: -6.8320,
     tideOffsetMin: 18,
-    beaches: ['Mazagón', 'El Parador', 'Rompeculos', 'Torre del Loro'],
+    beaches: ['Mazagón', 'El Parador', 'Rompeculos', 'Torre del Loro', 'Arenas Gordas'],
   },
   {
     name: 'Palos de la Frontera',
@@ -166,7 +166,7 @@ export const LOCALIDADES = [
     lat: 37.1330,
     lon: -6.8340,
     tideOffsetMin: 18,
-    beaches: ['Mazagón', 'Las Dunas', 'Ciparsa', 'El Vigía'],
+    beaches: ['Mazagón', 'Las Dunas', 'Ciparsa', 'El Vigía', 'Chicago', 'Remo'],
   },
   {
     name: 'Huelva',
@@ -174,7 +174,7 @@ export const LOCALIDADES = [
     lat: 37.2130,
     lon: -6.9530,
     tideOffsetMin: 20,
-    beaches: ['Espigón Juan Carlos I', 'Isla Saltés'],
+    beaches: ['Espigón Juan Carlos I', 'Isla Saltés', 'Punta del Sebo'],
   },
   {
     name: 'Punta Umbría',
@@ -182,7 +182,7 @@ export const LOCALIDADES = [
     lat: 37.1810,
     lon: -6.9660,
     tideOffsetMin: 20,
-    beaches: ['La Canaleta', 'El Portil', 'Los Enebrales', 'La Bota', 'Mata Negra'],
+    beaches: ['La Canaleta', 'Playa Urbana / Altair', 'La Ría', 'Los Enebrales', 'La Bota', 'Mata Negra', 'El Portil'],
   },
   {
     name: 'Cartaya',
@@ -190,7 +190,7 @@ export const LOCALIDADES = [
     lat: 37.2120,
     lon: -7.1290,
     tideOffsetMin: 22,
-    beaches: ['El Rompido', 'Nuevo Portil', 'San Miguel', 'La Flecha del Rompido'],
+    beaches: ['Nuevo Portil', 'San Miguel', 'El Rompido', 'La Flecha del Rompido', 'Caño de la Culata'],
   },
   {
     name: 'Lepe',
@@ -198,7 +198,7 @@ export const LOCALIDADES = [
     lat: 37.2060,
     lon: -7.2050,
     tideOffsetMin: 24,
-    beaches: ['La Antilla', 'Islantilla', 'Nueva Umbría', 'Santa Pura'],
+    beaches: ['Nueva Umbría', 'Santa Pura', 'La Antilla', 'Islantilla'],
   },
   {
     name: 'Isla Cristina',
@@ -206,7 +206,7 @@ export const LOCALIDADES = [
     lat: 37.1990,
     lon: -7.3260,
     tideOffsetMin: 26,
-    beaches: ['Playa Central', 'Punta del Caimán', 'La Casita Azul', 'Urbasur', 'Islantilla'],
+    beaches: ['Islantilla', 'Urbasur', 'La Redondela', 'El Hoyo', 'La Casita Azul', 'Playa Central', 'Santana', 'Punta del Caimán', 'Isla de la Gaviota'],
   },
   {
     name: 'Ayamonte',
@@ -214,7 +214,7 @@ export const LOCALIDADES = [
     lat: 37.1770,
     lon: -7.3860,
     tideOffsetMin: 28,
-    beaches: ['Isla Canela', 'Punta del Moral', 'Los Haraganes', 'San Bruno'],
+    beaches: ['Punta del Moral', 'Los Haraganes', 'Isla Canela', 'San Bruno'],
   },
 ];
 

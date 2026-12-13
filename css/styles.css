@@ -611,6 +611,91 @@ a:hover {
 }
 
 /* ===== CONSEJO CIENTÍFICO DE CONSERVACIÓN ===== */
+.playa-custom-input {
+  margin-top: 8px;
+}
+
+/* ===== SLIDER DE TALLA (BIOMETRÍA) ===== */
+.slider-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.slider-label-row label {
+  margin-bottom: 0;
+}
+
+.size-readout {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--navy);
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.size-slider-box {
+  background: #f8f5ef;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px 10px;
+}
+
+.size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8d3da 0%, var(--teal) 50%, var(--navy) 100%);
+  outline: none;
+  margin: 4px 0 8px;
+  cursor: pointer;
+}
+
+.size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--gold);
+  border: 3px solid var(--navy);
+  box-shadow: 0 2px 8px rgba(14, 34, 49, 0.28);
+  cursor: pointer;
+}
+
+.size-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--gold);
+  border: 3px solid var(--navy);
+  box-shadow: 0 2px 8px rgba(14, 34, 49, 0.28);
+  cursor: pointer;
+}
+
+.size-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.dropzone-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .conservation-tip {
   display: flex;
   align-items: flex-start;

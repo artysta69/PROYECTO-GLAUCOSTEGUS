@@ -31,8 +31,11 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const provinciaInput = document.getElementById('f-provincia');
   const provinciaGroup = document.getElementById('f-provincia-group');
   const localidadEl = document.getElementById('f-localidad');
+  const playaSelectEl = document.getElementById('f-playa-select');
   const playaEl = document.getElementById('f-playa');
-  const playasDatalist = document.getElementById('playas-datalist');
+  const tamanoSliderEl = document.getElementById('f-tamano-slider');
+  const tamanoHiddenEl = document.getElementById('f-tamano');
+  const sizeReadoutEl = document.getElementById('size-readout');
   const gpsBtn = document.getElementById('btn-gps-locate');
   const gpsStatusEl = document.getElementById('gps-status');
   const latInput = document.getElementById('f-latitud');
@@ -74,13 +77,37 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   populateSelect(tecnicaEl, TECNICAS_PESCA);
   populateSelect(ceboEl, CEBOS_USADOS);
   populateLocalidades('');
+  resetBeachDropdown();
 
   // Poblar grupos de botones tipo píldora (rápido con el pulgar en móvil)
   buildPillGroup('f-ejemplares-group', 'f-ejemplares', NUMERO_EJEMPLARES);
-  buildPillGroup('f-tamano-group', 'f-tamano', TAMANOS_APROXIMADOS);
   buildPillGroup('f-sexo-group', 'f-sexo', SEXOS);
   buildPillGroup('f-marca-group', 'f-marca', MARCA_VISUAL);
   buildPillGroup('f-devuelto-group', 'f-devuelto', DEVUELTO_AL_MEDIO);
+
+  // Slider de tamaño aproximado (6 rangos oficiales + estadio biológico)
+  const SIZE_STAGES = [
+    'Neonato / Cría',
+    'Juvenil pequeño',
+    'Juvenil / Subadulto',
+    'Subadulto',
+    'Adulto',
+    'Adulto grande',
+  ];
+  function syncSizeSlider() {
+    if (!tamanoSliderEl) return;
+    const idx = Math.max(0, Math.min(TAMANOS_APROXIMADOS.length - 1, Number(tamanoSliderEl.value) || 0));
+    const label = TAMANOS_APROXIMADOS[idx];
+    tamanoHiddenEl.value = label;
+    if (sizeReadoutEl) {
+      sizeReadoutEl.textContent = `${label} · ${SIZE_STAGES[idx]}`;
+    }
+  }
+  tamanoSliderEl?.addEventListener('input', () => {
+    syncSizeSlider();
+    updateProtocolProgress();
+  });
+  syncSizeSlider();
 
   // Valores por defecto: hoy y hora actual
   setDefaultDateTime();
@@ -101,11 +128,23 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     if (loc) {
       provinciaInput.value = loc.provincia;
       updateProvinciaPills();
-      updateBeachSuggestions(loc);
+      updateBeachDropdown(loc);
       scheduleAutoMeteo();
     } else {
-      playasDatalist.innerHTML = '';
+      resetBeachDropdown();
     }
+  });
+
+  playaSelectEl?.addEventListener('change', () => {
+    if (playaSelectEl.value === '__OTHER__') {
+      playaEl.classList.remove('hidden');
+      playaEl.value = '';
+      playaEl.focus();
+    } else {
+      playaEl.classList.add('hidden');
+      playaEl.value = playaSelectEl.value;
+    }
+    updateProtocolProgress();
   });
 
   fechaEl.addEventListener('change', scheduleAutoMeteo);
@@ -269,13 +308,49 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     }
   }
 
-  function updateBeachSuggestions(loc) {
-    playasDatalist.innerHTML = '';
-    (loc.beaches || []).forEach((b) => {
+  function resetBeachDropdown() {
+    if (!playaSelectEl) return;
+    playaSelectEl.innerHTML = '<option value="">Selecciona primero una localidad...</option>';
+    const otherOpt = document.createElement('option');
+    otherOpt.value = '__OTHER__';
+    otherOpt.textContent = '✏️ Otra playa / escribir manualmente...';
+    playaSelectEl.appendChild(otherOpt);
+    playaEl.value = '';
+    playaEl.classList.add('hidden');
+  }
+
+  function updateBeachDropdown(loc, preselectName = '') {
+    if (!playaSelectEl) return;
+    playaSelectEl.innerHTML = '<option value="">Selecciona una playa...</option>';
+    const beaches = loc?.beaches || [];
+    beaches.forEach((b) => {
       const opt = document.createElement('option');
       opt.value = b;
-      playasDatalist.appendChild(opt);
+      opt.textContent = b;
+      playaSelectEl.appendChild(opt);
     });
+    const otherOpt = document.createElement('option');
+    otherOpt.value = '__OTHER__';
+    otherOpt.textContent = '✏️ Otra playa / escribir manualmente...';
+    playaSelectEl.appendChild(otherOpt);
+
+    if (preselectName) {
+      const matched = beaches.find(
+        (b) => b.toLowerCase() === preselectName.toLowerCase() || preselectName.toLowerCase().includes(b.toLowerCase())
+      );
+      if (matched) {
+        playaSelectEl.value = matched;
+        playaEl.value = matched;
+        playaEl.classList.add('hidden');
+      } else {
+        playaSelectEl.value = '__OTHER__';
+        playaEl.value = preselectName;
+        playaEl.classList.remove('hidden');
+      }
+    } else {
+      playaEl.value = '';
+      playaEl.classList.add('hidden');
+    }
   }
 
   async function handleGpsQuickFill() {
@@ -316,7 +391,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
         updateProvinciaPills();
         populateLocalidades(loc.provincia);
         localidadEl.value = loc.name;
-        updateBeachSuggestions(loc);
+        updateBeachDropdown(loc);
         locNote = `${loc.name} (${loc.provincia})`;
       } else if (nearest) {
         locNote = `fuera del litoral Cádiz/Huelva (más cercana: ${nearest.localidad.name} a ${Math.round(nearest.distanceKm)} km)`;
@@ -341,7 +416,13 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
             (geo.name && geo.name !== addr.town && geo.name !== addr.city ? geo.name : '') ||
             '';
           if (detectedBeach && !playaEl.value.trim()) {
-            playaEl.value = detectedBeach;
+            const loc = findLocalidad(localidadEl.value);
+            if (loc) {
+              updateBeachDropdown(loc, detectedBeach);
+            } else {
+              playaEl.value = detectedBeach;
+              playaEl.classList.remove('hidden');
+            }
           }
         }
       } catch {
@@ -620,10 +701,16 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     provinciaInput.value = '';
     updateProvinciaPills();
     populateLocalidades('');
+  resetBeachDropdown();
+    resetBeachDropdown();
     form.querySelectorAll('.pill-btn.selected').forEach((b) => b.classList.remove('selected'));
-    ['f-ejemplares', 'f-tamano', 'f-sexo', 'f-marca', 'f-devuelto'].forEach((id) => {
+    ['f-ejemplares', 'f-sexo', 'f-marca', 'f-devuelto'].forEach((id) => {
       document.getElementById(id).value = '';
     });
+    if (tamanoSliderEl) {
+      tamanoSliderEl.value = '2';
+      syncSizeSlider();
+    }
     setDefaultDateTime();
     syncTelemetryConsoleFromFields();
     updateProtocolProgress();

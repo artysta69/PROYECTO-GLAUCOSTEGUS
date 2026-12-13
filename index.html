@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=6" />
+  <link rel="stylesheet" href="./css/styles.css?v=7" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -166,9 +166,18 @@
               </select>
             </div>
             <div class="field">
-              <label for="f-playa">Nombre de la playa <span class="req">*</span></label>
-              <input type="text" id="f-playa" name="playa" list="playas-datalist" placeholder="Ej. La Barrosa, Matalascañas, Bolonia..." required />
-              <datalist id="playas-datalist"></datalist>
+              <label for="f-playa-select">Nombre de la playa <span class="req">*</span></label>
+              <select id="f-playa-select">
+                <option value="">Selecciona primero una localidad...</option>
+              </select>
+              <input
+                type="text"
+                id="f-playa"
+                name="playa"
+                class="playa-custom-input hidden"
+                placeholder="Escribe el nombre de la playa o zona..."
+                required
+              />
             </div>
           </div>
         </div>
@@ -271,9 +280,22 @@
           </div>
 
           <div class="field">
-            <label>Tamaño aproximado <span class="req">*</span></label>
-            <div class="pill-group" id="f-tamano-group"></div>
-            <input type="hidden" id="f-tamano" name="tamano" required />
+            <div class="slider-label-row">
+              <label for="f-tamano-slider">Tamaño aproximado <span class="req">*</span></label>
+              <span class="size-readout" id="size-readout">80-100 cm · Juvenil / Subadulto</span>
+            </div>
+            <div class="size-slider-box">
+              <input type="range" id="f-tamano-slider" class="size-slider" min="0" max="5" step="1" value="2" />
+              <div class="size-ticks" aria-hidden="true">
+                <span>20-50</span>
+                <span>50-80</span>
+                <span>80-100</span>
+                <span>100-120</span>
+                <span>120-150</span>
+                <span>&gt;150 cm</span>
+              </div>
+            </div>
+            <input type="hidden" id="f-tamano" name="tamano" value="80-100 cm" required />
           </div>
 
           <div class="grid-2">
@@ -307,7 +329,7 @@
             <span class="step-num">04</span>
             <div>
               <span class="protocol-kicker">PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA</span>
-              <h2>Fotos o vídeos (directo, sin cuenta de Google)</h2>
+              <h2>Fotos o vídeos</h2>
               <p>Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.</p>
             </div>
           </div>
@@ -315,8 +337,10 @@
           <label class="dropzone" for="f-media" id="media-dropzone">
             <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
             <div class="dropzone-icon">📷</div>
-            <div class="dropzone-title">Toca para hacer foto/vídeo o seleccionar archivos</div>
-            <div class="dropzone-sub">Formatos JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
+            <div class="dropzone-copy">
+              <div class="dropzone-title">Toca para hacer foto/vídeo o seleccionar archivos</div>
+              <div class="dropzone-sub">JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
+            </div>
           </label>
           <div id="media-preview-grid" class="media-preview-grid"></div>
         </div>
@@ -568,6 +592,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=5"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>
