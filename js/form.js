@@ -269,7 +269,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  document.getElementById('btn-go-admin').addEventListener('click', () => {
+  document.getElementById('btn-go-admin')?.addEventListener('click', () => {
     resetForm();
     successBox.classList.add('hidden');
     form.classList.remove('hidden');

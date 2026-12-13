@@ -957,6 +957,7 @@ a:hover {
 }
 
 input[type="text"],
+input[type="password"],
 input[type="tel"],
 input[type="number"],
 input[type="date"],
@@ -1329,6 +1330,49 @@ textarea:focus {
 .success-footer {
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+/* ===== ADMIN AUTH GATE ===== */
+.auth-gate-card {
+  max-width: 420px;
+  margin: 34px auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.auth-gate-head {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  padding: 20px 22px;
+  border-bottom: 2px solid var(--gold);
+}
+
+.auth-gate-head h2 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  margin-top: 2px;
+}
+
+.auth-gate-head p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.auth-gate-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* ===== ADMIN DASHBOARD ===== */

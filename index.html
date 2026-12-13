@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=13" />
+  <link rel="stylesheet" href="./css/styles.css?v=14" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -48,9 +48,9 @@
           <span>Reportar avistamiento</span>
         </button>
         <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
-          <span class="nav-icon">📊</span>
+          <span class="nav-icon" id="nav-admin-icon">🔒</span>
           <span>Panel Científico</span>
-          <span class="nav-badge" id="nav-count-badge">0</span>
+          <span class="nav-badge hidden" id="nav-count-badge">0</span>
         </button>
       </nav>
     </div>
@@ -410,7 +410,6 @@
         <div id="success-telemetry-chips" class="success-telemetry-chips"></div>
         <div class="success-actions">
           <button type="button" id="btn-new-report" class="btn btn-primary">Registrar otro avistamiento</button>
-          <button type="button" id="btn-go-admin" class="btn btn-outline">Ver en el Panel Científico</button>
         </div>
         <p class="success-footer">
           ¿Tienes vídeos largos o dudas? Escríbenos por WhatsApp al <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a> o a <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a>.
@@ -422,6 +421,29 @@
     <!-- VISTA 2: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
     <!-- ========================================================= -->
     <section id="view-admin" class="view">
+      <!-- PANTALLA DE ACCESO ADMINISTRADOR -->
+      <div id="admin-auth-gate" class="auth-gate-card">
+        <div class="auth-gate-head">
+          <span class="protocol-kicker">ACCESO RESTRINGIDO · EQUIPO INVESTIGADOR</span>
+          <h2>🔒 Panel Científico</h2>
+          <p>Solo disponible para administradores de Proyecto Glaucostegus.</p>
+        </div>
+        <form id="admin-login-form" class="auth-gate-body" autocomplete="on">
+          <div class="field">
+            <label for="admin-user">Usuario</label>
+            <input type="text" id="admin-user" name="username" autocomplete="username" placeholder="Introduce tu usuario" required />
+          </div>
+          <div class="field">
+            <label for="admin-pass">Contraseña</label>
+            <input type="password" id="admin-pass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+          </div>
+          <div id="admin-login-error" class="form-error hidden">Usuario o contraseña incorrectos.</div>
+          <button type="submit" class="btn btn-lg">Entrar al Panel Científico</button>
+        </form>
+      </div>
+
+      <!-- CONTENIDO PROTEGIDO DEL PANEL -->
+      <div id="admin-protected-content" class="hidden">
       <div class="admin-header">
         <div>
           <h1>Panel Científico y Backfill Histórico</h1>
@@ -430,6 +452,9 @@
         <div class="admin-header-actions">
           <button type="button" id="btn-export-excel" class="btn btn-primary">
             📥 Exportar Excel (.xlsx)
+          </button>
+          <button type="button" id="btn-admin-logout" class="btn btn-outline btn-sm">
+            🔒 Cerrar sesión
           </button>
         </div>
       </div>
@@ -554,6 +579,7 @@
           </table>
         </div>
       </div>
+      </div>
     </section>
   </main>
 
@@ -583,6 +609,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=14"></script>
 </body>
 </html>

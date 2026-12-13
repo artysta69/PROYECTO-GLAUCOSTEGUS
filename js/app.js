@@ -1,9 +1,25 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=9';
-import { initAdminDashboard } from './admin.js?v=9';
-import { loadReports } from './storage.js?v=9';
-import { normalizeText } from './data.js?v=9';
+import { initPublicForm } from './form.js?v=14';
+import { initAdminDashboard } from './admin.js?v=14';
+import { loadReports } from './storage.js?v=14';
+import { normalizeText } from './data.js?v=14';
+
+const ADMIN_USER = 'admin';
+const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
+const ADMIN_SESSION_KEY = 'glaucostegus_admin_auth_v1';
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function isAdminAuthenticated() {
+  return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+}
 
 function updateMissionStrip() {
   const reports = loadReports();
@@ -30,6 +46,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewForm = document.getElementById('view-form');
   const viewAdmin = document.getElementById('view-admin');
   const countBadge = document.getElementById('nav-count-badge');
+  const navAdminIcon = document.getElementById('nav-admin-icon');
+
+  const authGate = document.getElementById('admin-auth-gate');
+  const adminContent = document.getElementById('admin-protected-content');
+  const loginForm = document.getElementById('admin-login-form');
+  const loginError = document.getElementById('admin-login-error');
+  const logoutBtn = document.getElementById('btn-admin-logout');
 
   const admin = initAdminDashboard({
     onCountChange: (count) => {
@@ -38,6 +61,46 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   });
   updateMissionStrip();
+
+  function applyAuthUi() {
+    const authed = isAdminAuthenticated();
+    authGate?.classList.toggle('hidden', authed);
+    adminContent?.classList.toggle('hidden', !authed);
+    countBadge?.classList.toggle('hidden', !authed);
+    if (navAdminIcon) navAdminIcon.textContent = authed ? '📊' : '🔒';
+    if (authed && viewAdmin.classList.contains('active')) {
+      admin.onViewShown();
+    }
+  }
+
+  loginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginError?.classList.add('hidden');
+    const userVal = (document.getElementById('admin-user')?.value || '').trim().toLowerCase();
+    const passVal = document.getElementById('admin-pass')?.value || '';
+
+    let passOk = false;
+    try {
+      const digest = await sha256Hex(passVal);
+      passOk = digest === ADMIN_PASS_SHA256;
+    } catch {
+      passOk = false;
+    }
+
+    if (userVal === ADMIN_USER && passOk) {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      loginForm.reset();
+      applyAuthUi();
+    } else {
+      loginError?.classList.remove('hidden');
+    }
+  });
+
+  logoutBtn?.addEventListener('click', () => {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    applyAuthUi();
+    switchView('form');
+  });
 
   function switchView(target) {
     const isAdmin = target === 'admin';
@@ -49,10 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (isAdmin) {
-      admin.onViewShown();
+      applyAuthUi();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  applyAuthUi();
 
   navTabs.forEach((tab) => {
     tab.addEventListener('click', () => switchView(tab.dataset.view));
