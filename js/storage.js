@@ -191,23 +191,81 @@ export async function addReport(reportData) {
   saveReports(current);
 
   if (isSupabaseConfigured()) {
-    try {
-      await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_CONFIG.anonKey,
-          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify(toSupabaseRow(report)),
-      });
-    } catch (err) {
-      console.warn('No se pudo sincronizar con Supabase, guardado localmente:', err);
-    }
+    await upsertReportsToSupabase([report]);
   }
 
   return report;
+}
+
+export async function syncReportsFromSupabase() {
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const url = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=fecha.desc.nullslast,created_at.desc`;
+    const resp = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+      },
+    });
+    if (!resp.ok) throw new Error(`Supabase GET HTTP ${resp.status}`);
+    const rows = await resp.json();
+    if (!Array.isArray(rows)) return null;
+
+    const remoteReports = rows.map(fromSupabaseRow);
+    saveReports(remoteReports);
+    return remoteReports;
+  } catch (err) {
+    console.warn('No se pudo cargar desde Supabase (usando caché local):', err);
+    return null;
+  }
+}
+
+export async function upsertReportsToSupabase(reportsList) {
+  if (!isSupabaseConfigured() || !reportsList?.length) return false;
+  try {
+    // Subir en bloques de 50 filas para fiabilidad
+    for (let i = 0; i < reportsList.length; i += 50) {
+      const chunk = reportsList.slice(i, i + 50).map(toSupabaseRow);
+      const resp = await fetch(
+        `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_CONFIG.anonKey,
+            Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify(chunk),
+        }
+      );
+      if (!resp.ok) throw new Error(`Supabase UPSERT HTTP ${resp.status}`);
+    }
+    return true;
+  } catch (err) {
+    console.warn('No se pudo sincronizar con Supabase:', err);
+    return false;
+  }
+}
+
+export async function deleteReportFromSupabase(id) {
+  if (!isSupabaseConfigured() || !id) return false;
+  try {
+    const resp = await fetch(
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          apikey: SUPABASE_CONFIG.anonKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        },
+      }
+    );
+    return resp.ok;
+  } catch (err) {
+    console.warn('No se pudo eliminar en Supabase:', err);
+    return false;
+  }
 }
 
 export function reportFingerprint(r) {
@@ -258,6 +316,9 @@ export function mergeImportedReports(importedList, replaceExisting = false) {
   // Los recién importados van primero y se deduplican automáticamente contra los ya guardados
   const combined = deduplicateReports([...importedList, ...existing]);
   saveReports(combined);
+  if (isSupabaseConfigured()) {
+    upsertReportsToSupabase(combined);
+  }
   return combined;
 }
 
@@ -277,12 +338,18 @@ export function updateReportById(id, patch) {
   if (idx === -1) return null;
   current[idx] = { ...current[idx], ...patch };
   saveReports(current);
+  if (isSupabaseConfigured()) {
+    upsertReportsToSupabase([current[idx]]);
+  }
   return current[idx];
 }
 
 export function deleteReportById(id) {
   const current = loadReports().filter((r) => r.id !== id);
   saveReports(current);
+  if (isSupabaseConfigured()) {
+    deleteReportFromSupabase(id);
+  }
   return current;
 }
 
@@ -321,6 +388,49 @@ function toSupabaseRow(r) {
     tamano: r.tamano,
     devuelto: r.devuelto,
     comentarios: r.comentarios,
-    media_urls: (r.media || []).map((m) => m.remoteUrl).filter(Boolean),
+    media_urls: (r.media || []).map((m) => m.originalUrl || m.remoteUrl).filter(Boolean),
+  };
+}
+
+function fromSupabaseRow(row) {
+  const mediaUrls = Array.isArray(row.media_urls) ? row.media_urls : [];
+  return {
+    id: row.id,
+    createdAt: row.created_at || new Date().toISOString(),
+    source: row.source || 'cloud',
+    nombre: row.nombre || '',
+    telefono: row.telefono || '',
+    fecha: row.fecha || '',
+    hora: row.hora || '',
+    provincia: row.provincia || '',
+    localidad: row.localidad || '',
+    playa: row.playa || '',
+    latitud: row.latitud !== null && row.latitud !== undefined ? String(row.latitud) : '',
+    longitud: row.longitud !== null && row.longitud !== undefined ? String(row.longitud) : '',
+    direccionViento: row.direccion_viento || '',
+    intensidadViento: row.intensidad_viento || '',
+    claridadAgua: row.claridad_agua || '',
+    momentoMarea: row.momento_marea || '',
+    coeficiente: row.coeficiente !== null && row.coeficiente !== undefined ? String(row.coeficiente) : '',
+    tecnica: row.tecnica || '',
+    cebo: row.cebo || '',
+    linea: row.linea || '',
+    anzuelo: row.anzuelo || '',
+    ejemplares: row.ejemplares || '',
+    sexo: row.sexo || '',
+    marcaVisual: row.marca_visual || '',
+    tamano: row.tamano || '',
+    devuelto: row.devuelto || '',
+    comentarios: row.comentarios || '',
+    media: mediaUrls.map((url, idx) => {
+      const driveMatch =
+        String(url).match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+        String(url).match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+      const thumbUrl = driveMatch
+        ? `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`
+        : url;
+      const kind = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url) ? 'video' : 'image';
+      return { name: `Archivo ${idx + 1}`, kind, remoteUrl: thumbUrl, originalUrl: url };
+    }),
   };
 }

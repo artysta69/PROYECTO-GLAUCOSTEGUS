@@ -26,7 +26,8 @@ import {
   saveMediaFiles,
   deduplicateReports,
   removeDuplicateReports,
-} from './storage.js?v=25';
+  upsertReportsToSupabase,
+} from './storage.js?v=30';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=29';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=25';
 import { SightingsMap } from './map.js?v=25';
@@ -154,6 +155,7 @@ export function initAdminDashboard({ onCountChange }) {
       });
 
       saveReports(allReports);
+      upsertReportsToSupabase(allReports);
       progressText.textContent = `Completado: ${stats.updated} actualizados, ${stats.skipped} omitidos${stats.errors ? `, ${stats.errors} con error` : ''}.`;
       renderAll();
     } finally {

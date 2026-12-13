@@ -37,8 +37,21 @@ create index if not exists idx_sightings_fecha on public.sightings (fecha desc);
 create index if not exists idx_sightings_provincia on public.sightings (provincia);
 create index if not exists idx_sightings_localidad on public.sightings (localidad);
 
--- Seguridad RLS: permitir inserciones públicas anónimas (ciencia ciudadana)
+-- Seguridad RLS: permitir lectura/inserción/actualización para la app web estática
+-- (Si deseas restringir nombres/teléfonos a nivel de servidor más adelante, crea una vista pública sin PII)
 alter table public.sightings enable row level security;
+
+drop policy if exists "Permitir insertar avistamientos públicos" on public.sightings;
+drop policy if exists "Permitir lectura a usuarios autenticados (admin)" on public.sightings;
+drop policy if exists "Permitir lectura pública de avistamientos" on public.sightings;
+drop policy if exists "Permitir actualizar avistamientos" on public.sightings;
+drop policy if exists "Permitir eliminar avistamientos" on public.sightings;
+
+create policy "Permitir lectura pública de avistamientos"
+  on public.sightings
+  for select
+  to anon
+  using (true);
 
 create policy "Permitir insertar avistamientos públicos"
   on public.sightings
@@ -46,11 +59,19 @@ create policy "Permitir insertar avistamientos públicos"
   to anon
   with check (true);
 
-create policy "Permitir lectura a usuarios autenticados (admin)"
+create policy "Permitir actualizar avistamientos"
   on public.sightings
-  for select
-  to authenticated
+  for update
+  to anon
+  using (true)
+  with check (true);
+
+create policy "Permitir eliminar avistamientos"
+  on public.sightings
+  for delete
+  to anon
   using (true);
 
--- Bucket de Storage para fotos y vídeos (crearlo desde Storage > New Bucket: 'sightings-media', público)
--- Política recomendada: permitir INSERT a anon y SELECT público en el bucket 'sightings-media'.
+-- Bucket de Storage para fotos y vídeos:
+-- 1. En Supabase: Storage > New Bucket > nombre: sightings-media > activar "Public bucket".
+-- 2. En Policies del bucket sightings-media: añadir política que permita SELECT e INSERT a "anon".
