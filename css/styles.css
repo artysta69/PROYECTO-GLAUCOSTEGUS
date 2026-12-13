@@ -695,6 +695,18 @@ a:hover {
   font-weight: 600;
 }
 
+.size-ticks span {
+  cursor: pointer;
+  padding: 3px 2px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.size-ticks span.active {
+  color: var(--navy);
+  font-weight: 800;
+}
+
 .dropzone-copy {
   display: flex;
   flex-direction: column;

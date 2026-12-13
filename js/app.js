@@ -1,9 +1,9 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js';
-import { initAdminDashboard } from './admin.js';
-import { loadReports } from './storage.js';
-import { normalizeText } from './data.js';
+import { initPublicForm } from './form.js?v=9';
+import { initAdminDashboard } from './admin.js?v=9';
+import { loadReports } from './storage.js?v=9';
+import { normalizeText } from './data.js?v=9';
 
 function updateMissionStrip() {
   const reports = loadReports();

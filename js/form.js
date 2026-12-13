@@ -102,10 +102,23 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     if (sizeReadoutEl) {
       sizeReadoutEl.textContent = `${label} · ${SIZE_STAGES[idx]}`;
     }
+    document.querySelectorAll('.size-ticks span').forEach((sp, i) => {
+      sp.classList.toggle('active', i === idx);
+    });
   }
-  tamanoSliderEl?.addEventListener('input', () => {
-    syncSizeSlider();
-    updateProtocolProgress();
+  ['input', 'change', 'touchend', 'pointerup'].forEach((evt) => {
+    tamanoSliderEl?.addEventListener(evt, () => {
+      syncSizeSlider();
+      updateProtocolProgress();
+    });
+  });
+  document.querySelectorAll('.size-ticks span').forEach((sp, i) => {
+    sp.addEventListener('click', () => {
+      if (!tamanoSliderEl) return;
+      tamanoSliderEl.value = String(i);
+      syncSizeSlider();
+      updateProtocolProgress();
+    });
   });
   syncSizeSlider();
 
