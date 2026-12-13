@@ -569,6 +569,47 @@ a:hover {
   color: #eef6f8;
 }
 
+/* ===== AJUSTE MANUAL METEO COLAPSABLE ===== */
+.meteo-override {
+  margin-top: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: #faf8f4;
+  padding: 8px 12px;
+}
+
+.meteo-override summary {
+  cursor: pointer;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--navy);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meteo-override summary::-webkit-details-marker {
+  display: none;
+}
+
+.meteo-override summary::after {
+  content: '▾';
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.meteo-override[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.meteo-override-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 /* ===== CONSEJO CIENTÍFICO DE CONSERVACIÓN ===== */
 .conservation-tip {
   display: flex;
@@ -1647,31 +1688,195 @@ textarea:focus {
 }
 
 @media (max-width: 640px) {
+  .container {
+    padding: 0 12px;
+  }
+  .main-content {
+    padding-top: 12px;
+    padding-bottom: 34px;
+  }
   .grid-2,
   .grid-3,
-  .telemetry-grid,
   .detail-grid,
   .filter-bar {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .grid-2-mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .report-form {
+    gap: 12px;
   }
   .form-card {
-    padding: 16px;
+    padding: 14px 13px;
+  }
+  .card-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-head h2 {
+    font-size: 1rem;
+  }
+  .card-head p {
+    font-size: 0.79rem;
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field label {
+    font-size: 0.79rem;
+    margin-bottom: 4px;
+  }
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="search"],
+  select,
+  textarea {
+    padding: 9px 10px;
+    font-size: 0.9rem;
+  }
+  .pill-group {
+    gap: 6px;
+  }
+  .pill-btn {
+    padding: 7px 11px;
+    font-size: 0.82rem;
   }
   .hero-banner {
-    padding: 22px 18px;
-    min-height: 220px;
+    padding: 16px 15px;
+    min-height: 0;
+    gap: 12px;
+    margin-bottom: 12px;
     background-image:
       linear-gradient(
         180deg,
         rgba(14, 34, 49, 0.88) 0%,
-        rgba(14, 34, 49, 0.72) 55%,
-        rgba(14, 34, 49, 0.82) 100%
+        rgba(14, 34, 49, 0.74) 55%,
+        rgba(14, 34, 49, 0.84) 100%
       ),
       url('../assets/banner-glaucostegus.jpg');
     background-position: 72% center;
   }
+  .hero-badges {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .pill-tag {
+    font-size: 0.66rem;
+    padding: 3px 8px;
+  }
+  .hero-banner h1 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+  .hero-banner p {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .hero-contact {
+    gap: 6px;
+  }
+  .contact-chip {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+  .mission-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .mission-stat {
+    padding: 8px 6px;
+    text-align: center;
+    border-radius: 10px;
+  }
+  .mission-code {
+    font-size: 0.57rem;
+    letter-spacing: 0.03em;
+  }
+  .mission-val {
+    font-size: 1.15rem;
+  }
+  .mission-sub {
+    display: none;
+  }
+  .protocol-stepper {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-bottom: 2px;
+  }
+  .protocol-stepper::-webkit-scrollbar {
+    display: none;
+  }
+  .step-pill {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+  .telemetry-console {
+    padding: 11px;
+    margin-bottom: 12px;
+  }
+  .telemetry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .telemetry-cell {
+    padding: 8px 7px;
+  }
+  .tele-label {
+    font-size: 0.6rem;
+  }
+  .tele-value {
+    font-size: 0.82rem;
+  }
+  .tele-coef {
+    font-size: 1.05rem;
+  }
+  .tele-meta {
+    font-size: 0.66rem;
+  }
+  .dropzone {
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+    padding: 14px 13px;
+  }
+  .dropzone-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0;
+  }
+  .dropzone-title {
+    font-size: 0.86rem;
+  }
+  .dropzone-sub {
+    font-size: 0.74rem;
+  }
+  .conservation-tip {
+    margin-top: 10px;
+    padding: 9px 11px;
+    font-size: 0.77rem;
+  }
+  .btn-gps {
+    padding: 11px 12px;
+    font-size: 0.88rem;
+  }
   .brand-center {
-    height: 62px;
+    height: 56px;
+  }
+  .nav-tab {
+    padding: 6px 11px;
+    font-size: 0.8rem;
   }
   .main-nav {
     width: 100%;
