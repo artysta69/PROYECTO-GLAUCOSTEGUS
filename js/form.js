@@ -16,7 +16,7 @@ import {
   findLocalidad,
   findNearestLocalidad,
 } from './data.js';
-import { fetchMeteoAndTide } from './meteo.js';
+import { fetchMeteoAndTide } from './meteo.js?v=22';
 import { addReport, saveMediaFiles } from './storage.js';
 import { t } from './i18n.js?v=20';
 

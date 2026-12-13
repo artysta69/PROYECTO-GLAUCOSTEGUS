@@ -1890,8 +1890,9 @@ textarea:focus {
 }
 
 .badge-neutral {
-  background: #edf1f5;
+  background: rgba(11, 30, 45, 0.55);
   color: var(--text-muted);
+  border: 1px solid rgba(130, 206, 224, 0.25);
 }
 
 /* ===== MODAL ===== */

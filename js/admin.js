@@ -10,7 +10,7 @@ import {
   getMediaRecord,
 } from './storage.js';
 import { parseExcelFile, exportReportsToExcel } from './excel.js';
-import { batchBackfillMeteoAndTide } from './meteo.js';
+import { batchBackfillMeteoAndTide } from './meteo.js?v=22';
 import { SightingsMap } from './map.js';
 
 export function initAdminDashboard({ onCountChange }) {
@@ -381,7 +381,7 @@ export function initAdminDashboard({ onCountChange }) {
 }
 
 function isMeteoComplete(r) {
-  return Boolean(r.direccionViento && r.intensidadViento && r.momentoMarea && r.coeficiente);
+  return Boolean(r.direccionViento && r.intensidadViento && r.coeficiente && (!r.hora || r.momentoMarea));
 }
 
 function parseSpecimenCount(val) {

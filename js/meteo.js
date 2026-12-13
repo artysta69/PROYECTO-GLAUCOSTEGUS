@@ -1,10 +1,75 @@
 // Integración con Open-Meteo (histórico + pronóstico) para viento en Cádiz y Huelva
 // Sin clave API, gratuito y con caché por (lat, lon, fecha) para acelerar el backfill masivo.
 
-import { DIRECCIONES_VIENTO, INTENSIDADES_VIENTO, findLocalidad } from './data.js';
+import { DIRECCIONES_VIENTO, INTENSIDADES_VIENTO, findLocalidad, normalizeText } from './data.js';
 import { calculateTideInfo } from './tides.js';
 
 const weatherCache = new Map();
+const geocodeCache = new Map();
+
+/**
+ * Geocodifica automáticamente cualquier municipio o playa de España (fuera de los 25 de Cádiz/Huelva)
+ * usando la API gratuita de Open-Meteo Geocoding (sin clave API y con caché).
+ */
+async function geocodeSpanishPlace(localidad, provincia, playa) {
+  const candidates = [localidad, playa].map((s) => String(s || '').trim()).filter(Boolean);
+  if (!candidates.length) return null;
+
+  const provNorm = normalizeText(provincia);
+
+  for (const query of candidates) {
+    const cacheKey = `${normalizeText(query)}|${provNorm}`;
+    if (geocodeCache.has(cacheKey)) {
+      const cached = geocodeCache.get(cacheKey);
+      if (cached) return cached;
+      continue;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        name: query,
+        count: '5',
+        language: 'es',
+        format: 'json',
+        countryCode: 'ES',
+      });
+      const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`);
+      if (!resp.ok) {
+        geocodeCache.set(cacheKey, null);
+        continue;
+      }
+      const json = await resp.json();
+      const results = json.results || [];
+      if (!results.length) {
+        geocodeCache.set(cacheKey, null);
+        continue;
+      }
+
+      // Priorizar coincidencia con la provincia si viene en el Excel
+      let best = results[0];
+      if (provNorm) {
+        const match = results.find(
+          (r) =>
+            normalizeText(r.admin2 || '').includes(provNorm) ||
+            normalizeText(r.admin1 || '').includes(provNorm)
+        );
+        if (match) best = match;
+      }
+
+      const resolved = {
+        lat: best.latitude,
+        lon: best.longitude,
+        name: best.name || query,
+        provincia: provincia || (best.admin2 ? best.admin2.toUpperCase() : ''),
+      };
+      geocodeCache.set(cacheKey, resolved);
+      return resolved;
+    } catch {
+      geocodeCache.set(cacheKey, null);
+    }
+  }
+  return null;
+}
 
 /**
  * Convierte grados meteorológicos (0° = Norte, 90° = Este, 180° = Sur, 270° = Oeste)
@@ -90,7 +155,7 @@ async function fetchHourlyWind(lat, lon, fechaStr) {
  * - coeficiente
  * Devuelve también metadatos (km/h exactos, grados, curva de marea) para mostrar al usuario.
  */
-export async function fetchMeteoAndTide({ fecha, hora, localidad, playa, lat, lon }) {
+export async function fetchMeteoAndTide({ fecha, hora, localidad, provincia, playa, lat, lon }) {
   if (!fecha) {
     throw new Error('Falta la fecha para calcular Meteo y Mar.');
   }
@@ -106,12 +171,16 @@ export async function fetchMeteoAndTide({ fecha, hora, localidad, playa, lat, lo
     !Number.isNaN(Number(lat)) &&
     !Number.isNaN(Number(lon));
 
+  let geocoded = null;
   if (!loc && !hasExactCoords) {
-    throw new Error('Selecciona una localidad válida de Cádiz o Huelva.');
+    geocoded = await geocodeSpanishPlace(localidad, provincia, playa);
+    if (!geocoded) {
+      throw new Error('No se encontraron coordenadas para esa localidad.');
+    }
   }
 
-  const queryLat = hasExactCoords ? Number(lat) : loc.lat;
-  const queryLon = hasExactCoords ? Number(lon) : loc.lon;
+  const queryLat = hasExactCoords ? Number(lat) : loc ? loc.lat : geocoded.lat;
+  const queryLon = hasExactCoords ? Number(lon) : loc ? loc.lon : geocoded.lon;
   const tideOffsetMin = loc ? loc.tideOffsetMin : 0;
 
   // 1. Marea astronómica (síncrona, siempre funciona incluso sin conexión)
@@ -142,8 +211,11 @@ export async function fetchMeteoAndTide({ fecha, hora, localidad, playa, lat, lo
   }
 
   return {
-    localidad: loc?.name || localidad || '',
-    provincia: loc?.provincia || '',
+    localidad: loc?.name || localidad || geocoded?.name || '',
+    provincia: loc?.provincia || provincia || geocoded?.provincia || '',
+    resolvedLat: queryLat,
+    resolvedLon: queryLon,
+    geocodedOutsideGulf: Boolean(geocoded),
     direccionViento,
     intensidadViento,
     momentoMarea: tideInfo?.momentoMarea || '',
@@ -177,7 +249,7 @@ export async function batchBackfillMeteoAndTide(reports, options = {}) {
     const r = reports[i];
     const needsWindDir = !onlyMissing || !r.direccionViento;
     const needsWindSpd = !onlyMissing || !r.intensidadViento;
-    const needsTideState = !onlyMissing || !r.momentoMarea;
+    const needsTideState = Boolean(r.hora) && (!onlyMissing || !r.momentoMarea);
     const needsCoef = !onlyMissing || !r.coeficiente;
 
     const needsAnything = needsWindDir || needsWindSpd || needsTideState || needsCoef;
@@ -193,6 +265,7 @@ export async function batchBackfillMeteoAndTide(reports, options = {}) {
         fecha: r.fecha,
         hora: r.hora,
         localidad: r.localidad,
+        provincia: r.provincia,
         playa: r.playa,
         lat: r.latitud,
         lon: r.longitud,
@@ -221,6 +294,12 @@ export async function batchBackfillMeteoAndTide(reports, options = {}) {
       }
       if (!r.localidad && res.localidad) {
         r.localidad = res.localidad;
+        changed = true;
+      }
+      // Guardar coordenadas geocodificadas para localidades fuera de Cádiz/Huelva para que salgan en el mapa
+      if (res.geocodedOutsideGulf && !r.latitud && !r.longitud && res.resolvedLat && res.resolvedLon) {
+        r.latitud = String(Number(res.resolvedLat).toFixed(5));
+        r.longitud = String(Number(res.resolvedLon).toFixed(5));
         changed = true;
       }
 
