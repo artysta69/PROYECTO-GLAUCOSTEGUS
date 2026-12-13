@@ -474,7 +474,13 @@ export function initAdminDashboard({ onCountChange }) {
         </div>
 
         <div class="modal-edit-meteo-bar modal-edit-full">
-          <span id="edit-meteo-msg">Puedes recalcular viento y marea para esta ficha con un clic.</span>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span id="edit-meteo-msg">Al completar Fecha, Hora y Localidad se calcularán automáticamente el viento y la marea.</span>
+            <label class="checkbox-inline" style="text-transform:none;color:var(--text-muted);font-size:0.76rem;">
+              <input type="checkbox" id="edit-auto-meteo-toggle" checked />
+              <span>Auto-actualizar viento y marea al cambiar fecha, hora o lugar</span>
+            </label>
+          </div>
           <button type="button" id="btn-edit-recalc-meteo" class="btn btn-teal btn-sm">⚡ Recalcular Meteo/Marea</button>
         </div>
 
@@ -560,32 +566,61 @@ export function initAdminDashboard({ onCountChange }) {
 
     const editForm = document.getElementById('modal-edit-form');
     const recalcBtn = document.getElementById('btn-edit-recalc-meteo');
+    const autoToggle = document.getElementById('edit-auto-meteo-toggle');
     const msgEl = document.getElementById('edit-meteo-msg');
+    let editAutoTimer = null;
 
-    recalcBtn?.addEventListener('click', async () => {
+    async function runEditMeteoCalc(isManual = false) {
       const fd = new FormData(editForm);
+      const fecha = String(fd.get('fecha') || '').trim();
+      const hora = String(fd.get('hora') || '').trim();
+      const localidad = String(fd.get('localidad') || '').trim();
+      const provincia = String(fd.get('provincia') || '').trim();
+      const playa = String(fd.get('playa') || '').trim();
+      const lat = String(fd.get('latitud') || '').trim();
+      const lon = String(fd.get('longitud') || '').trim();
+
+      if (!fecha || (!localidad && !playa && !(lat && lon))) {
+        if (isManual) {
+          msgEl.textContent = 'Necesitas al menos Fecha y Localidad (o Playa/GPS) para calcular Meteo y Mar.';
+        }
+        return;
+      }
+
       recalcBtn.disabled = true;
       msgEl.textContent = 'Consultando Open-Meteo y calculando marea...';
       try {
-        const res = await fetchMeteoAndTide({
-          fecha: String(fd.get('fecha') || '').trim(),
-          hora: String(fd.get('hora') || '').trim(),
-          localidad: String(fd.get('localidad') || '').trim(),
-          provincia: String(fd.get('provincia') || '').trim(),
-          playa: String(fd.get('playa') || '').trim(),
-          lat: String(fd.get('latitud') || '').trim(),
-          lon: String(fd.get('longitud') || '').trim(),
-        });
+        const res = await fetchMeteoAndTide({ fecha, hora, localidad, provincia, playa, lat, lon });
         if (res.direccionViento) editForm.elements.direccionViento.value = res.direccionViento;
         if (res.intensidadViento) editForm.elements.intensidadViento.value = res.intensidadViento;
         if (res.momentoMarea) editForm.elements.momentoMarea.value = res.momentoMarea;
         if (res.coeficiente) editForm.elements.coeficiente.value = res.coeficiente;
-        msgEl.textContent = `Actualizado: ${res.direccionViento || '—'} · Coef. ${res.coeficiente || '—'}`;
+        if (res.provincia && !editForm.elements.provincia.value) {
+          editForm.elements.provincia.value = res.provincia;
+        }
+        if (res.geocodedOutsideGulf && !lat && !lon && res.resolvedLat && res.resolvedLon) {
+          editForm.elements.latitud.value = Number(res.resolvedLat).toFixed(5);
+          editForm.elements.longitud.value = Number(res.resolvedLon).toFixed(5);
+        }
+        msgEl.textContent = `✅ Actualizado: ${res.direccionViento || '—'} · ${res.intensidadViento || '—'} · Coef. ${res.coeficiente || '—'}${res.momentoMarea ? ` (${res.momentoMarea})` : ''}`;
       } catch (err) {
         msgEl.textContent = err.message || 'No se pudo recalcular.';
       } finally {
         recalcBtn.disabled = false;
       }
+    }
+
+    recalcBtn?.addEventListener('click', () => runEditMeteoCalc(true));
+
+    // Auto-calcular al completar o modificar Fecha, Hora, Localidad, Playa o GPS
+    ['fecha', 'hora', 'localidad', 'playa', 'latitud', 'longitud'].forEach((fieldName) => {
+      const el = editForm.elements[fieldName];
+      if (!el) return;
+      el.addEventListener('change', () => {
+        if (!autoToggle?.checked) return;
+        clearTimeout(editAutoTimer);
+        editAutoTimer = setTimeout(() => runEditMeteoCalc(false), 380);
+      });
     });
   }
 
