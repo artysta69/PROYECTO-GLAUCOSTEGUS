@@ -375,10 +375,9 @@ export const DEVUELTO_AL_MEDIO = [
   'OBSERVADO VIVO',
 ];
 
-// Columnas canónicas para importación y exportación Excel (coinciden con Google Form)
+// Columnas canónicas para exportación Excel (en el orden exacto de la app: Protocolo 01 -> 05)
 export const EXCEL_COLUMNS = [
-  { key: 'nombre', header: 'NOMBRE' },
-  { key: 'telefono', header: 'TELEFONO DE CONTACTO' },
+  // Protocolo 01: Espacio y Tiempo
   { key: 'fecha', header: 'FECHA' },
   { key: 'hora', header: 'HORA' },
   { key: 'provincia', header: 'PROVINCIA' },
@@ -386,21 +385,28 @@ export const EXCEL_COLUMNS = [
   { key: 'playa', header: 'NOMBRE DE LA PLAYA' },
   { key: 'latitud', header: 'LATITUD' },
   { key: 'longitud', header: 'LONGITUD' },
+  // Protocolo 02: Meteo y Mar
   { key: 'direccionViento', header: 'DIRECCION DEL VIENTO' },
   { key: 'intensidadViento', header: 'INTENSIDAD DEL VIENTO' },
   { key: 'claridadAgua', header: 'CLARIDAD DEL AGUA' },
   { key: 'momentoMarea', header: 'MOMENTO DE LA MAREA' },
   { key: 'coeficiente', header: 'COEFICIENTE' },
+  // Protocolo 03: Biometría / Ejemplar
+  { key: 'ejemplares', header: 'NUMERO DE EJEMPLARES' },
+  { key: 'tamano', header: 'TAMAÑO APROXIMADO' },
+  { key: 'sexo', header: 'SEXO' },
+  { key: 'marcaVisual', header: 'MARCA VISUAL' },
+  { key: 'devuelto', header: 'DEVUELTO AL MEDIO' },
+  // Protocolo 04: Evidencia
+  { key: 'mediaUrls', header: 'FOTOS / VIDEOS' },
+  // Protocolo 05: Pesca y Contacto
   { key: 'tecnica', header: 'TECNICA O ARTE EMPLEADO' },
   { key: 'cebo', header: 'CEBO USADO' },
   { key: 'linea', header: 'DIAMETRO/TIPO DE LINEA Y GAMETA USADO' },
   { key: 'anzuelo', header: 'NÚMERO Y TIPO DE ANZUELO USADO' },
-  { key: 'ejemplares', header: 'NUMERO DE EJEMPLARES' },
-  { key: 'sexo', header: 'SEXO' },
-  { key: 'marcaVisual', header: 'MARCA VISUAL' },
-  { key: 'tamano', header: 'TAMAÑO APROXIMADO' },
-  { key: 'devuelto', header: 'DEVUELTO AL MEDIO' },
   { key: 'comentarios', header: 'COMENTARIOS' },
+  { key: 'nombre', header: 'NOMBRE' },
+  { key: 'telefono', header: 'TELEFONO DE CONTACTO' },
 ];
 
 // Datos de demostración realistas para explorar el panel antes de subir el Excel real

@@ -2,7 +2,7 @@
 // Mapeo flexible de cabeceras del Google Form histórico de Proyecto Glaucostegus
 // Soporta enlaces de Google Drive / URLs de fotos Y también imágenes incrustadas dentro de .xlsx
 
-import { EXCEL_COLUMNS, findLocalidad, normalizeText } from './data.js';
+import { EXCEL_COLUMNS, findLocalidad, normalizeText } from './data.js?v=29';
 
 // Alias aceptados para cada columna canónica (todos en mayúsculas sin tildes)
 const HEADER_ALIASES = {
@@ -503,12 +503,15 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
   const rows = reports.map((r) => {
     const out = {};
     for (const col of EXCEL_COLUMNS) {
-      out[col.header] = r[col.key] ?? '';
+      if (col.key === 'mediaUrls') {
+        out[col.header] = (r.media || [])
+          .map((m) => m.originalUrl || m.remoteUrl || m.name)
+          .filter(Boolean)
+          .join(', ');
+      } else {
+        out[col.header] = r[col.key] ?? '';
+      }
     }
-    out['FOTOS / VIDEOS'] = (r.media || [])
-      .map((m) => m.originalUrl || m.remoteUrl || m.name)
-      .filter(Boolean)
-      .join(', ');
     for (const ek of extraKeys) {
       out[ek] = r.extraFields?.[ek] ?? '';
     }
@@ -517,22 +520,45 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
 
   const worksheet = window.XLSX.utils.json_to_sheet(rows);
 
+  // Formato de tabla: activar AutoFiltro en todas las columnas y congelar la fila de cabecera
+  if (worksheet['!ref']) {
+    worksheet['!autofilter'] = { ref: worksheet['!ref'] };
+  }
+  worksheet['!views'] = [{ state: 'frozen', ySplit: 1 }];
+
   const customWidths = {
-    nombre: 24,
-    telefono: 20,
     fecha: 13,
     hora: 10,
     provincia: 14,
     localidad: 26,
     playa: 28,
+    latitud: 13,
+    longitud: 13,
     direccionViento: 20,
     intensidadViento: 26,
+    claridadAgua: 24,
+    momentoMarea: 22,
+    coeficiente: 13,
+    ejemplares: 14,
+    tamano: 18,
+    sexo: 16,
+    marcaVisual: 14,
+    devuelto: 20,
+    mediaUrls: 34,
+    tecnica: 24,
+    cebo: 22,
+    linea: 28,
+    anzuelo: 22,
     comentarios: 40,
+    nombre: 24,
+    telefono: 20,
   };
   const colWidths = EXCEL_COLUMNS.map((c) => ({
     wch: customWidths[c.key] || Math.max(c.header.length + 2, 18),
   }));
-  colWidths.push({ wch: 28 });
+  for (let i = 0; i < extraKeys.size; i++) {
+    colWidths.push({ wch: 20 });
+  }
   worksheet['!cols'] = colWidths;
 
   const workbook = window.XLSX.utils.book_new();
