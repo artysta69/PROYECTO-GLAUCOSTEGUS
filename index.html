@@ -85,10 +85,6 @@
             <span class="nav-icon">📝</span>
             <span data-i18n="navForm">Reportar</span>
           </button>
-          <button type="button" class="nav-tab" data-view="map" id="nav-map">
-            <span class="nav-icon">🗺️</span>
-            <span data-i18n="navMap">Mapa</span>
-          </button>
           <button type="button" class="nav-tab" data-view="admin" id="nav-admin">
             <span class="nav-icon" id="nav-admin-icon">🔒</span>
             <span data-i18n="navAdmin">Admin</span>
@@ -468,52 +464,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- VISTA 2: MAPA PÚBLICO DE AVISTAMIENTOS (SIN DATOS PRIVADOS)-->
-    <!-- ========================================================= -->
-    <section id="view-map" class="view">
-      <div class="admin-header">
-        <div>
-          <h1 data-i18n="mapTitle">Mapa de Avistamientos — Cádiz y Huelva</h1>
-          <p data-i18n-html="mapSub">Distribución ciudadana de <em>Glaucostegus cemiculus</em> en el Golfo de Cádiz. Los datos personales de los observadores permanecen privados.</p>
-        </div>
-        <div class="admin-header-actions">
-          <button type="button" id="btn-map-to-report" class="btn btn-lg btn-map-cta" data-i18n="btnMapReport">
-            📝 Reportar nuevo avistamiento
-          </button>
-        </div>
-      </div>
-
-      <div class="public-map-filters">
-        <select id="pub-map-provincia">
-          <option value="">Todas las provincias (Cádiz y Huelva)</option>
-          <option value="CÁDIZ">Solo Cádiz</option>
-          <option value="HUELVA">Solo Huelva</option>
-        </select>
-        <select id="pub-map-devuelto">
-          <option value="">Todos los estados</option>
-          <option value="SI">Devuelto al medio (SI)</option>
-          <option value="OBSERVADO VIVO">Observado vivo</option>
-          <option value="NO">No devuelto</option>
-          <option value="ENCONTRADO MUERTO">Encontrado muerto</option>
-        </select>
-        <span class="pub-map-count" id="pub-map-count">0 avistamientos</span>
-      </div>
-
-      <div class="map-card">
-        <div class="map-card-head">
-          <h3 data-i18n="mapCardTitle">Litoral del Golfo de Cádiz</h3>
-          <div class="map-legend">
-            <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
-            <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
-            <span><i class="dot dot-red"></i> <span data-i18n="legendRed">Encontrado muerto</span></span>
-          </div>
-        </div>
-        <div id="public-sightings-map" class="sightings-map sightings-map-tall"></div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- VISTA 3: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
+    <!-- VISTA 2: PANEL CIENTÍFICO / ADMIN + EXCEL BACKFILL + MAPA -->
     <!-- ========================================================= -->
     <section id="view-admin" class="view">
       <!-- PANTALLA DE ACCESO ADMINISTRADOR -->
@@ -756,6 +707,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=37"></script>
+  <script type="module" src="./js/app.js?v=38"></script>
 </body>
 </html>
