@@ -342,8 +342,10 @@ export async function clearAllSupabaseSightings() {
 
 export async function mergeImportedReports(importedList, replaceExisting = false) {
   const existing = replaceExisting ? [] : loadReports().filter((r) => r.source !== 'demo');
-  // Los recién importados van primero y se deduplican automáticamente contra los ya guardados
-  const combined = deduplicateReports([...importedList, ...existing]);
+  // Si se reemplaza todo, conservar las filas del Excel tal cual (ej. 2 ejemplares distintos el mismo día/playa)
+  const combined = replaceExisting
+    ? [...importedList]
+    : deduplicateReports([...importedList, ...existing]);
   saveReports(combined);
   if (isSupabaseConfigured()) {
     if (replaceExisting) {
