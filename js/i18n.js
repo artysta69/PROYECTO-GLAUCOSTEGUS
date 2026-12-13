@@ -268,10 +268,18 @@ export function applyTranslations() {
     }
   });
 
-  // Sincronizar estado visual del interruptor ES / EN
+  // Mostrar solo la bandera del idioma seleccionado (España por defecto, EE.UU. en inglés)
   const toggleBtn = document.getElementById('lang-toggle');
   if (toggleBtn) {
-    toggleBtn.setAttribute('aria-checked', String(lang === 'en'));
-    toggleBtn.classList.toggle('is-en', lang === 'en');
+    const isEn = lang === 'en';
+    toggleBtn.querySelector('.flag-es')?.classList.toggle('hidden', isEn);
+    toggleBtn.querySelector('.flag-us')?.classList.toggle('hidden', !isEn);
+    toggleBtn.setAttribute(
+      'aria-label',
+      isEn
+        ? 'Current language: English (US). Click to switch to Español'
+        : 'Idioma actual: Español. Pulsa para cambiar a English (US)'
+    );
+    toggleBtn.title = isEn ? 'English (US) — Click for Español' : 'Español — Pulsa para English (US)';
   }
 }

@@ -17,11 +17,43 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=16" />
+  <link rel="stylesheet" href="./css/styles.css?v=17" />
 </head>
 <body>
   <!-- Cabecera principal -->
   <header class="topbar">
+    <!-- Botón de idioma en la esquina superior derecha (muestra solo la bandera activa) -->
+    <button
+      type="button"
+      id="lang-toggle"
+      class="lang-flag-btn"
+      aria-label="Idioma actual: Español. Pulsa para cambiar a English (US)"
+      title="Español — Pulsa para cambiar a English (US)"
+    >
+      <svg class="flag-icon flag-es" viewBox="0 0 24 16" width="26" height="18" aria-hidden="true">
+        <rect width="24" height="16" rx="2.5" fill="#AA151B"/>
+        <rect y="4" width="24" height="8" fill="#F1BF00"/>
+        <rect x="5" y="6" width="3" height="4" rx="0.5" fill="#AA151B"/>
+      </svg>
+      <svg class="flag-icon flag-us hidden" viewBox="0 0 24 16" width="26" height="18" aria-hidden="true">
+        <rect width="24" height="16" rx="2.5" fill="#B22234"/>
+        <rect y="2" width="24" height="1.5" fill="#FFFFFF"/>
+        <rect y="5" width="24" height="1.5" fill="#FFFFFF"/>
+        <rect y="8" width="24" height="1.5" fill="#FFFFFF"/>
+        <rect y="11" width="24" height="1.5" fill="#FFFFFF"/>
+        <rect y="14" width="24" height="1.5" fill="#FFFFFF"/>
+        <rect width="10.5" height="9" fill="#3C3B6E"/>
+        <circle cx="2.3" cy="2" r="0.7" fill="#FFFFFF"/>
+        <circle cx="5.2" cy="2" r="0.7" fill="#FFFFFF"/>
+        <circle cx="8.1" cy="2" r="0.7" fill="#FFFFFF"/>
+        <circle cx="3.7" cy="4.4" r="0.7" fill="#FFFFFF"/>
+        <circle cx="6.6" cy="4.4" r="0.7" fill="#FFFFFF"/>
+        <circle cx="2.3" cy="6.8" r="0.7" fill="#FFFFFF"/>
+        <circle cx="5.2" cy="6.8" r="0.7" fill="#FFFFFF"/>
+        <circle cx="8.1" cy="6.8" r="0.7" fill="#FFFFFF"/>
+      </svg>
+    </button>
+
     <div class="container topbar-inner">
       <div class="topbar-left">
         <span class="brand-region-tag">Cádiz &amp; Huelva</span>
@@ -58,41 +90,6 @@
             <span class="nav-badge hidden" id="nav-count-badge">0</span>
           </button>
         </nav>
-
-        <!-- Selector de idioma ES / EN con banderas España y EE.UU. -->
-        <button
-          type="button"
-          id="lang-toggle"
-          class="lang-switch"
-          role="switch"
-          aria-checked="false"
-          aria-label="Cambiar idioma / Switch language (Español / English)"
-          title="Español / English (US)"
-        >
-          <svg class="flag-icon flag-es" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
-            <rect width="24" height="16" rx="2" fill="#AA151B"/>
-            <rect y="4" width="24" height="8" fill="#F1BF00"/>
-            <rect x="5" y="6" width="3" height="4" rx="0.5" fill="#AA151B"/>
-          </svg>
-          <span class="lang-track"><span class="lang-knob"></span></span>
-          <svg class="flag-icon flag-us" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
-            <rect width="24" height="16" rx="2" fill="#B22234"/>
-            <rect y="2" width="24" height="1.5" fill="#FFFFFF"/>
-            <rect y="5" width="24" height="1.5" fill="#FFFFFF"/>
-            <rect y="8" width="24" height="1.5" fill="#FFFFFF"/>
-            <rect y="11" width="24" height="1.5" fill="#FFFFFF"/>
-            <rect y="14" width="24" height="1.5" fill="#FFFFFF"/>
-            <rect width="10.5" height="9" fill="#3C3B6E"/>
-            <circle cx="2.3" cy="2" r="0.7" fill="#FFFFFF"/>
-            <circle cx="5.2" cy="2" r="0.7" fill="#FFFFFF"/>
-            <circle cx="8.1" cy="2" r="0.7" fill="#FFFFFF"/>
-            <circle cx="3.7" cy="4.4" r="0.7" fill="#FFFFFF"/>
-            <circle cx="6.6" cy="4.4" r="0.7" fill="#FFFFFF"/>
-            <circle cx="2.3" cy="6.8" r="0.7" fill="#FFFFFF"/>
-            <circle cx="5.2" cy="6.8" r="0.7" fill="#FFFFFF"/>
-            <circle cx="8.1" cy="6.8" r="0.7" fill="#FFFFFF"/>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -696,6 +693,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=16"></script>
+  <script type="module" src="./js/app.js?v=17"></script>
 </body>
 </html>
