@@ -313,9 +313,9 @@ a:hover {
 
 .nav-tab {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(130, 206, 224, 0.34);
+  background: var(--pill-bg);
+  color: #eaf6fa;
   padding: 8px 14px;
   border-radius: 999px;
   font-size: 0.88rem;
@@ -324,17 +324,25 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  transition: background 0.18s, transform 0.12s;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
 }
 
 .nav-tab:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: #226b8a;
+  border-color: var(--gold);
 }
 
 .nav-tab.active {
-  background: #fff;
+  background: var(--gold);
   color: var(--navy);
-  border-color: #fff;
+  border-color: var(--gold);
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(215, 166, 76, 0.32);
+}
+
+.nav-tab.active .nav-badge {
+  background: var(--navy);
+  color: var(--gold);
 }
 
 .nav-badge {
