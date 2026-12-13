@@ -27,7 +27,7 @@ import {
   deduplicateReports,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=30';
+} from './storage.js?v=31';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=29';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=25';
 import { SightingsMap } from './map.js?v=25';
@@ -50,6 +50,7 @@ export function initAdminDashboard({ onCountChange }) {
   const progressText = document.getElementById('backfill-progress-text');
 
   const exportBtn = document.getElementById('btn-export-excel');
+  const syncCloudBtn = document.getElementById('btn-sync-cloud');
   const clearDemoBtn = document.getElementById('btn-clear-demo');
   const dedupBtn = document.getElementById('btn-dedup-reports');
   const dupCountEl = document.getElementById('dup-count');
@@ -161,6 +162,23 @@ export function initAdminDashboard({ onCountChange }) {
     } finally {
       backfillBtn.disabled = false;
     }
+  });
+
+  // Subir manualmente todos los registros actuales a Supabase
+  syncCloudBtn?.addEventListener('click', async () => {
+    const nonDemo = allReports.filter((r) => r.source !== 'demo');
+    if (!nonDemo.length) {
+      alert('No hay registros reales para subir a la nube.');
+      return;
+    }
+    syncCloudBtn.disabled = true;
+    syncCloudBtn.textContent = '☁️ Sincronizando...';
+    const ok = await upsertReportsToSupabase(nonDemo);
+    syncCloudBtn.disabled = false;
+    syncCloudBtn.textContent = ok ? `✅ ${nonDemo.length} en la nube` : '⚠️ Error al sincronizar';
+    setTimeout(() => {
+      syncCloudBtn.textContent = '☁️ Subir a la nube';
+    }, 3500);
   });
 
   // Exportar a Excel

@@ -1,7 +1,7 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
 import { DEMO_REPORTS, normalizeText } from './data.js';
-import { SUPABASE_CONFIG, isSupabaseConfigured } from './supabase-config.js';
+import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=31';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
 const DEMO_SEEDED_KEY = 'glaucostegus_demo_seeded_v1';
@@ -143,11 +143,9 @@ async function uploadToSupabaseStorage(id, prepared) {
   const url = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.storageBucket}/${path}`;
   const resp = await fetch(url, {
     method: 'POST',
-    headers: {
-      apikey: SUPABASE_CONFIG.anonKey,
-      Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+    headers: getSupabaseHeaders({
       'Content-Type': prepared.type,
-    },
+    }),
     body: prepared.blob,
   });
   if (!resp.ok) throw new Error(`Storage HTTP ${resp.status}`);
@@ -202,18 +200,20 @@ export async function syncReportsFromSupabase() {
   try {
     const url = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=fecha.desc.nullslast,created_at.desc`;
     const resp = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_CONFIG.anonKey,
-        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
-      },
+      headers: getSupabaseHeaders(),
     });
     if (!resp.ok) throw new Error(`Supabase GET HTTP ${resp.status}`);
     const rows = await resp.json();
     if (!Array.isArray(rows)) return null;
 
-    const remoteReports = rows.map(fromSupabaseRow);
-    saveReports(remoteReports);
-    return remoteReports;
+    // Si la nube ya tiene datos, usarlos como fuente de verdad;
+    // si está vacía (primera vez antes de subir el Excel), no borrar los registros locales pendientes de subir.
+    if (rows.length > 0) {
+      const remoteReports = rows.map(fromSupabaseRow);
+      saveReports(remoteReports);
+      return remoteReports;
+    }
+    return null;
   } catch (err) {
     console.warn('No se pudo cargar desde Supabase (usando caché local):', err);
     return null;
@@ -230,12 +230,10 @@ export async function upsertReportsToSupabase(reportsList) {
         `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
         {
           method: 'POST',
-          headers: {
-            apikey: SUPABASE_CONFIG.anonKey,
-            Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+          headers: getSupabaseHeaders({
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates,return=minimal',
-          },
+          }),
           body: JSON.stringify(chunk),
         }
       );
@@ -255,10 +253,7 @@ export async function deleteReportFromSupabase(id) {
       `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=eq.${encodeURIComponent(id)}`,
       {
         method: 'DELETE',
-        headers: {
-          apikey: SUPABASE_CONFIG.anonKey,
-          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
-        },
+        headers: getSupabaseHeaders(),
       }
     );
     return resp.ok;
