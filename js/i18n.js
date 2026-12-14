@@ -72,7 +72,7 @@ const DICT = {
 
     p4Kicker: 'PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA',
     p4Title: 'Fotos o vídeos',
-    p4Sub: 'Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas. Se comprimen automáticamente para playa/4G.',
+    p4Sub: 'Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas.',
     dropTitle: 'Toca para hacer foto/vídeo o seleccionar archivos',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Múltiples archivos',
 
@@ -248,7 +248,7 @@ const DICT = {
 
     p4Kicker: 'PROTOCOL 04 · PHOTO EVIDENCE',
     p4Title: 'Photos or videos',
-    p4Sub: 'A dorsal or ventral photo helps confirm species, sex, and scientific tags. Auto-compressed for beach 4G.',
+    p4Sub: 'A dorsal or ventral photo helps confirm species, sex, and scientific tags.',
     dropTitle: 'Tap to take a photo/video or choose files',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Multiple files',
 

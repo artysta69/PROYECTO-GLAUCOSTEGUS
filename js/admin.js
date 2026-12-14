@@ -27,7 +27,7 @@ import {
   deduplicateReports,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=34';
+} from './storage.js?v=48';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=32';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
 import { SightingsMap } from './map.js?v=39';

@@ -1,0 +1,21 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Ejecuta cada 4 días a las 09:00 UTC para evitar la pausa por inactividad de 7 días en Supabase Free
+    - cron: '0 9 */4 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST endpoint
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "https://crozwuodetcubbqjzyob.supabase.co/rest/v1/sightings?select=id&limit=1" \
+            -H "apikey: sb_publishable_iqIcYJOflE9tTOPxMUDZNg_u5KLRlub")
+          echo "Supabase HTTP status: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            exit 1
+          fi
