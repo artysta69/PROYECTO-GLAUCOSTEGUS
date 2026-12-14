@@ -25,14 +25,15 @@ import {
   getMediaRecord,
   saveMediaFiles,
   deduplicateReports,
+  findDuplicateGroups,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=50';
+} from './storage.js?v=56';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=54';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
 import { SightingsMap } from './map.js?v=39';
 import { initChartsPanel } from './charts.js?v=55';
-import { t } from './i18n.js?v=55';
+import { t, getLang } from './i18n.js?v=56';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -54,8 +55,13 @@ export function initAdminDashboard({ onCountChange }) {
   const exportBtn = document.getElementById('btn-export-excel');
   const syncCloudBtn = document.getElementById('btn-sync-cloud');
   const clearDemoBtn = document.getElementById('btn-clear-demo');
+  const reviewDupsBtn = document.getElementById('btn-review-dups');
+  const dupGroupsCountEl = document.getElementById('dup-groups-count');
   const dedupBtn = document.getElementById('btn-dedup-reports');
   const dupCountEl = document.getElementById('dup-count');
+  const dupModal = document.getElementById('dup-review-modal');
+  const dupModalBody = document.getElementById('dup-modal-body');
+  const dupModalSub = document.getElementById('dup-modal-sub');
 
   const filterSearch = document.getElementById('filter-search');
   const filterProvincia = document.getElementById('filter-provincia');
@@ -286,8 +292,175 @@ export function initAdminDashboard({ onCountChange }) {
     renderAll();
   });
 
-  // Eliminar duplicados ya guardados
+  // Revisar duplicados lado a lado
+  reviewDupsBtn?.addEventListener('click', () => {
+    openDuplicateReviewModal();
+  });
+
+  function closeDuplicateReviewModal() {
+    dupModal?.classList.add('hidden');
+  }
+  document.getElementById('dup-modal-close')?.addEventListener('click', closeDuplicateReviewModal);
+  document.getElementById('dup-modal-close-btn')?.addEventListener('click', closeDuplicateReviewModal);
+  document.getElementById('dup-modal-backdrop')?.addEventListener('click', closeDuplicateReviewModal);
+
+  function openDuplicateReviewModal() {
+    if (!dupModal || !dupModalBody) return;
+    const isEn = getLang() === 'en';
+    const groups = findDuplicateGroups(allReports);
+
+    if (dupModalSub) {
+      const totalExtra = groups.reduce((acc, g) => acc + (g.length - 1), 0);
+      dupModalSub.textContent = groups.length
+        ? isEn
+          ? `${groups.length} group(s) · ${totalExtra} extra duplicate(s) to review`
+          : `${groups.length} grupo(s) · ${totalExtra} posible(s) duplicado(s) para revisar`
+        : isEn
+          ? 'All clear'
+          : 'Sin duplicados';
+    }
+
+    if (!groups.length) {
+      dupModalBody.innerHTML = `
+        <div class="dup-empty-state">
+          ✅ ${isEn ? 'No duplicate records remain!' : '¡No quedan registros duplicados!'}
+        </div>
+      `;
+      dupModal.classList.remove('hidden');
+      return;
+    }
+
+    const compareFields = [
+      ['fecha', isEn ? 'Date' : 'Fecha'],
+      ['hora', isEn ? 'Time' : 'Hora'],
+      ['provincia', isEn ? 'Province' : 'Provincia'],
+      ['localidad', isEn ? 'Town' : 'Localidad'],
+      ['playa', isEn ? 'Beach' : 'Playa'],
+      ['ejemplares', isEn ? 'Specimens' : 'Ejemplares'],
+      ['tamano', isEn ? 'Size' : 'Tamaño'],
+      ['sexo', isEn ? 'Sex' : 'Sexo'],
+      ['marcaVisual', isEn ? 'Visual tag' : 'Marca visual'],
+      ['devuelto', isEn ? 'Returned' : 'Devuelto'],
+      ['direccionViento', isEn ? 'Wind dir.' : 'Viento dir.'],
+      ['intensidadViento', isEn ? 'Wind force' : 'Viento fuerza'],
+      ['momentoMarea', isEn ? 'Tide' : 'Marea'],
+      ['coeficiente', isEn ? 'Coef.' : 'Coef.'],
+      ['claridadAgua', isEn ? 'Water clarity' : 'Claridad agua'],
+      ['tecnica', isEn ? 'Gear' : 'Técnica'],
+      ['cebo', isEn ? 'Bait' : 'Cebo'],
+      ['linea', isEn ? 'Line' : 'Línea'],
+      ['anzuelo', isEn ? 'Hook' : 'Anzuelo'],
+      ['nombre', isEn ? 'Name' : 'Nombre'],
+      ['telefono', isEn ? 'Phone' : 'Teléfono'],
+      ['email', 'Email'],
+      ['comentarios', isEn ? 'Comments' : 'Comentarios'],
+    ];
+
+    dupModalBody.innerHTML = groups
+      .map((group, gIdx) => {
+        const head = group[0];
+        const title = `${head.fecha || '—'} · ${head.playa || '—'} (${head.localidad || '—'})`;
+
+        // Detectar qué campos difieren dentro de este grupo
+        const differingKeys = new Set();
+        for (const [key] of compareFields) {
+          const vals = new Set(group.map((r) => String(r[key] || '').trim()));
+          if (vals.size > 1) differingKeys.add(key);
+        }
+        const mediaCounts = new Set(group.map((r) => (r.media || []).length));
+        if (mediaCounts.size > 1) differingKeys.add('media');
+
+        const cardsHtml = group
+          .map((r, rIdx) => {
+            const mediaList = r.media || [];
+            const rowsHtml = compareFields
+              .map(([key, label]) => {
+                const val = String(r[key] || '').trim();
+                const isDiff = differingKeys.has(key);
+                if (!val && !isDiff) return '';
+                return `
+                  <div class="dup-row${isDiff ? ' dup-row-diff' : ''}">
+                    <span>${escapeHtml(label)}</span>
+                    <strong>${escapeHtml(val || '—')}</strong>
+                  </div>
+                `;
+              })
+              .join('');
+
+            const mediaDiff = differingKeys.has('media');
+            const thumbsHtml = mediaList
+              .slice(0, 3)
+              .map((m) =>
+                m.remoteUrl
+                  ? `<img src="${escapeHtml(m.remoteUrl)}" alt="" class="dup-thumb" loading="lazy" />`
+                  : `<span class="dup-media-chip">📷 ${escapeHtml(m.name || 'Foto')}</span>`
+              )
+              .join('');
+
+            return `
+              <div class="dup-card">
+                <div class="dup-card-head">
+                  <strong>${isEn ? 'Record' : 'Registro'} #${rIdx + 1}</strong>
+                  <span class="dup-source-tag">${escapeHtml(r.source || 'web')} · ${escapeHtml(String(r.id || '').slice(-6))}</span>
+                </div>
+                <div class="dup-card-rows">
+                  ${rowsHtml}
+                  <div class="dup-row${mediaDiff ? ' dup-row-diff' : ''}">
+                    <span>${isEn ? 'Photos/Videos' : 'Fotos/Vídeos'}</span>
+                    <strong>${mediaList.length}</strong>
+                  </div>
+                  ${thumbsHtml ? `<div class="dup-thumbs-row">${thumbsHtml}</div>` : ''}
+                </div>
+                <div class="dup-card-foot">
+                  <button type="button" class="btn btn-danger-outline btn-sm dup-delete-one-btn" data-dup-delete-id="${escapeHtml(r.id)}">
+                    🗑️ ${isEn ? 'Delete this one' : 'Eliminar este'}
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="dup-group">
+            <div class="dup-group-head">
+              <span class="dup-group-badge">${isEn ? 'Group' : 'Grupo'} ${gIdx + 1} / ${groups.length}</span>
+              <strong>${escapeHtml(title)}</strong>
+              <span class="dup-group-count">${group.length} ${isEn ? 'copies' : 'copias'}</span>
+            </div>
+            <div class="dup-side-by-side" style="--dup-cols: ${Math.min(group.length, 3)};">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    dupModalBody.querySelectorAll('[data-dup-delete-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.dupDeleteId;
+        const msg = isEn
+          ? 'Are you sure you want to permanently delete this record?'
+          : '¿Seguro que quieres eliminar permanentemente este registro?';
+        if (!confirm(msg)) return;
+        allReports = deleteReportById(targetId);
+        renderAll();
+        openDuplicateReviewModal();
+      });
+    });
+
+    dupModal.classList.remove('hidden');
+  }
+
+  // Eliminar duplicados ya guardados (con aviso de confirmación)
   dedupBtn?.addEventListener('click', () => {
+    const dupCount = allReports.length - deduplicateReports(allReports).length;
+    if (dupCount <= 0) return;
+    const isEn = getLang() === 'en';
+    const warningMsg = isEn
+      ? `⚠️ Are you sure you want to automatically delete ${dupCount} duplicate record(s)?\n\nThis will delete them locally and in the cloud. If you prefer to compare them side by side first, click "Cancel" and use "🔍 Review duplicates".`
+      : `⚠️ ¿Estás seguro de que quieres eliminar automáticamente ${dupCount} registro(s) duplicado(s)?\n\nSe borrarán tanto localmente como en la nube. Si prefieres compararlos lado a lado antes, pulsa "Cancelar" y usa "🔍 Revisar duplicados".`;
+    if (!confirm(warningMsg)) return;
     const res = removeDuplicateReports();
     allReports = res.reports;
     renderAll();
@@ -371,9 +544,14 @@ export function initAdminDashboard({ onCountChange }) {
     clearDemoBtn.classList.toggle('hidden', !hasDemo);
 
     const dupCount = allReports.length - deduplicateReports(allReports).length;
+    const dupGroups = dupCount > 0 ? findDuplicateGroups(allReports) : [];
     if (dedupBtn && dupCountEl) {
       dupCountEl.textContent = String(dupCount);
       dedupBtn.classList.toggle('hidden', dupCount === 0);
+    }
+    if (reviewDupsBtn && dupGroupsCountEl) {
+      dupGroupsCountEl.textContent = String(dupGroups.length);
+      reviewDupsBtn.classList.toggle('hidden', dupGroups.length === 0);
     }
 
     const filtered = getFilteredReports();

@@ -2022,6 +2022,174 @@ textarea:focus {
   font-size: 0.9rem;
 }
 
+/* ===== MODAL REVISIÓN DE DUPLICADOS LADO A LADO ===== */
+.dup-modal-dialog {
+  max-width: 1020px;
+  width: 95vw;
+}
+
+.dup-modal-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--gold);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.dup-diff-legend {
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+
+.dup-empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.dup-group {
+  border: 1px solid rgba(130, 206, 224, 0.28);
+  border-radius: 12px;
+  background: rgba(11, 28, 41, 0.52);
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.dup-group:last-child {
+  margin-bottom: 0;
+}
+
+.dup-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  color: #ffffff;
+}
+
+.dup-group-badge {
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.dup-group-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dup-side-by-side {
+  display: grid;
+  grid-template-columns: repeat(var(--dup-cols, 2), minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dup-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(19, 57, 79, 0.65);
+  border: 1px solid rgba(130, 206, 224, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dup-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(11, 28, 41, 0.65);
+  border-bottom: 1px solid rgba(130, 206, 224, 0.2);
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+
+.dup-source-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.dup-card-rows {
+  padding: 8px 12px;
+  flex: 1;
+}
+
+.dup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(130, 206, 224, 0.1);
+  font-size: 0.8rem;
+}
+
+.dup-row span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.dup-row strong {
+  color: #ffffff;
+  text-align: right;
+  word-break: break-word;
+}
+
+.dup-row-diff {
+  background: rgba(215, 166, 76, 0.18);
+  border-radius: 5px;
+  border-bottom-color: rgba(215, 166, 76, 0.35);
+}
+
+.dup-row-diff strong {
+  color: #ffe29f;
+}
+
+.dup-thumbs-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 4px 2px;
+}
+
+.dup-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 206, 224, 0.3);
+}
+
+.dup-media-chip {
+  font-size: 0.72rem;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(11, 28, 41, 0.6);
+  color: #dbeaf2;
+}
+
+.dup-card-foot {
+  padding: 10px 12px;
+  border-top: 1px solid rgba(130, 206, 224, 0.18);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .dup-side-by-side {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ===== DATA TABLE ===== */
 .table-card {
   background: var(--surface);

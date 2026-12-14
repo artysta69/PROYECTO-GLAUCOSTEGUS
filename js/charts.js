@@ -2,7 +2,7 @@
 // Usa Chart.js (CDN) sobre los registros filtrados del Panel Científico.
 
 import { TAMANOS_APROXIMADOS, MOMENTOS_MAREA, DIRECCIONES_VIENTO } from './data.js?v=55';
-import { getLang } from './i18n.js?v=55';
+import { getLang } from './i18n.js?v=56';
 
 const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

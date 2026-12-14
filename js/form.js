@@ -17,8 +17,8 @@ import {
   findNearestLocalidad,
 } from './data.js?v=50';
 import { fetchMeteoAndTide } from './meteo.js?v=22';
-import { addReport, saveMediaFiles } from './storage.js?v=50';
-import { t, getLang } from './i18n.js?v=50';
+import { addReport, saveMediaFiles } from './storage.js?v=56';
+import { t, getLang } from './i18n.js?v=56';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');

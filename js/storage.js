@@ -363,13 +363,28 @@ export async function mergeImportedReports(importedList, replaceExisting = false
   return combined;
 }
 
+export function findDuplicateGroups(list) {
+  const groups = new Map();
+  for (const r of list) {
+    const fp = reportFingerprint(r);
+    if (!groups.has(fp)) groups.set(fp, []);
+    groups.get(fp).push(r);
+  }
+  return Array.from(groups.values()).filter((g) => g.length > 1);
+}
+
 export function removeDuplicateReports() {
   const current = loadReports();
   const cleaned = deduplicateReports(current);
+  const keptIds = new Set(cleaned.map((r) => r.id));
+  const removedIds = current.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
   saveReports(cleaned);
+  if (isSupabaseConfigured() && removedIds.length) {
+    removedIds.forEach((id) => deleteReportFromSupabase(id));
+  }
   return {
     reports: cleaned,
-    removedCount: current.length - cleaned.length,
+    removedCount: removedIds.length,
   };
 }
 

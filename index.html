@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=55" />
+  <link rel="stylesheet" href="./css/styles.css?v=56" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -645,6 +645,7 @@
         <div class="table-card-head">
           <h3><span data-i18n="tableRecordsTitle">Registros</span> (<span id="table-filtered-count">0</span>)</h3>
           <div class="table-head-right">
+            <button type="button" id="btn-review-dups" class="btn btn-teal btn-sm hidden"><span data-i18n="btnReviewDups">🔍 Revisar duplicados</span> (<span id="dup-groups-count">0</span>)</button>
             <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden"><span data-i18n="btnDedup">🧹 Eliminar duplicados</span> (<span id="dup-count">0</span>)</button>
             <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden" data-i18n="btnClearDemo">Quitar ejemplos demo</button>
           </div>
@@ -807,6 +808,25 @@
     </div>
   </div>
 
+  <!-- MODAL REVISIÓN DE DUPLICADOS LADO A LADO -->
+  <div id="dup-review-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dup-modal-title">
+    <div class="modal-backdrop" id="dup-modal-backdrop"></div>
+    <div class="modal-dialog dup-modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="dup-modal-title" data-i18n="dupModalTitle">🔍 Revisar posibles duplicados</h3>
+          <span id="dup-modal-sub" class="dup-modal-sub"></span>
+        </div>
+        <button type="button" id="dup-modal-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="dup-modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <span class="dup-diff-legend" data-i18n="dupDiffLegend">Los campos resaltados en dorado difieren entre los registros.</span>
+        <button type="button" id="dup-modal-close-btn" class="btn btn-primary btn-sm" data-i18n="btnClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DETALLE DE REGISTRO -->
   <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
@@ -839,6 +859,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=55"></script>
+  <script type="module" src="./js/app.js?v=56"></script>
 </body>
 </html>
