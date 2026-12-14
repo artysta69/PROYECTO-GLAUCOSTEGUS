@@ -488,6 +488,23 @@ export async function parseExcelFile(file, saveMediaFn = null) {
 }
 
 /**
+ * Formatea una fecha YYYY-MM-DD a DD/MM/YY para exportación a Excel.
+ */
+function formatDateForExcel(val) {
+  if (!val) return '';
+  const str = String(val).trim();
+  const iso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) {
+    return `${iso[3].padStart(2, '0')}/${iso[2].padStart(2, '0')}/${iso[1].slice(-2)}`;
+  }
+  const dmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+  if (dmy) {
+    return `${dmy[1].padStart(2, '0')}/${dmy[2].padStart(2, '0')}/${dmy[3].slice(-2)}`;
+  }
+  return str;
+}
+
+/**
  * Exporta los informes actuales a un archivo .xlsx descargable con las columnas oficiales.
  */
 export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucostegus') {
@@ -505,7 +522,9 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
   const rows = reports.map((r) => {
     const out = {};
     for (const col of EXCEL_COLUMNS) {
-      if (col.key === 'mediaUrls') {
+      if (col.key === 'fecha') {
+        out[col.header] = formatDateForExcel(r.fecha);
+      } else if (col.key === 'mediaUrls') {
         out[col.header] = (r.media || [])
           .map((m) => m.originalUrl || m.remoteUrl || m.name)
           .filter(Boolean)
@@ -554,6 +573,7 @@ export function exportReportsToExcel(reports, filenamePrefix = 'proyecto-glaucos
     comentarios: 40,
     nombre: 24,
     telefono: 20,
+    email: 28,
   };
   const colWidths = EXCEL_COLUMNS.map((c) => ({
     wch: customWidths[c.key] || Math.max(c.header.length + 2, 18),
