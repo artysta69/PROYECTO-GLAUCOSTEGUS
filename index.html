@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=52" />
+  <link rel="stylesheet" href="./css/styles.css?v=53" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -143,12 +143,7 @@
         <!-- BLOQUE 1: CONTACTO DEL OBSERVADOR (OBLIGATORIO + AVISO DE PRIVACIDAD) -->
         <div class="form-card protocol-card" data-protocol="1">
           <div class="card-head">
-            <span class="step-num">01</span>
-            <div>
-              <span class="protocol-kicker" data-i18n="p0Kicker">PROTOCOLO 01 · DATOS DEL OBSERVADOR</span>
-              <h2 data-i18n="p0Title">Tus datos de contacto</h2>
-              <p data-i18n="p0Sub">Necesarios para poder validar el avistamiento o contactar contigo si hace falta algún detalle científico.</p>
-            </div>
+            <h2 data-i18n="p0Title">Tus datos de contacto</h2>
           </div>
 
           <div class="grid-3 contact-top-row">
@@ -175,12 +170,7 @@
         <!-- BLOQUE 2: ESPACIO Y TIEMPO -->
         <div class="form-card protocol-card" data-protocol="2">
           <div class="card-head">
-            <span class="step-num">02</span>
-            <div>
-              <span class="protocol-kicker" data-i18n="p1Kicker">PROTOCOLO 02 · GEOLOCALIZACIÓN Y FECHA</span>
-              <h2 data-i18n="p1Title">¿Cuándo y dónde ocurrió el avistamiento?</h2>
-              <p data-i18n="p1Sub">Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.</p>
-            </div>
+            <h2 data-i18n="p1Title">¿Cuándo y dónde ocurrió el avistamiento?</h2>
           </div>
 
           <div class="gps-bar">
@@ -240,13 +230,8 @@
         <!-- BLOQUE 3: METEO Y MAR (AUTO-RELLENABLE) -->
         <div class="form-card protocol-card meteo-card" data-protocol="3">
           <div class="card-head">
-            <span class="step-num">03</span>
             <div class="card-head-flex">
-              <div>
-                <span class="protocol-kicker" data-i18n="p2Kicker">PROTOCOLO 03 · TELEMETRÍA METEO-OCEANOGRÁFICA</span>
-                <h2 data-i18n="p2Title">Condiciones de Viento y Marea</h2>
-                <p data-i18n="p2Sub">Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).</p>
-              </div>
+              <h2 data-i18n="p2Title">Condiciones de Viento y Marea</h2>
               <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm" data-i18n="btnRecalc">
                 ⚡ Recalcular
               </button>
@@ -326,12 +311,7 @@
         <!-- BLOQUE 4: DATOS DEL EJEMPLAR -->
         <div class="form-card protocol-card biometry-card" data-protocol="4">
           <div class="card-head">
-            <span class="step-num">04</span>
-            <div>
-              <span class="protocol-kicker" data-i18n="p3Kicker">PROTOCOLO 04 · BIOMETRÍA Y CONSERVACIÓN</span>
-              <h2 data-i18n="p3Title">Datos del ejemplar</h2>
-              <p data-i18n="p3Sub">Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.</p>
-            </div>
+            <h2 data-i18n="p3Title">Datos del ejemplar</h2>
           </div>
 
           <div class="biometry-top-row">
@@ -394,12 +374,7 @@
         <!-- BLOQUE 5: FOTOS Y VÍDEOS DIRECTOS -->
         <div class="form-card protocol-card" data-protocol="5">
           <div class="card-head">
-            <span class="step-num">05</span>
-            <div>
-              <span class="protocol-kicker" data-i18n="p4Kicker">PROTOCOLO 05 · EVIDENCIA FOTOGRÁFICA</span>
-              <h2 data-i18n="p4Title">Fotos o vídeos</h2>
-              <p data-i18n="p4Sub">Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas.</p>
-            </div>
+            <h2 data-i18n="p4Title">Fotos o vídeos</h2>
           </div>
 
           <label class="dropzone" for="f-media" id="media-dropzone">
@@ -416,12 +391,7 @@
         <!-- BLOQUE 6: PESCA Y COMENTARIOS (OPCIONAL) -->
         <div class="form-card protocol-card" data-protocol="6">
           <div class="card-head">
-            <span class="step-num">06</span>
-            <div>
-              <span class="protocol-kicker" data-i18n="p5Kicker">PROTOCOLO 06 · ARTE DE PESCA Y OBSERVACIONES</span>
-              <h2 data-i18n="p5Title">Pesca y comentarios</h2>
-              <p data-i18n="p5Sub">Opcional si ha sido un avistamiento sin pesca.</p>
-            </div>
+            <h2 data-i18n="p5Title">Pesca y comentarios</h2>
           </div>
 
           <div class="grid-2">
