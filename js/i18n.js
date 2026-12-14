@@ -373,6 +373,106 @@ export function setLang(lang) {
   window.dispatchEvent(new CustomEvent('glaucostegus:langchange', { detail: { lang: next } }));
 }
 
+const OPTION_LABELS_EN = {
+  // Pill buttons
+  '4 o +': '4+',
+  MACHO: 'MALE',
+  HEMBRA: 'FEMALE',
+  'SIN DETERMINAR': 'UNKNOWN',
+  SI: 'YES',
+  NO: 'NO',
+  'ENCONTRADO MUERTO': 'FOUND DEAD',
+  'OBSERVADO VIVO': 'OBSERVED ALIVE',
+
+  // Placeholders / opciones por defecto
+  'Sin especificar': 'Not specified',
+  'Selecciona una localidad...': 'Select a town...',
+  'Selecciona primero una localidad...': 'Select a town first...',
+  'Selecciona una playa...': 'Select a beach...',
+  '✏️ Otra playa / escribir manualmente...': '✏️ Other beach / type manually...',
+
+  // Claridad del agua
+  'MUY CLARA / CRISTALINA': 'VERY CLEAR / CRYSTAL',
+  CLARA: 'CLEAR',
+  'ALGO TURBIA': 'SLIGHTLY MURKY',
+  TURBIA: 'MURKY',
+  'MUY TURBIA / CHOCOLATE': 'VERY MURKY / MUDDY',
+
+  // Dirección del viento
+  'NORTE (N)': 'NORTH (N)',
+  'NORESTE (NE)': 'NORTHEAST (NE)',
+  'ESTE (E)': 'EAST (E)',
+  'SURESTE (SE)': 'SOUTHEAST (SE)',
+  'SUR (S)': 'SOUTH (S)',
+  'SUROESTE (SO)': 'SOUTHWEST (SW)',
+  'OESTE (O)': 'WEST (W)',
+  'NOROESTE (NO)': 'NORTHWEST (NW)',
+
+  // Intensidad del viento
+  'CALMA (0-2 Km/h)': 'CALM (0-2 km/h)',
+  'VENTOLINA (2-5 Km/h)': 'LIGHT AIR (2-5 km/h)',
+  'FLOJITO (6-11 Km/h)': 'LIGHT BREEZE (6-11 km/h)',
+  'FLOJO (12-19 Km/h)': 'GENTLE BREEZE (12-19 km/h)',
+  'BONANCIBLE (20-28 Km/h)': 'MODERATE BREEZE (20-28 km/h)',
+  'FRESQUITO (29-38 Km/h)': 'FRESH BREEZE (29-38 km/h)',
+  'FRESCO (39-49 Km/h)': 'STRONG BREEZE (39-49 km/h)',
+  'FRESCACHÓN (50-61 Km/h)': 'NEAR GALE (50-61 km/h)',
+  'TEMPORAL (62-74 Km/h)': 'GALE (62-74 km/h)',
+
+  // Momento de la marea
+  PLEAMAR: 'HIGH TIDE',
+  'REPUNTE DE PLEAMAR': 'SLACK HIGH TIDE',
+  BAJANDO: 'EBBING (FALLING)',
+  BAJAMAR: 'LOW TIDE',
+  'REPUNTE DE BAJAMAR': 'SLACK LOW TIDE',
+  SUBIENDO: 'FLOODING (RISING)',
+
+  // Técnicas de pesca
+  SURFCASTING: 'SURFCASTING',
+  SPINNING: 'SPINNING',
+  'EMBARCACIÓN FONDEADA': 'ANCHORED BOAT',
+  CURRICÁN: 'TROLLING',
+  KAYAK: 'KAYAK',
+  'PESCA SUBMARINA': 'SPEARFISHING',
+  'CORCHEO / BOYA': 'FLOAT FISHING',
+  'ARTE PROFESIONAL / RED / PALANGRE': 'COMMERCIAL GEAR / NET / LONGLINE',
+  'OBSERVACIÓN / SIN PESCA': 'OBSERVATION / NO FISHING',
+
+  // Cebos
+  'CHOCO / SEPIA': 'CUTTLEFISH',
+  CALAMAR: 'SQUID',
+  CHIPIRÓN: 'BABY SQUID',
+  SARDINA: 'SARDINE',
+  CABALLA: 'MACKEREL',
+  BOQUERÓN: 'ANCHOVY',
+  'NAVAJA / MUERGO': 'RAZOR CLAM',
+  'GUSANA DE PLAYA / CATALANA': 'SANDWORM',
+  TITA: 'PEANUT WORM (TITA)',
+  AMERICANO: 'BLOODWORM',
+  COREANO: 'RAGWORM (COREANO)',
+  CANGREJO: 'CRAB',
+  'LANGOSTINO / GAMBA': 'PRAWN / SHRIMP',
+  PULPO: 'OCTOPUS',
+  'CONCHA FINA / ALMEJA': 'CLAM',
+  ERIZO: 'SEA URCHIN',
+  'SEÑUELO ARTIFICIAL': 'ARTIFICIAL LURE',
+  'NINGUNO (AVISTAMIENTO)': 'NONE (SIGHTING ONLY)',
+  OTRO: 'OTHER',
+
+  // Filtros Admin
+  'Todas las provincias': 'All provinces',
+  'Todas las localidades': 'All towns',
+  'Todos los estados': 'All statuses',
+  'Meteo: todos': 'Weather: all',
+  'Solo sin Meteo/Mar': 'Missing Weather/Tide only',
+  'Solo con Meteo/Mar completo': 'Complete Weather/Tide only',
+};
+
+export function translateOptionLabel(esText, lang = getLang()) {
+  if (lang !== 'en') return esText;
+  return OPTION_LABELS_EN[esText] ?? esText;
+}
+
 export function applyTranslations() {
   const lang = getLang();
   const strings = DICT[lang] || DICT.es;
@@ -396,6 +496,22 @@ export function applyTranslations() {
     if (strings[key] !== undefined) {
       el.placeholder = strings[key];
     }
+  });
+
+  // Traducir texto visible de botones píldora (.pill-btn) manteniendo data-value en español
+  document.querySelectorAll('.pill-btn').forEach((btn) => {
+    if (!btn.dataset.esLabel) {
+      btn.dataset.esLabel = btn.dataset.value || btn.textContent.trim();
+    }
+    btn.textContent = translateOptionLabel(btn.dataset.esLabel, lang);
+  });
+
+  // Traducir texto visible de opciones <select> manteniendo option.value en español
+  document.querySelectorAll('select option').forEach((opt) => {
+    if (!opt.dataset.esLabel) {
+      opt.dataset.esLabel = opt.textContent.trim();
+    }
+    opt.textContent = translateOptionLabel(opt.dataset.esLabel, lang);
   });
 
   // Actualizar enlace de Wikipedia según idioma (ES / EN)

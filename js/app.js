@@ -4,7 +4,7 @@ import { initPublicForm } from './form.js?v=42';
 import { initAdminDashboard } from './admin.js?v=39';
 import { loadReports, syncReportsFromSupabase } from './storage.js?v=38';
 import { normalizeText } from './data.js?v=38';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=41';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=43';
 import { initTopbarMarineLife } from './marine-life.js?v=38';
 
 const ADMIN_USER = 'admin';
@@ -133,6 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
       switchView('admin');
     },
   });
+
+  // Aplicar traducciones tras poblar dinámicamente las píldoras y selects del formulario
+  applyTranslations();
 
   // Fauna marina del Golfo de Cádiz y Huelva nadando ocasionalmente en la cabecera
   initTopbarMarineLife('topbar-marine-canvas');
