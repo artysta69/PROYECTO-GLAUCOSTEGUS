@@ -149,6 +149,14 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     });
   });
 
+  // Botón desplegable para ajuste manual de viento y marea (en línea con Claridad del agua)
+  const overrideToggleBtn = document.getElementById('btn-toggle-meteo-override');
+  const overridePanel = document.getElementById('meteo-override-panel');
+  overrideToggleBtn?.addEventListener('click', () => {
+    const isHidden = overridePanel?.classList.toggle('hidden');
+    overrideToggleBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
   // Valores por defecto: hoy y hora actual
   setDefaultDateTime();
 

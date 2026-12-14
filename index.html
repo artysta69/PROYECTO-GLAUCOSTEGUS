@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=41" />
+  <link rel="stylesheet" href="./css/styles.css?v=42" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -168,7 +168,7 @@
             <input type="hidden" id="f-longitud" name="longitud" />
           </div>
 
-          <div class="grid-2 grid-2-mobile">
+          <div class="datetime-prov-row">
             <div class="field">
               <label for="f-fecha"><span data-i18n="lblFecha">Fecha</span> <span class="req">*</span></label>
               <input type="date" id="f-fecha" name="fecha" required />
@@ -177,15 +177,14 @@
               <label for="f-hora" data-i18n="lblHora">Hora aprox.</label>
               <input type="time" id="f-hora" name="hora" />
             </div>
-          </div>
-
-          <div class="field">
-            <label data-i18n="lblProvincia">Provincia</label>
-            <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia">
-              <button type="button" class="pill-btn" data-value="CÁDIZ">CÁDIZ</button>
-              <button type="button" class="pill-btn" data-value="HUELVA">HUELVA</button>
+            <div class="field">
+              <label data-i18n="lblProvincia">Provincia</label>
+              <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia">
+                <button type="button" class="pill-btn" data-value="CÁDIZ">CÁDIZ</button>
+                <button type="button" class="pill-btn" data-value="HUELVA">HUELVA</button>
+              </div>
+              <input type="hidden" id="f-provincia" name="provincia" />
             </div>
-            <input type="hidden" id="f-provincia" name="provincia" />
           </div>
 
           <div class="grid-2">
@@ -252,45 +251,51 @@
             <div id="tide-preview" class="tide-preview hidden"></div>
           </div>
 
-          <div class="field">
-            <label for="f-claridad" data-i18n="lblClaridad">Claridad del agua</label>
-            <select id="f-claridad" name="claridadAgua">
-              <option value="">Sin especificar</option>
-            </select>
+          <div class="clarity-override-row">
+            <div class="field">
+              <label for="f-claridad" data-i18n="lblClaridad">Claridad del agua</label>
+              <select id="f-claridad" name="claridadAgua">
+                <option value="">Sin especificar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
+              <button type="button" id="btn-toggle-meteo-override" class="meteo-override-trigger" aria-expanded="false">
+                <span data-i18n="meteoOverrideSummary">✏️ Ajustar manualmente viento y marea (opcional)</span>
+                <span class="override-chevron">▾</span>
+              </button>
+            </div>
           </div>
 
-          <details class="meteo-override">
-            <summary data-i18n="meteoOverrideSummary">✏️ Ajustar manualmente viento y marea (opcional)</summary>
-            <div class="meteo-override-body">
-              <div class="grid-2">
-                <div class="field">
-                  <label for="f-dir-viento" data-i18n="lblDirViento">Dirección del viento</label>
-                  <select id="f-dir-viento" name="direccionViento">
-                    <option value="">Sin especificar</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="f-int-viento" data-i18n="lblIntViento">Intensidad del viento</label>
-                  <select id="f-int-viento" name="intensidadViento">
-                    <option value="">Sin especificar</option>
-                  </select>
-                </div>
+          <div id="meteo-override-panel" class="meteo-override-panel hidden">
+            <div class="grid-2">
+              <div class="field">
+                <label for="f-dir-viento" data-i18n="lblDirViento">Dirección del viento</label>
+                <select id="f-dir-viento" name="direccionViento">
+                  <option value="">Sin especificar</option>
+                </select>
               </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="f-marea" data-i18n="lblMarea">Momento de la marea</label>
-                  <select id="f-marea" name="momentoMarea">
-                    <option value="">Sin especificar</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="f-coeficiente" data-i18n="lblCoef">Coeficiente (20–120)</label>
-                  <input type="number" id="f-coeficiente" name="coeficiente" min="20" max="120" placeholder="Ej. 78" />
-                </div>
+              <div class="field">
+                <label for="f-int-viento" data-i18n="lblIntViento">Intensidad del viento</label>
+                <select id="f-int-viento" name="intensidadViento">
+                  <option value="">Sin especificar</option>
+                </select>
               </div>
             </div>
-          </details>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="f-marea" data-i18n="lblMarea">Momento de la marea</label>
+                <select id="f-marea" name="momentoMarea">
+                  <option value="">Sin especificar</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-coeficiente" data-i18n="lblCoef">Coeficiente (20–120)</label>
+                <input type="number" id="f-coeficiente" name="coeficiente" min="20" max="120" placeholder="Ej. 78" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- BLOQUE 3: DATOS DEL EJEMPLAR -->
@@ -789,6 +794,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=41"></script>
+  <script type="module" src="./js/app.js?v=42"></script>
 </body>
 </html>
