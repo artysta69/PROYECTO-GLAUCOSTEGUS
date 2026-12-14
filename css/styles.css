@@ -1952,6 +1952,76 @@ textarea:focus {
   font-size: 0.9rem;
 }
 
+/* ===== GRÁFICOS CIENTÍFICOS INTERACTIVOS ===== */
+.charts-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.charts-card-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.charts-card-head h3 {
+  font-size: 1rem;
+  color: #ffffff;
+  margin: 0;
+}
+
+.charts-summary {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--gold);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.charts-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 18px 6px;
+}
+
+.charts-controls .field {
+  margin-bottom: 0;
+}
+
+.charts-controls label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.charts-controls select {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  height: 340px;
+  padding: 12px 18px 18px;
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* ===== DATA TABLE ===== */
 .table-card {
   background: var(--surface);
@@ -1996,6 +2066,51 @@ textarea:focus {
   letter-spacing: 0.03em;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+}
+
+.data-table th.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.data-table th.sortable-th:hover {
+  background: rgba(215, 166, 76, 0.14);
+  color: #fff3d6;
+}
+
+.data-table th.sortable-th.sort-active {
+  background: rgba(215, 166, 76, 0.18);
+  color: #ffe29f;
+}
+
+.sort-icon {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
+.data-table th.sortable-th.sort-active .sort-icon {
+  opacity: 1;
+  color: #ffe29f;
+}
+
+@media (max-width: 900px) {
+  .charts-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .charts-controls {
+    grid-template-columns: 1fr;
+    padding: 12px 14px 4px;
+  }
+  .chart-canvas-wrap {
+    height: 280px;
+    padding: 10px 12px 14px;
+  }
 }
 
 .data-table td {

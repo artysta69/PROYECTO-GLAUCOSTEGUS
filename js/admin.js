@@ -14,7 +14,7 @@ import {
   NUMERO_EJEMPLARES,
   TAMANOS_APROXIMADOS,
   normalizeText,
-} from './data.js?v=50';
+} from './data.js?v=55';
 import {
   loadReports,
   saveReports,
@@ -31,7 +31,8 @@ import {
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=54';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
 import { SightingsMap } from './map.js?v=39';
-import { t } from './i18n.js?v=50';
+import { initChartsPanel } from './charts.js?v=55';
+import { t } from './i18n.js?v=55';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -96,6 +97,84 @@ export function initAdminDashboard({ onCountChange }) {
   });
 
   const map = new SightingsMap('sightings-map', (id) => openDetailModal(id));
+  const charts = initChartsPanel();
+
+  // Estado de ordenación tipo Excel en las cabeceras de la tabla
+  let sortKey = 'fecha';
+  let sortDir = 'desc'; // 'asc' | 'desc'
+
+  function updateSortHeadersUi() {
+    document.querySelectorAll('.data-table th.sortable-th[data-sort]').forEach((th) => {
+      const active = th.dataset.sort === sortKey;
+      th.classList.toggle('sort-active', active);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) {
+        icon.textContent = active ? (sortDir === 'asc' ? '▲' : '▼') : '⇅';
+      }
+    });
+  }
+
+  document.querySelectorAll('.data-table th.sortable-th[data-sort]').forEach((th) => {
+    th.addEventListener('click', (e) => {
+      // Si el usuario hace doble clic rápido, ignorar el 2º clic para que no vuelva atrás
+      if (e.detail > 1) return;
+      const key = th.dataset.sort;
+      if (sortKey === key) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortKey = key;
+        sortDir = key === 'fecha' ? 'desc' : 'asc';
+      }
+      updateSortHeadersUi();
+      renderAll();
+    });
+  });
+
+  function getSortValue(r, key) {
+    switch (key) {
+      case 'fecha':
+        return r.fecha ? `${r.fecha} ${r.hora || '00:00'}` : '';
+      case 'localidad':
+        return normalizeText(`${r.localidad || ''} ${r.playa || ''}`).trim();
+      case 'ejemplar': {
+        const idx = TAMANOS_APROXIMADOS.indexOf(r.tamano || '');
+        if (idx !== -1) return idx * 100 + parseSpecimenCount(r.ejemplares);
+        const m = String(r.tamano || '').match(/(\d+)/);
+        if (m) return parseInt(m[1], 10);
+        return '';
+      }
+      case 'devuelto':
+        return normalizeText(r.devuelto || '');
+      case 'viento':
+        return normalizeText(`${r.direccionViento || ''} ${r.intensidadViento || ''}`).trim();
+      case 'marea': {
+        const coef = parseInt(r.coeficiente, 10);
+        if (!r.momentoMarea && Number.isNaN(coef)) return '';
+        return `${normalizeText(r.momentoMarea || 'ZZZ')}|${Number.isNaN(coef) ? 999 : String(coef).padStart(3, '0')}`;
+      }
+      case 'pesca':
+        return normalizeText(`${r.tecnica || ''} ${r.cebo || ''}`).trim();
+      default:
+        return '';
+    }
+  }
+
+  function sortReportsList(list) {
+    const mult = sortDir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      const va = getSortValue(a, sortKey);
+      const vb = getSortValue(b, sortKey);
+      const emptyA = va === '' || va === null || va === undefined;
+      const emptyB = vb === '' || vb === null || vb === undefined;
+      if (emptyA && emptyB) return 0;
+      if (emptyA) return 1; // Vacíos siempre al final, como en Excel
+      if (emptyB) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') {
+        return (va - vb) * mult;
+      }
+      return String(va).localeCompare(String(vb), 'es', { numeric: true }) * mult;
+    });
+  }
 
   // Eventos de filtros
   [filterSearch, filterProvincia, filterLocalidad, filterDevuelto, filterMeteo].forEach((el) => {
@@ -298,10 +377,12 @@ export function initAdminDashboard({ onCountChange }) {
     }
 
     const filtered = getFilteredReports();
-    filteredCountEl.textContent = String(filtered.length);
+    const sorted = sortReportsList(filtered);
+    filteredCountEl.textContent = String(sorted.length);
 
-    renderTable(filtered);
-    map.renderReports(filtered);
+    renderTable(sorted);
+    map.renderReports(sorted);
+    charts.update(sorted);
   }
 
   function renderTable(list) {

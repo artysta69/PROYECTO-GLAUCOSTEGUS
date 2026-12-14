@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=53" />
+  <link rel="stylesheet" href="./css/styles.css?v=55" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -603,6 +603,43 @@
         <div id="sightings-map" class="sightings-map"></div>
       </div>
 
+      <!-- GRÁFICOS CIENTÍFICOS INTERACTIVOS -->
+      <div class="charts-card">
+        <div class="charts-card-head">
+          <div>
+            <h3 data-i18n="chartsTitle">📊 Gráficos y comparativa científica</h3>
+            <span id="analytics-chart-summary" class="charts-summary"></span>
+          </div>
+          <button type="button" id="btn-chart-download" class="btn btn-outline btn-sm" data-i18n="btnChartDownload">
+            📸 Guardar PNG
+          </button>
+        </div>
+
+        <div class="charts-controls">
+          <div class="field">
+            <label for="chart-field-1" data-i18n="chartLblField1">Campo principal (Eje)</label>
+            <select id="chart-field-1"></select>
+          </div>
+          <div class="field">
+            <label for="chart-field-2" data-i18n="chartLblField2">Comparar con 2º campo (opcional)</label>
+            <select id="chart-field-2"></select>
+          </div>
+          <div class="field">
+            <label for="chart-type" data-i18n="chartLblType">Tipo de gráfico</label>
+            <select id="chart-type"></select>
+          </div>
+          <div class="field">
+            <label for="chart-metric" data-i18n="chartLblMetric">Métrica</label>
+            <select id="chart-metric"></select>
+          </div>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="analytics-chart-canvas"></canvas>
+          <div id="analytics-chart-empty" class="chart-empty hidden"></div>
+        </div>
+      </div>
+
       <!-- TABLA DE REGISTROS -->
       <div class="table-card">
         <div class="table-card-head">
@@ -616,13 +653,27 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th data-i18n="thDateTime">Fecha / Hora</th>
-                <th data-i18n="thLocBeach">Localidad / Playa</th>
-                <th data-i18n="thSpecimen">Ejemplar</th>
-                <th data-i18n="thReleased">Devuelto</th>
-                <th data-i18n="thWind">Viento</th>
-                <th data-i18n="thTideCoef">Marea / Coef.</th>
-                <th data-i18n="thFishing">Pesca</th>
+                <th class="sortable-th sort-active" data-sort="fecha" title="Ordenar por fecha">
+                  <span data-i18n="thDateTime">Fecha / Hora</span> <span class="sort-icon">▼</span>
+                </th>
+                <th class="sortable-th" data-sort="localidad" title="Ordenar por localidad / playa">
+                  <span data-i18n="thLocBeach">Localidad / Playa</span> <span class="sort-icon">⇅</span>
+                </th>
+                <th class="sortable-th" data-sort="ejemplar" title="Ordenar por talla / ejemplar">
+                  <span data-i18n="thSpecimen">Ejemplar</span> <span class="sort-icon">⇅</span>
+                </th>
+                <th class="sortable-th" data-sort="devuelto" title="Ordenar por devolución">
+                  <span data-i18n="thReleased">Devuelto</span> <span class="sort-icon">⇅</span>
+                </th>
+                <th class="sortable-th" data-sort="viento" title="Ordenar por viento">
+                  <span data-i18n="thWind">Viento</span> <span class="sort-icon">⇅</span>
+                </th>
+                <th class="sortable-th" data-sort="marea" title="Ordenar por marea / coeficiente">
+                  <span data-i18n="thTideCoef">Marea / Coef.</span> <span class="sort-icon">⇅</span>
+                </th>
+                <th class="sortable-th" data-sort="pesca" title="Ordenar por arte de pesca">
+                  <span data-i18n="thFishing">Pesca</span> <span class="sort-icon">⇅</span>
+                </th>
                 <th data-i18n="thActions">Acciones</th>
               </tr>
             </thead>
@@ -784,9 +835,10 @@
     </div>
   </footer>
 
-  <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
+  <!-- Librerías externas (Leaflet para mapas, SheetJS para Excel y Chart.js para gráficos) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=54"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script type="module" src="./js/app.js?v=55"></script>
 </body>
 </html>
