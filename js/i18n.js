@@ -11,7 +11,8 @@ const DICT = {
     navAdmin: 'Admin',
     heroIucn: 'En Peligro Crítico · UICN',
     heroCitizen: 'Ciencia Ciudadana · Sin registro',
-    heroTitle: 'Aporta un registro científico en menos de 1 minuto',
+    heroTitle: 'PROYECTO GLAUCOSTEGUS',
+    heroSub: 'Registro de avistamiento de Pez Guitarra Gigante en menos de 1 minuto',
     heroDesc:
       'Tu observación de <em>Glaucostegus cemiculus</em> ayuda a mapear zonas de cría y supervivencia en el Golfo de Cádiz. <strong>La telemetría de viento y marea se calcula automáticamente</strong> desde tu ubicación y hora.',
     statRecords: 'REGISTROS',
@@ -197,7 +198,8 @@ const DICT = {
     navAdmin: 'Admin',
     heroIucn: 'Critically Endangered · IUCN',
     heroCitizen: 'Citizen Science · No sign-in',
-    heroTitle: 'Log a scientific sighting in under 1 minute',
+    heroTitle: 'PROYECTO GLAUCOSTEGUS',
+    heroSub: 'Log a Giant Guitarfish sighting in under 1 minute',
     heroDesc:
       'Your sighting of <em>Glaucostegus cemiculus</em> (blackchin guitarfish) helps map nursery zones and survival across the Gulf of Cádiz. <strong>Wind and tide telemetry are auto-calculated</strong> from your location and time.',
     statRecords: 'RECORDS',
