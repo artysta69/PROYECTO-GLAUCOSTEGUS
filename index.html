@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=37" />
+  <link rel="stylesheet" href="./css/styles.css?v=40" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -461,6 +461,17 @@
           ¿Tienes vídeos largos o dudas? Escríbenos por WhatsApp al <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a> o a <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a>.
         </p>
       </div>
+
+      <!-- TARJETA INFORMATIVA SOBRE LA ESPECIE AL FINAL DE LA PÁGINA -->
+      <div class="learn-banner">
+        <div class="learn-banner-copy">
+          <strong data-i18n="learnCtaTitle">🌊 ¿Quieres saber más sobre el pez guitarra?</strong>
+          <span data-i18n="learnCtaSub">Descubre por qué está en peligro crítico en Cádiz y Huelva y cómo puedes ayudar a protegerlo.</span>
+        </div>
+        <button type="button" id="btn-open-species-info" class="btn btn-outline btn-sm learn-cta-btn" data-i18n="learnCtaBtn">
+          📖 Conoce la especie
+        </button>
+      </div>
     </section>
 
     <!-- ========================================================= -->
@@ -633,6 +644,67 @@
     </section>
   </main>
 
+  <!-- MODAL EDUCATIVO: CONOCE AL PEZ GUITARRA -->
+  <div id="species-info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="species-modal-title">
+    <div class="modal-backdrop" id="species-modal-backdrop"></div>
+    <div class="modal-dialog species-modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="protocol-kicker" data-i18n="spKicker">FICHA DIVULGATIVA · GLAUCOSTEGUS CEMICULUS</span>
+          <h3 id="species-modal-title" data-i18n="spTitle">El Pez Guitarra Común (Guitarra barbanegra)</h3>
+        </div>
+        <button type="button" id="species-modal-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="species-hero-strip">
+          <img src="./assets/banner-glaucostegus.jpg" alt="Glaucostegus cemiculus nadando sobre fondo arenoso" />
+          <span class="pill-tag iucn-tag species-iucn-float"><i class="iucn-dot"></i> <span data-i18n="heroIucn">En Peligro Crítico · UICN</span></span>
+        </div>
+
+        <div class="species-cards-grid">
+          <div class="species-fact-card">
+            <h4 data-i18n="spCard1Title">🐟 ¿Qué animal es?</h4>
+            <p data-i18n="spCard1Body">Es una raya inofensiva emparentada con los tiburones, con cuerpo aplanado en forma de guitarra y hocico largo en punta. Puede alcanzar más de 2 metros y vive descansando en fondos de arena cerca de la orilla.</p>
+          </div>
+          <div class="species-fact-card">
+            <h4 data-i18n="spCard2Title">⚠️ ¿Por qué está en peligro?</h4>
+            <p data-i18n="spCard2Body">Sus poblaciones han caído más de un 80% por capturas accidentales y pérdida de hábitat. Crece despacio, tarda años en reproducirse y tiene muy pocas crías por camada, por lo que cada ejemplar cuenta.</p>
+          </div>
+          <div class="species-fact-card">
+            <h4 data-i18n="spCard3Title">🌊 ¿Por qué Cádiz y Huelva son clave?</h4>
+            <p data-i18n="spCard3Body">Las playas arenosas y aguas poco profundas del Golfo de Cádiz son uno de los últimos refugios y zonas de cría de Europa donde acuden hembras y juveniles durante los meses templados.</p>
+          </div>
+          <div class="species-fact-card">
+            <h4 data-i18n="spCard4Title">🛡️ ¿Cómo puedes ayudar?</h4>
+            <p data-i18n="spCard4Body">Si pescas o ves uno: mantenlo húmedo en la orilla, no lo cojas por las branquias, desanzuela con cuidado, devuélvelo al mar en menos de 2 minutos y registra tu avistamiento en esta app.</p>
+          </div>
+        </div>
+
+        <div class="species-links-box">
+          <span class="species-links-label" data-i18n="spLinksTitle">MÁS INFORMACIÓN CIENTÍFICA</span>
+          <div class="species-links-list">
+            <a href="https://www.iucnredlist.org/search?query=Glaucostegus+cemiculus" target="_blank" rel="noopener" class="species-link-pill">
+              🔴 <span data-i18n="spLinkIucn">Lista Roja UICN (Estado de conservación)</span> ↗
+            </a>
+            <a href="https://www.fishbase.se/summary/Glaucostegus-cemiculus.html" target="_blank" rel="noopener" class="species-link-pill">
+              📊 <span data-i18n="spLinkFishbase">FishBase (Biología y distribución)</span> ↗
+            </a>
+            <a href="https://es.wikipedia.org/wiki/Glaucostegus_cemiculus" target="_blank" rel="noopener" class="species-link-pill" id="sp-link-wiki">
+              📚 <span data-i18n="spLinkWiki">Wikipedia — Glaucostegus cemiculus</span> ↗
+            </a>
+            <a href="https://www.miteco.gob.es/es/biodiversidad/temas/conservacion-de-especies/especies-proteccion-especial.html" target="_blank" rel="noopener" class="species-link-pill">
+              🏛️ <span data-i18n="spLinkMiteco">MITECO — Especies protegidas en España</span> ↗
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.78rem;color:var(--text-muted);" data-i18n="spFootNote">Cada avistamiento ayuda a proteger esta especie.</span>
+        <button type="button" id="species-modal-close-btn" class="btn btn-primary btn-sm" data-i18n="btnClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL GUÍA VISUAL: CÓMO IDENTIFICAR EL SEXO -->
   <div id="sex-id-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sex-modal-title">
     <div class="modal-backdrop" id="sex-modal-backdrop"></div>
@@ -707,6 +779,6 @@
   <!-- Librerías externas (Leaflet para mapas y SheetJS para Excel) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="./js/app.js?v=39"></script>
+  <script type="module" src="./js/app.js?v=40"></script>
 </body>
 </html>

@@ -146,6 +146,26 @@ const DICT = {
     btnSaveChanges: '💾 Guardar cambios',
     btnCancel: 'Cancelar',
 
+    learnCtaTitle: '🌊 ¿Quieres saber más sobre el pez guitarra?',
+    learnCtaSub: 'Descubre por qué está en peligro crítico en Cádiz y Huelva y cómo puedes ayudar a protegerlo.',
+    learnCtaBtn: '📖 Conoce la especie',
+    spKicker: 'FICHA DIVULGATIVA · GLAUCOSTEGUS CEMICULUS',
+    spTitle: 'El Pez Guitarra Común (Guitarra barbanegra)',
+    spCard1Title: '🐟 ¿Qué animal es?',
+    spCard1Body: 'Es una raya inofensiva emparentada con los tiburones, con cuerpo aplanado en forma de guitarra y hocico largo en punta. Puede alcanzar más de 2 metros y vive descansando en fondos de arena cerca de la orilla.',
+    spCard2Title: '⚠️ ¿Por qué está en peligro?',
+    spCard2Body: 'Sus poblaciones han caído más de un 80% por capturas accidentales y pérdida de hábitat. Crece despacio, tarda años en reproducirse y tiene muy pocas crías por camada, por lo que cada ejemplar cuenta.',
+    spCard3Title: '🌊 ¿Por qué Cádiz y Huelva son clave?',
+    spCard3Body: 'Las playas arenosas y aguas poco profundas del Golfo de Cádiz son uno de los últimos refugios y zonas de cría de Europa donde acuden hembras y juveniles durante los meses templados.',
+    spCard4Title: '🛡️ ¿Cómo puedes ayudar?',
+    spCard4Body: 'Si pescas o ves uno: mantenlo húmedo en la orilla, no lo cojas por las branquias, desanzuela con cuidado, devuélvelo al mar en menos de 2 minutos y registra tu avistamiento en esta app.',
+    spLinksTitle: 'MÁS INFORMACIÓN CIENTÍFICA',
+    spLinkIucn: 'Lista Roja UICN (Estado de conservación)',
+    spLinkFishbase: 'FishBase (Biología y distribución)',
+    spLinkWiki: 'Wikipedia — Glaucostegus cemiculus',
+    spLinkMiteco: 'MITECO — Especies protegidas en España',
+    spFootNote: 'Cada avistamiento ayuda a proteger esta especie.',
+
     sizeStages: [
       'Neonato / Cría',
       'Juvenil pequeño',
@@ -298,6 +318,26 @@ const DICT = {
     btnSaveChanges: '💾 Save changes',
     btnCancel: 'Cancel',
 
+    learnCtaTitle: '🌊 Want to learn more about the blackchin guitarfish?',
+    learnCtaSub: 'Discover why it is critically endangered in Cádiz & Huelva and how you can help protect it.',
+    learnCtaBtn: '📖 Species guide',
+    spKicker: 'SPECIES FACT SHEET · GLAUCOSTEGUS CEMICULUS',
+    spTitle: 'Blackchin Guitarfish (Pez Guitarra)',
+    spCard1Title: '🐟 What kind of fish is it?',
+    spCard1Body: 'A completely harmless ray closely related to sharks, with a flat guitar-shaped body and long pointed snout. It can grow over 2 meters long and rests on shallow sandy bottoms near beaches.',
+    spCard2Title: '⚠️ Why is it endangered?',
+    spCard2Body: 'Populations have declined by over 80% due to accidental fishing bycatch and habitat pressure. It grows slowly, takes years to mature, and produces very few pups — so every individual matters.',
+    spCard3Title: '🌊 Why Cádiz & Huelva are vital',
+    spCard3Body: 'The shallow sandy beaches of the Gulf of Cádiz are one of the last key nursery and breeding refuges in Europe for pregnant females and young guitarfish during warmer months.',
+    spCard4Title: '🛡️ How you can help',
+    spCard4Body: 'If you catch or spot one: keep it wet in the shallows, never lift it by the gills, unhook gently, release it in under 2 minutes, and log the sighting in this app.',
+    spLinksTitle: 'LEARN MORE (SCIENTIFIC RESOURCES)',
+    spLinkIucn: 'IUCN Red List (Conservation status)',
+    spLinkFishbase: 'FishBase (Biology & distribution)',
+    spLinkWiki: 'Wikipedia — Blackchin guitarfish',
+    spLinkMiteco: 'MITECO — Protected marine species in Spain',
+    spFootNote: 'Every sighting helps protect this species.',
+
     sizeStages: [
       'Neonate / Pup',
       'Small juvenile',
@@ -351,6 +391,15 @@ export function applyTranslations() {
       el.placeholder = strings[key];
     }
   });
+
+  // Actualizar enlace de Wikipedia según idioma (ES / EN)
+  const wikiLink = document.getElementById('sp-link-wiki');
+  if (wikiLink) {
+    wikiLink.href =
+      lang === 'en'
+        ? 'https://en.wikipedia.org/wiki/Blackchin_guitarfish'
+        : 'https://es.wikipedia.org/wiki/Glaucostegus_cemiculus';
+  }
 
   // Mostrar solo la bandera del idioma seleccionado (España por defecto, EE.UU. en inglés)
   const toggleBtn = document.getElementById('lang-toggle');

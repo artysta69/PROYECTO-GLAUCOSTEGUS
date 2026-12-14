@@ -4,7 +4,7 @@ import { initPublicForm } from './form.js?v=38';
 import { initAdminDashboard } from './admin.js?v=39';
 import { loadReports, syncReportsFromSupabase } from './storage.js?v=38';
 import { normalizeText } from './data.js?v=38';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=38';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=40';
 import { initTopbarMarineLife } from './marine-life.js?v=38';
 
 const ADMIN_USER = 'admin';
@@ -136,6 +136,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Fauna marina del Golfo de Cádiz y Huelva nadando ocasionalmente en la cabecera
   initTopbarMarineLife('topbar-marine-canvas');
+
+  // Modal informativo sobre la especie (botón al final de la app)
+  const speciesModal = document.getElementById('species-info-modal');
+  const closeSpeciesModal = () => speciesModal?.classList.add('hidden');
+  document.getElementById('btn-open-species-info')?.addEventListener('click', () => {
+    speciesModal?.classList.remove('hidden');
+  });
+  document.getElementById('species-modal-close')?.addEventListener('click', closeSpeciesModal);
+  document.getElementById('species-modal-close-btn')?.addEventListener('click', closeSpeciesModal);
+  document.getElementById('species-modal-backdrop')?.addEventListener('click', closeSpeciesModal);
 
   // Interruptor de idioma ES / EN (EE.UU.)
   const langToggleBtn = document.getElementById('lang-toggle');
