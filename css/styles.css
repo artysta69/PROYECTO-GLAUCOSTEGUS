@@ -2314,28 +2314,61 @@ textarea:focus {
 }
 
 .species-history-card {
-  background: linear-gradient(145deg, rgba(11, 30, 45, 0.72) 0%, rgba(20, 70, 94, 0.72) 100%);
-  border: 1px solid rgba(215, 166, 76, 0.42);
+  background: linear-gradient(145deg, rgba(11, 30, 45, 0.78) 0%, rgba(20, 70, 94, 0.78) 100%);
+  border: 1.5px solid rgba(215, 166, 76, 0.5);
   border-left: 4px solid var(--gold);
   border-radius: 10px;
-  padding: 13px 15px;
   margin-bottom: 14px;
+  overflow: hidden;
 }
 
-.species-history-card h4 {
-  margin: 0 0 7px;
+.species-history-btn {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 0.92rem;
+  font-weight: 700;
   color: var(--gold);
+  user-select: none;
+  transition: background 0.15s;
 }
 
-.species-history-card p {
+.species-history-btn::-webkit-details-marker {
+  display: none;
+}
+
+.species-history-btn:hover {
+  background: rgba(215, 166, 76, 0.14);
+}
+
+.history-chevron {
+  font-size: 1rem;
+  transition: transform 0.18s;
+  flex-shrink: 0;
+}
+
+.species-history-card[open] .history-chevron {
+  transform: rotate(180deg);
+}
+
+.species-history-body {
+  padding: 0 15px 14px;
+  border-top: 1px solid rgba(215, 166, 76, 0.24);
+  padding-top: 11px;
+}
+
+.species-history-body p {
   margin: 0 0 8px;
   font-size: 0.83rem;
   color: #eef7fa;
   line-height: 1.52;
 }
 
-.species-history-card p:last-child {
+.species-history-body p:last-child {
   margin-bottom: 0;
 }
 
