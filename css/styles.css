@@ -592,6 +592,22 @@ a:hover {
   color: #eef6f8;
 }
 
+.biometry-row {
+  margin-bottom: 14px;
+}
+
+.biometry-row .field,
+.biometry-bottom-row .field {
+  margin-bottom: 0;
+}
+
+.biometry-bottom-row {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 16px;
+  align-items: start;
+}
+
 /* ===== FILAS COMPACTAS PROTOCOLO 01 Y 02 ===== */
 .datetime-prov-row {
   display: grid;
@@ -2458,9 +2474,10 @@ textarea:focus {
   .datetime-prov-row .field:nth-child(3) {
     grid-column: 1 / -1;
   }
-  .clarity-override-row {
+  .clarity-override-row,
+  .biometry-bottom-row {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
   }
   .clarity-override-row .sr-only-spacer {
     display: none;
