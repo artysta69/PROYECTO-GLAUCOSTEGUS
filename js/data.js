@@ -407,6 +407,7 @@ export const EXCEL_COLUMNS = [
   { key: 'comentarios', header: 'COMENTARIOS' },
   { key: 'nombre', header: 'NOMBRE' },
   { key: 'telefono', header: 'TELEFONO DE CONTACTO' },
+  { key: 'email', header: 'CORREO ELECTRONICO' },
 ];
 
 // Datos de demostración realistas para explorar el panel antes de subir el Excel real

@@ -7,6 +7,7 @@ create table if not exists public.sightings (
   source text not null default 'web',
   nombre text,
   telefono text,
+  email text,
   fecha date,
   hora text,
   provincia text,
@@ -31,6 +32,9 @@ create table if not exists public.sightings (
   comentarios text,
   media_urls jsonb default '[]'::jsonb
 );
+
+-- Migración idempotente si la tabla ya existía sin la columna email
+alter table public.sightings add column if not exists email text;
 
 -- Índices útiles para filtros del panel científico
 create index if not exists idx_sightings_fecha on public.sightings (fecha desc);

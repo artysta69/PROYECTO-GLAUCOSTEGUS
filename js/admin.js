@@ -14,7 +14,7 @@ import {
   NUMERO_EJEMPLARES,
   TAMANOS_APROXIMADOS,
   normalizeText,
-} from './data.js?v=25';
+} from './data.js?v=50';
 import {
   loadReports,
   saveReports,
@@ -27,11 +27,11 @@ import {
   deduplicateReports,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=48';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=32';
+} from './storage.js?v=50';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=50';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
 import { SightingsMap } from './map.js?v=39';
-import { t } from './i18n.js?v=32';
+import { t } from './i18n.js?v=50';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -404,7 +404,7 @@ export function initAdminDashboard({ onCountChange }) {
       ['Cebo usado', r.cebo || '—'],
       ['Línea y gameta', r.linea || '—'],
       ['Anzuelo', r.anzuelo || '—'],
-      ['Contacto', `${r.nombre || 'Anónimo'}${r.telefono ? ` · ${r.telefono}` : ''}`],
+      ['Contacto', [r.nombre || 'Anónimo', r.telefono, r.email].filter(Boolean).join(' · ')],
     ];
 
     modalBody.innerHTML = `
@@ -579,6 +579,10 @@ export function initAdminDashboard({ onCountChange }) {
         <div class="field">
           <label>Teléfono</label>
           <input type="tel" name="telefono" value="${escapeHtml(r.telefono || '')}" />
+        </div>
+        <div class="field">
+          <label>Correo electrónico</label>
+          <input type="email" name="email" value="${escapeHtml(r.email || '')}" />
         </div>
 
         <div class="field modal-edit-full">

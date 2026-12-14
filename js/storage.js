@@ -1,6 +1,6 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
-import { DEMO_REPORTS, normalizeText } from './data.js';
+import { DEMO_REPORTS, normalizeText } from './data.js?v=50';
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=48';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
@@ -225,7 +225,10 @@ export async function upsertReportsToSupabase(reportsList) {
   let synced = 0;
   const errors = [];
 
-  async function postRows(rows) {
+  async function postRows(rows, stripEmail = false) {
+    const payload = stripEmail
+      ? rows.map(({ email, ...rest }) => rest)
+      : rows;
     const resp = await fetch(
       `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
       {
@@ -234,11 +237,15 @@ export async function upsertReportsToSupabase(reportsList) {
           'Content-Type': 'application/json',
           Prefer: 'resolution=merge-duplicates,return=minimal',
         }),
-        body: JSON.stringify(rows),
+        body: JSON.stringify(payload),
       }
     );
     if (!resp.ok) {
       const detail = await resp.text().catch(() => '');
+      if (!stripEmail && resp.status === 400 && /email/i.test(detail)) {
+        console.warn('Columna "email" aún no creada en Supabase; guardando sin email hasta ejecutar la migración SQL.');
+        return postRows(rows, true);
+      }
       throw new Error(`HTTP ${resp.status}${detail ? `: ${detail.slice(0, 140)}` : ''}`);
     }
   }
@@ -416,6 +423,7 @@ function toSupabaseRow(r) {
     source: r.source || 'web',
     nombre: r.nombre || '',
     telefono: r.telefono || '',
+    email: r.email || '',
     fecha: sanitizeIsoDateForPg(r.fecha),
     hora: r.hora || null,
     provincia: r.provincia || '',
@@ -450,6 +458,7 @@ function fromSupabaseRow(row) {
     source: row.source || 'cloud',
     nombre: row.nombre || '',
     telefono: row.telefono || '',
+    email: row.email || '',
     fecha: row.fecha || '',
     hora: row.hora || '',
     provincia: row.provincia || '',

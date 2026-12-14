@@ -15,10 +15,10 @@ import {
   DEVUELTO_AL_MEDIO,
   findLocalidad,
   findNearestLocalidad,
-} from './data.js';
+} from './data.js?v=50';
 import { fetchMeteoAndTide } from './meteo.js?v=22';
-import { addReport, saveMediaFiles } from './storage.js?v=48';
-import { t } from './i18n.js?v=20';
+import { addReport, saveMediaFiles } from './storage.js?v=50';
+import { t, getLang } from './i18n.js?v=50';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
@@ -248,15 +248,32 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     hideError();
 
     const data = readFormData();
+    const isEn = getLang() === 'en';
     const missing = [];
-    if (!data.fecha) missing.push('Fecha');
-    if (!data.localidad) missing.push('Localidad');
-    if (!data.playa) missing.push('Nombre de la playa');
-    if (!data.ejemplares) missing.push('Número de ejemplares');
-    if (!data.tamano) missing.push('Tamaño aproximado');
+    if (!data.nombre) missing.push(isEn ? 'Name' : 'Nombre');
+    if (!data.telefono) missing.push(isEn ? 'Contact phone' : 'Teléfono de contacto');
+    if (!data.email) missing.push(isEn ? 'Email address' : 'Correo electrónico');
+    if (!data.fecha) missing.push(isEn ? 'Date' : 'Fecha');
+    if (!data.localidad) missing.push(isEn ? 'Town / Locality' : 'Localidad');
+    if (!data.playa) missing.push(isEn ? 'Beach name' : 'Nombre de la playa');
+    if (!data.ejemplares) missing.push(isEn ? 'Number of specimens' : 'Número de ejemplares');
+    if (!data.tamano) missing.push(isEn ? 'Approximate length' : 'Tamaño aproximado');
 
     if (missing.length) {
-      showError(`Por favor completa los campos obligatorios: ${missing.join(', ')}.`);
+      showError(
+        isEn
+          ? `Please complete the required fields: ${missing.join(', ')}.`
+          : `Por favor completa los campos obligatorios: ${missing.join(', ')}.`
+      );
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      showError(
+        isEn
+          ? 'Please enter a valid email address.'
+          : 'Por favor introduce un correo electrónico válido.'
+      );
       return;
     }
 
@@ -711,6 +728,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     return {
       nombre: (fd.get('nombre') || '').toString().trim(),
       telefono: (fd.get('telefono') || '').toString().trim(),
+      email: (fd.get('email') || '').toString().trim(),
       fecha: (fd.get('fecha') || '').toString().trim(),
       hora: (fd.get('hora') || '').toString().trim(),
       provincia: (fd.get('provincia') || '').toString().trim(),

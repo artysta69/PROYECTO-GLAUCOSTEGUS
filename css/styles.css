@@ -616,18 +616,43 @@ a:hover {
   align-items: end;
 }
 
-[data-protocol="3"] .pill-btn {
+.biometry-card .pill-btn {
   padding: 7px 12px;
   font-size: 0.83rem;
 }
 
-[data-protocol="3"] .size-slider-box {
+.biometry-card .size-slider-box {
   padding: 9px 12px 7px;
 }
 
-[data-protocol="3"] .conservation-tip {
+.biometry-card .conservation-tip {
   margin-top: 12px;
   padding: 9px 12px;
+}
+
+.contact-top-row {
+  margin-bottom: 12px;
+}
+
+.contact-top-row .field {
+  margin-bottom: 0;
+}
+
+.privacy-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(11, 28, 41, 0.56);
+  border: 1px solid rgba(215, 166, 76, 0.34);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #dbeaf2;
+}
+
+.privacy-disclaimer strong {
+  color: #f6d89c;
 }
 
 /* ===== FILAS COMPACTAS PROTOCOLO 01 Y 02 ===== */
@@ -1239,6 +1264,7 @@ a:hover {
 input[type="text"],
 input[type="password"],
 input[type="tel"],
+input[type="email"],
 input[type="number"],
 input[type="date"],
 input[type="time"],
@@ -2567,6 +2593,7 @@ textarea:focus {
   }
   input[type="text"],
   input[type="tel"],
+  input[type="email"],
   input[type="number"],
   input[type="date"],
   input[type="time"],

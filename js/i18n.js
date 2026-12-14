@@ -23,7 +23,17 @@ const DICT = {
     statCoast: 'LITORAL',
     statCoastSub: 'municipios CA · HU',
 
-    p1Kicker: 'PROTOCOLO 01 · GEOLOCALIZACIÓN Y FECHA',
+    p0Kicker: 'PROTOCOLO 01 · DATOS DEL OBSERVADOR',
+    p0Title: 'Tus datos de contacto',
+    p0Sub: 'Necesarios para poder validar el avistamiento o contactar contigo si hace falta algún detalle científico.',
+    lblNombreReq: 'Nombre',
+    lblTelefonoReq: 'Teléfono de contacto',
+    lblEmailReq: 'Correo electrónico',
+    phEmail: 'tu@correo.com',
+    privacyDisclaimer:
+      '<strong>Uso exclusivamente científico:</strong> tus datos de contacto solo se utilizarán para verificar o ampliar este registro dentro del estudio de conservación de <em>Glaucostegus cemiculus</em>. Nunca se compartirán con terceros ni se usarán con ningún otro fin.',
+
+    p1Kicker: 'PROTOCOLO 02 · GEOLOCALIZACIÓN Y FECHA',
     p1Title: '¿Cuándo y dónde ocurrió el avistamiento?',
     p1Sub: 'Pulsa GPS para capturar coordenadas exactas y hora del móvil, o selecciona la localidad costera.',
     gpsBtn: 'Usar mi ubicación GPS y hora actual',
@@ -34,7 +44,7 @@ const DICT = {
     lblPlaya: 'Nombre de la playa',
     phPlayaCustom: 'Escribe el nombre de la playa o zona...',
 
-    p2Kicker: 'PROTOCOLO 02 · TELEMETRÍA METEO-OCEANOGRÁFICA',
+    p2Kicker: 'PROTOCOLO 03 · TELEMETRÍA METEO-OCEANOGRÁFICA',
     p2Title: 'Condiciones de Viento y Marea',
     p2Sub: 'Calculado automáticamente con Open-Meteo y síntesis armónica del Golfo de Cádiz (editable).',
     btnRecalc: '⚡ Recalcular',
@@ -48,7 +58,7 @@ const DICT = {
     lblMarea: 'Momento de la marea',
     lblCoef: 'Coeficiente (20–120)',
 
-    p3Kicker: 'PROTOCOLO 03 · BIOMETRÍA Y CONSERVACIÓN',
+    p3Kicker: 'PROTOCOLO 04 · BIOMETRÍA Y CONSERVACIÓN',
     p3Title: 'Datos del ejemplar',
     p3Sub: 'Toca las opciones rápidas para registrar talla, sexo, marcaje y devolución al medio.',
     lblEjemplares: 'Número de ejemplares',
@@ -70,15 +80,15 @@ const DICT = {
     conservationTip:
       '<strong>Recomendación científica:</strong> si lo liberas, mantén el ejemplar en la orilla húmeda, evita cogerlo por las branquias y devuélvelo en menos de 2 minutos.',
 
-    p4Kicker: 'PROTOCOLO 04 · EVIDENCIA FOTOGRÁFICA',
+    p4Kicker: 'PROTOCOLO 05 · EVIDENCIA FOTOGRÁFICA',
     p4Title: 'Fotos o vídeos',
     p4Sub: 'Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas.',
     dropTitle: 'Toca para hacer foto/vídeo o seleccionar archivos',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Múltiples archivos',
 
-    p5Kicker: 'PROTOCOLO 05 · ARTE DE PESCA Y OBSERVADOR',
-    p5Title: 'Pesca, comentarios y contacto',
-    p5Sub: 'Opcional si ha sido un avistamiento sin pesca. Tus datos de contacto solo se usan para seguimiento científico.',
+    p5Kicker: 'PROTOCOLO 06 · ARTE DE PESCA Y OBSERVACIONES',
+    p5Title: 'Pesca y comentarios',
+    p5Sub: 'Opcional si ha sido un avistamiento sin pesca.',
     lblTecnica: 'Técnica o arte empleado',
     lblCebo: 'Cebo usado',
     lblLinea: 'Diámetro/tipo de línea y gameta usado',
@@ -199,7 +209,17 @@ const DICT = {
     statCoast: 'COASTLINE',
     statCoastSub: 'towns CA · HU',
 
-    p1Kicker: 'PROTOCOL 01 · GEOLOCATION & DATE',
+    p0Kicker: 'PROTOCOL 01 · OBSERVER DETAILS',
+    p0Title: 'Your contact information',
+    p0Sub: 'Required so our research team can verify the sighting or follow up if any scientific detail is needed.',
+    lblNombreReq: 'Name',
+    lblTelefonoReq: 'Contact phone',
+    lblEmailReq: 'Email address',
+    phEmail: 'you@email.com',
+    privacyDisclaimer:
+      '<strong>For scientific research only:</strong> your contact information will only be used to verify or follow up on this record for the <em>Glaucostegus cemiculus</em> conservation study. It will never be shared with third parties or used for any other purpose.',
+
+    p1Kicker: 'PROTOCOL 02 · GEOLOCATION & DATE',
     p1Title: 'When and where was the sighting?',
     p1Sub: 'Tap GPS to capture exact coordinates and phone time, or pick the coastal town below.',
     gpsBtn: 'Use my exact GPS & current time',
@@ -210,7 +230,7 @@ const DICT = {
     lblPlaya: 'Beach name',
     phPlayaCustom: 'Type the beach or spot name...',
 
-    p2Kicker: 'PROTOCOL 02 · METEO & OCEAN TELEMETRY',
+    p2Kicker: 'PROTOCOL 03 · METEO & OCEAN TELEMETRY',
     p2Title: 'Wind & Tide Conditions',
     p2Sub: 'Auto-calculated via Open-Meteo and Gulf of Cádiz harmonic tide model (editable).',
     btnRecalc: '⚡ Recalculate',
@@ -224,7 +244,7 @@ const DICT = {
     lblMarea: 'Tide state',
     lblCoef: 'Tide coefficient (20–120)',
 
-    p3Kicker: 'PROTOCOL 03 · BIOMETRY & CONSERVATION',
+    p3Kicker: 'PROTOCOL 04 · BIOMETRY & CONSERVATION',
     p3Title: 'Specimen Details',
     p3Sub: 'Quick-tap options to log count, approximate length, sex, tagging, and release status.',
     lblEjemplares: 'Number of specimens',
@@ -246,15 +266,15 @@ const DICT = {
     conservationTip:
       '<strong>Scientific guidance:</strong> if releasing, keep the fish in wet shallows, avoid holding by the gills, and return it to the water in under 2 minutes.',
 
-    p4Kicker: 'PROTOCOL 04 · PHOTO EVIDENCE',
+    p4Kicker: 'PROTOCOL 05 · PHOTO EVIDENCE',
     p4Title: 'Photos or videos',
     p4Sub: 'A dorsal or ventral photo helps confirm species, sex, and scientific tags.',
     dropTitle: 'Tap to take a photo/video or choose files',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Multiple files',
 
-    p5Kicker: 'PROTOCOL 05 · FISHING GEAR & OBSERVER',
-    p5Title: 'Fishing gear, notes & contact',
-    p5Sub: 'Optional for non-fishing sightings. Contact info is strictly used for scientific follow-up.',
+    p5Kicker: 'PROTOCOL 06 · FISHING GEAR & NOTES',
+    p5Title: 'Fishing gear & notes',
+    p5Sub: 'Optional for non-fishing sightings.',
     lblTecnica: 'Fishing technique / gear',
     lblCebo: 'Bait used',
     lblLinea: 'Line & leader diameter/type',
