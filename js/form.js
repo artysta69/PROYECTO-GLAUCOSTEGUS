@@ -20,12 +20,52 @@ import { fetchMeteoAndTide } from './meteo.js?v=58';
 import { addReport, saveMediaFiles } from './storage.js?v=58';
 import { t, getLang } from './i18n.js?v=58';
 
+const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
+
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
   const successBox = document.getElementById('form-success');
   const successSummary = document.getElementById('success-summary');
   const errorBox = document.getElementById('form-error');
   const submitBtn = document.getElementById('btn-submit');
+
+  const nombreEl = document.getElementById('f-nombre');
+  const telefonoEl = document.getElementById('f-telefono');
+  const emailEl = document.getElementById('f-email');
+
+  function loadSavedObserver() {
+    try {
+      const raw = localStorage.getItem(OBSERVER_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object') {
+        if (nombreEl && saved.nombre) nombreEl.value = saved.nombre;
+        if (telefonoEl && saved.telefono) telefonoEl.value = saved.telefono;
+        if (emailEl && saved.email) emailEl.value = saved.email;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function saveObserverDetails() {
+    try {
+      const payload = {
+        nombre: (nombreEl?.value || '').trim(),
+        telefono: (telefonoEl?.value || '').trim(),
+        email: (emailEl?.value || '').trim(),
+      };
+      localStorage.setItem(OBSERVER_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  [nombreEl, telefonoEl, emailEl].forEach((el) => {
+    el?.addEventListener('input', saveObserverDetails);
+    el?.addEventListener('change', saveObserverDetails);
+  });
+  loadSavedObserver();
 
   const fechaEl = document.getElementById('f-fecha');
   const horaEl = document.getElementById('f-hora');
@@ -780,6 +820,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       syncSizeSlider();
     }
     setDefaultDateTime();
+    loadSavedObserver();
     syncTelemetryConsoleFromFields();
     updateProtocolProgress();
   }
