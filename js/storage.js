@@ -1,6 +1,6 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
-import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=57';
+import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=58';
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=48';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';

@@ -14,7 +14,7 @@ import {
   NUMERO_EJEMPLARES,
   TAMANOS_APROXIMADOS,
   normalizeText,
-} from './data.js?v=57';
+} from './data.js?v=58';
 import {
   loadReports,
   saveReports,
@@ -28,12 +28,12 @@ import {
   findDuplicateGroups,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=57';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=57';
-import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=32';
-import { SightingsMap } from './map.js?v=39';
-import { initChartsPanel } from './charts.js?v=57';
-import { t, getLang } from './i18n.js?v=57';
+} from './storage.js?v=58';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=58';
+import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
+import { SightingsMap } from './map.js?v=58';
+import { initChartsPanel } from './charts.js?v=58';
+import { t, getLang } from './i18n.js?v=58';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -91,7 +91,8 @@ export function initAdminDashboard({ onCountChange }) {
   LOCALIDADES.forEach((loc) => {
     const opt = document.createElement('option');
     opt.value = loc.name;
-    opt.textContent = `${loc.name} (${loc.provincia === 'CÁDIZ' ? 'CA' : 'HU'})`;
+    const tag = loc.provincia === 'CÁDIZ' ? 'CA' : loc.provincia === 'HUELVA' ? 'HU' : 'PT';
+    opt.textContent = `${loc.name} (${tag})`;
     filterLocalidad.appendChild(opt);
   });
 
@@ -741,8 +742,8 @@ export function initAdminDashboard({ onCountChange }) {
           <input type="text" name="hora" value="${escapeHtml(r.hora || '')}" placeholder="HH:MM" />
         </div>
         <div class="field">
-          <label>Provincia</label>
-          <input type="text" name="provincia" value="${escapeHtml(r.provincia || '')}" placeholder="CÁDIZ / HUELVA" />
+          <label>Provincia / País</label>
+          <input type="text" name="provincia" value="${escapeHtml(r.provincia || '')}" placeholder="CÁDIZ / HUELVA / PORTUGAL" />
         </div>
         <div class="field">
           <label>Localidad</label>

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proyecto Glaucostegus — Ciencia Ciudadana en Cádiz y Huelva</title>
+  <title>Proyecto Glaucostegus - Recuperación y conservación del Pez guitarra gigante</title>
   <meta name="description" content="Formulario rápido de avistamientos y capturas de pez guitarra (Glaucostegus cemiculus) en Cádiz y Huelva, con cálculo automático de viento y mareas." />
   <meta name="theme-color" content="#0E2231" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Glaucostegus" />
-  <meta property="og:title" content="Proyecto Glaucostegus — Ciencia Ciudadana en Cádiz y Huelva" />
+  <meta property="og:title" content="Proyecto Glaucostegus - Recuperación y conservación del Pez guitarra gigante" />
   <meta property="og:description" content="Registra tu avistamiento o captura de Glaucostegus cemiculus en menos de 1 minuto con GPS, viento y mareas automáticos." />
   <meta property="og:image" content="https://artysta69.github.io/PROYECTO-GLAUCOSTEGUS/assets/icon-512.png?v=21" />
   <meta property="og:type" content="website" />
@@ -61,7 +61,7 @@
 
     <div class="container topbar-inner">
       <div class="topbar-left">
-        <span class="brand-region-tag">Cádiz &amp; Huelva</span>
+        <span class="brand-region-tag" data-i18n="regionTag">Cádiz · Huelva · Portugal</span>
       </div>
 
       <div class="brand-center" id="brand-logo-stage" title="Proyecto Glaucostegus — Toca para ver nadar al pez guitarra">
@@ -134,8 +134,8 @@
         </div>
         <div class="mission-stat">
           <span class="mission-code" data-i18n="statCoast">LITORAL</span>
-          <strong class="mission-val" id="mission-towns">25</strong>
-          <span class="mission-sub" data-i18n="statCoastSub">municipios CA · HU</span>
+          <strong class="mission-val" id="mission-towns">41</strong>
+          <span class="mission-sub" data-i18n="statCoastSub">municipios CA · HU · PT</span>
         </div>
       </div>
 
@@ -193,10 +193,11 @@
               <input type="time" id="f-hora" name="hora" />
             </div>
             <div class="field">
-              <label data-i18n="lblProvincia">Provincia</label>
-              <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia">
+              <label data-i18n="lblProvincia">Provincia / País</label>
+              <div class="pill-group" id="f-provincia-group" role="radiogroup" aria-label="Provincia o País">
                 <button type="button" class="pill-btn" data-value="CÁDIZ">CÁDIZ</button>
                 <button type="button" class="pill-btn" data-value="HUELVA">HUELVA</button>
+                <button type="button" class="pill-btn" data-value="PORTUGAL">PORTUGAL</button>
               </div>
               <input type="hidden" id="f-provincia" name="provincia" />
             </div>
@@ -572,9 +573,10 @@
       <div class="filter-bar">
         <input type="search" id="filter-search" data-i18n-placeholder="phAdminSearch" placeholder="Buscar playa, localidad, cebo, comentarios..." />
         <select id="filter-provincia">
-          <option value="">Todas las provincias</option>
+          <option value="">Todas las zonas</option>
           <option value="CÁDIZ">Cádiz</option>
           <option value="HUELVA">Huelva</option>
+          <option value="PORTUGAL">Portugal</option>
         </select>
         <select id="filter-localidad">
           <option value="">Todas las localidades</option>
@@ -593,7 +595,7 @@
       <!-- MAPA INTERACTIVO CÁDIZ Y HUELVA -->
       <div class="map-card">
         <div class="map-card-head">
-          <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Litoral de Cádiz y Huelva</h3>
+          <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Cádiz, Huelva y Portugal</h3>
           <div class="map-legend">
             <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
             <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
@@ -850,7 +852,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Proyecto Glaucostegus</strong> · Ciencia ciudadana en Cádiz y Huelva</span>
+      <span><strong>Proyecto Glaucostegus</strong> - Recuperación y conservación del Pez guitarra gigante</span>
       <span>Contacto: <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a> · WhatsApp <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a></span>
     </div>
   </footer>
@@ -859,6 +861,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=57"></script>
+  <script type="module" src="./js/app.js?v=58"></script>
 </body>
 </html>

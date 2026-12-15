@@ -2,7 +2,7 @@
 // Mapeo flexible de cabeceras del Google Form histórico de Proyecto Glaucostegus
 // Soporta enlaces de Google Drive / URLs de fotos Y también imágenes incrustadas dentro de .xlsx
 
-import { EXCEL_COLUMNS, findLocalidad, normalizeText, normalizeCebo } from './data.js?v=57';
+import { EXCEL_COLUMNS, findLocalidad, normalizeText, normalizeCebo } from './data.js?v=58';
 
 // Alias aceptados para cada columna canónica (todos en mayúsculas sin tildes)
 const HEADER_ALIASES = {
@@ -456,15 +456,16 @@ export async function parseExcelFile(file, saveMediaFn = null) {
       rec.localidad = matchedLoc.name;
       // Si provincia está vacía o tiene erróneamente un nombre de localidad (ej. "EL PUERTO DE SANTA MARÍA"), corregirla
       const pNorm = normalizeText(rec.provincia);
-      if (!pNorm || (pNorm !== 'CADIZ' && pNorm !== 'HUELVA')) {
+      if (!pNorm || (pNorm !== 'CADIZ' && pNorm !== 'HUELVA' && pNorm !== 'PORTUGAL')) {
         rec.provincia = matchedLoc.provincia;
       } else {
-        rec.provincia = pNorm === 'CADIZ' ? 'CÁDIZ' : 'HUELVA';
+        rec.provincia = pNorm === 'CADIZ' ? 'CÁDIZ' : pNorm === 'HUELVA' ? 'HUELVA' : 'PORTUGAL';
       }
     } else if (rec.provincia) {
       const pNorm = normalizeText(rec.provincia);
       if (pNorm.includes('CADIZ')) rec.provincia = 'CÁDIZ';
       else if (pNorm.includes('HUELVA')) rec.provincia = 'HUELVA';
+      else if (pNorm.includes('PORTUGAL') || pNorm.includes('ALGARVE')) rec.provincia = 'PORTUGAL';
     }
 
     const hasContent = rec.fecha || rec.localidad || rec.playa || rec.nombre || rec.comentarios;

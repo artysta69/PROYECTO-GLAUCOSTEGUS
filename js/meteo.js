@@ -1,7 +1,7 @@
 // Integración con Open-Meteo (histórico + pronóstico) para viento en Cádiz y Huelva
 // Sin clave API, gratuito y con caché por (lat, lon, fecha) para acelerar el backfill masivo.
 
-import { DIRECCIONES_VIENTO, INTENSIDADES_VIENTO, findLocalidad, normalizeText } from './data.js';
+import { DIRECCIONES_VIENTO, INTENSIDADES_VIENTO, findLocalidad, normalizeText } from './data.js?v=58';
 import { calculateTideInfo } from './tides.js';
 
 const weatherCache = new Map();
@@ -26,20 +26,24 @@ async function geocodeSpanishPlace(localidad, provincia, playa) {
     }
 
     try {
-      const params = new URLSearchParams({
-        name: query,
-        count: '5',
-        language: 'es',
-        format: 'json',
-        countryCode: 'ES',
-      });
-      const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`);
-      if (!resp.ok) {
-        geocodeCache.set(cacheKey, null);
-        continue;
+      const countryOrder = provNorm.includes('PORTUGAL') ? ['PT', 'ES'] : ['ES', 'PT'];
+      let results = [];
+      for (const cc of countryOrder) {
+        const params = new URLSearchParams({
+          name: query,
+          count: '5',
+          language: cc === 'PT' ? 'pt' : 'es',
+          format: 'json',
+          countryCode: cc,
+        });
+        const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`);
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        if (json.results?.length) {
+          results = json.results;
+          break;
+        }
       }
-      const json = await resp.json();
-      const results = json.results || [];
       if (!results.length) {
         geocodeCache.set(cacheKey, null);
         continue;

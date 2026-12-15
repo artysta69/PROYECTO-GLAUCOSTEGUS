@@ -5,7 +5,7 @@ const LANG_KEY = 'glaucostegus_lang_v1';
 
 const DICT = {
   es: {
-    regionTag: 'Cádiz & Huelva',
+    regionTag: 'Cádiz · Huelva · Portugal',
     navForm: 'Reportar',
     navMap: 'Mapa',
     navAdmin: 'Admin',
@@ -22,7 +22,7 @@ const DICT = {
     statSurvival: 'SUPERVIVENCIA',
     statSurvivalSub: 'devueltos / vivos',
     statCoast: 'LITORAL',
-    statCoastSub: 'municipios CA · HU',
+    statCoastSub: 'municipios CA · HU · PT',
 
     p0Kicker: 'PROTOCOLO 01 · DATOS DEL OBSERVADOR',
     p0Title: 'Tus datos de contacto',
@@ -40,7 +40,7 @@ const DICT = {
     gpsBtn: 'Usar mi ubicación GPS y hora actual',
     lblFecha: 'Fecha',
     lblHora: 'Hora aprox.',
-    lblProvincia: 'Provincia',
+    lblProvincia: 'Provincia / País',
     lblLocalidad: 'Localidad',
     lblPlaya: 'Nombre de la playa',
     phPlayaCustom: 'Escribe el nombre de la playa o zona...',
@@ -140,7 +140,7 @@ const DICT = {
     bfOverwrite: 'Recalcular también los ya rellenos',
     phAdminSearch: 'Buscar playa, localidad, cebo, comentarios...',
     btnClearFilters: 'Limpiar',
-    adminMapTitle: 'Mapa de avistamientos — Litoral de Cádiz y Huelva',
+    adminMapTitle: 'Mapa de avistamientos — Cádiz, Huelva y Portugal',
     chartsTitle: '📊 Gráficos y comparativa científica',
     chartLblField1: 'Campo principal (Eje)',
     chartLblField2: 'Comparar con 2º campo (opcional)',
@@ -201,7 +201,7 @@ const DICT = {
   },
 
   en: {
-    regionTag: 'Cádiz & Huelva',
+    regionTag: 'Cádiz · Huelva · Portugal',
     navForm: 'Report',
     navMap: 'Map',
     navAdmin: 'Admin',
@@ -218,7 +218,7 @@ const DICT = {
     statSurvival: 'SURVIVAL',
     statSurvivalSub: 'released / alive',
     statCoast: 'COASTLINE',
-    statCoastSub: 'towns CA · HU',
+    statCoastSub: 'towns CA · HU · PT',
 
     p0Kicker: 'PROTOCOL 01 · OBSERVER DETAILS',
     p0Title: 'Your contact information',
@@ -236,7 +236,7 @@ const DICT = {
     gpsBtn: 'Use my exact GPS & current time',
     lblFecha: 'Date',
     lblHora: 'Approx. time',
-    lblProvincia: 'Province',
+    lblProvincia: 'Province / Country',
     lblLocalidad: 'Town / Locality',
     lblPlaya: 'Beach name',
     phPlayaCustom: 'Type the beach or spot name...',
@@ -336,7 +336,7 @@ const DICT = {
     bfOverwrite: 'Recalculate already filled rows too',
     phAdminSearch: 'Search beach, town, bait, notes...',
     btnClearFilters: 'Clear',
-    adminMapTitle: 'Sightings Map — Cádiz & Huelva Coast',
+    adminMapTitle: 'Sightings Map — Cádiz, Huelva & Portugal',
     chartsTitle: '📊 Scientific Charts & Comparison',
     chartLblField1: 'Primary field (Axis)',
     chartLblField2: 'Compare with 2nd field (optional)',

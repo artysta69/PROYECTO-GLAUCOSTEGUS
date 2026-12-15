@@ -1,10 +1,10 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=57';
-import { initAdminDashboard } from './admin.js?v=57';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=57';
-import { normalizeText } from './data.js?v=57';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=57';
+import { initPublicForm } from './form.js?v=58';
+import { initAdminDashboard } from './admin.js?v=58';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=58';
+import { normalizeText, LOCALIDADES } from './data.js?v=58';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=58';
 import { initTopbarMarineLife } from './marine-life.js?v=38';
 
 const ADMIN_USER = 'admin';
@@ -38,9 +38,11 @@ function updateMissionStrip() {
   const totalEl = document.getElementById('mission-total');
   const specEl = document.getElementById('mission-specimens');
   const relEl = document.getElementById('mission-released');
+  const townsEl = document.getElementById('mission-towns');
   if (totalEl) totalEl.textContent = String(total);
   if (specEl) specEl.textContent = String(specimens);
   if (relEl) relEl.textContent = total ? `${Math.round((released / total) * 100)}%` : '0%';
+  if (townsEl) townsEl.textContent = String(LOCALIDADES.length);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

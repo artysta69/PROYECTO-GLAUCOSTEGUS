@@ -2,7 +2,7 @@
 // Posiciona los registros en coordenadas costeras reales de cada playa (nunca tierra adentro)
 // y agrupa múltiples avistamientos de la misma playa en burbujas numeradas de "punto caliente".
 
-import { findLocalidad, normalizeText } from './data.js';
+import { findLocalidad, normalizeText } from './data.js?v=58';
 
 // Coordenadas exactas a pie de playa / orilla de las principales playas de Cádiz y Huelva
 const BEACH_COORDS = [
@@ -72,6 +72,23 @@ const BEACH_COORDS = [
   { match: ['ISLANTILLA', 'URBASUR', 'REDONDELA'], lat: 37.2035, lon: -7.2395 },
   { match: ['CASITA AZUL', 'PLAYA CENTRAL', 'SANTANA', 'CAIMAN', 'GAVIOTA'], lat: 37.1955, lon: -7.3265 },
   { match: ['PUNTA DEL MORAL', 'ISLA CANELA', 'HARAGANES', 'SAN BRUNO'], lat: 37.1735, lon: -7.3825 },
+  // Portugal (Algarve, Costa Vicentina, Alentejo y Lisboa/Setúbal)
+  { match: ['MONTE GORDO', 'SANTO ANTONIO', 'LOTA', 'MANTA ROTA', 'CACELA'], lat: 37.1765, lon: -7.4525 },
+  { match: ['CABANAS', 'ILHA DE TAVIRA', 'BARRIL', 'TERRA ESTREITA', 'SANTA LUZIA'], lat: 37.1105, lon: -7.6245 },
+  { match: ['FUSETA', 'ARMONA', 'CULATRA'], lat: 37.0185, lon: -7.8085 },
+  { match: ['PRAIA DE FARO', 'ILHA DO FAROL', 'DESERTA', 'BARRETA', 'RIA FORMOSA'], lat: 36.9985, lon: -7.9915 },
+  { match: ['QUARTEIRA', 'VILAMOURA', 'VALE DO LOBO', 'QUINTA DO LAGO', 'TRAFAL', 'ALMARGEM'], lat: 37.0655, lon: -8.1005 },
+  { match: ['FALESIA', 'OLHOS DE AGUA', 'PESCADORES', 'GALE', 'SAO RAFAEL', 'SALGADOS'], lat: 37.0845, lon: -8.2505 },
+  { match: ['ARMACAO DE PERA', 'PERA', 'BENAGIL', 'CARVOEIRO', 'MARINHA', 'FERRAGUDO'], lat: 37.0945, lon: -8.4685 },
+  { match: ['ROCHA', 'VAU', 'ALVOR', 'TRES IRMAOS'], lat: 37.1165, lon: -8.5365 },
+  { match: ['MEIA PRAIA', 'PORTO DE MOS', 'PRAIA DA LUZ', 'DONA ANA'], lat: 37.1135, lon: -8.6535 },
+  { match: ['SALEMA', 'BURGAU', 'MARETA', 'TONEL', 'BELICHE', 'AMADO', 'CARRAPATEIRA', 'SAGRES'], lat: 37.0075, lon: -8.9385 },
+  { match: ['ARRIFANA', 'MONTE CLERIGO', 'AMOREIRA', 'ODECEIXE'], lat: 37.3185, lon: -8.8675 },
+  { match: ['ZAMBUJEIRA', 'ALMOGRAVE', 'MILFONTES'], lat: 37.7235, lon: -8.7865 },
+  { match: ['PORTO COVO', 'SAO TORPES', 'MELIDES', 'COMPORTA', 'TROIA'], lat: 38.3785, lon: -8.8045 },
+  { match: ['FIGUEIRINHA', 'GALAPOS', 'ARRABIDA', 'SESIMBRA', 'LAGOA DE ALBUFEIRA', 'MECO'], lat: 38.4425, lon: -9.1015 },
+  { match: ['CAPARICA', 'FONTE DA TELHA', 'MORENA'], lat: 38.6365, lon: -9.2395 },
+  { match: ['CARCAVELOS', 'GUINCHO', 'PRAIA GRANDE', 'MACAS'], lat: 38.6785, lon: -9.3365 },
 ];
 
 function findBeachCoords(playaStr) {

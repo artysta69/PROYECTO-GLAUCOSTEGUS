@@ -15,10 +15,10 @@ import {
   DEVUELTO_AL_MEDIO,
   findLocalidad,
   findNearestLocalidad,
-} from './data.js?v=57';
-import { fetchMeteoAndTide } from './meteo.js?v=22';
-import { addReport, saveMediaFiles } from './storage.js?v=57';
-import { t, getLang } from './i18n.js?v=57';
+} from './data.js?v=58';
+import { fetchMeteoAndTide } from './meteo.js?v=58';
+import { addReport, saveMediaFiles } from './storage.js?v=58';
+import { t, getLang } from './i18n.js?v=58';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
@@ -352,6 +352,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
 
     const cadiz = LOCALIDADES.filter((l) => l.provincia === 'CÁDIZ');
     const huelva = LOCALIDADES.filter((l) => l.provincia === 'HUELVA');
+    const portugal = LOCALIDADES.filter((l) => l.provincia === 'PORTUGAL');
 
     const appendGroup = (label, items) => {
       const grp = document.createElement('optgroup');
@@ -367,6 +368,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
 
     if (!provinciaFilter || provinciaFilter === 'CÁDIZ') appendGroup('Cádiz', cadiz);
     if (!provinciaFilter || provinciaFilter === 'HUELVA') appendGroup('Huelva', huelva);
+    if (!provinciaFilter || provinciaFilter === 'PORTUGAL') appendGroup('Portugal', portugal);
 
     if (prev && Array.from(localidadEl.options).some((o) => o.value === prev)) {
       localidadEl.value = prev;
