@@ -2,7 +2,7 @@
 // Mapeo flexible de cabeceras del Google Form histórico de Proyecto Glaucostegus
 // Soporta enlaces de Google Drive / URLs de fotos Y también imágenes incrustadas dentro de .xlsx
 
-import { EXCEL_COLUMNS, findLocalidad, normalizeText } from './data.js?v=50';
+import { EXCEL_COLUMNS, findLocalidad, normalizeText, normalizeCebo } from './data.js?v=57';
 
 // Alias aceptados para cada columna canónica (todos en mayúsculas sin tildes)
 const HEADER_ALIASES = {
@@ -432,6 +432,8 @@ export async function parseExcelFile(file, saveMediaFn = null) {
         rec.hora = parseExcelTime(val);
       } else if (key === 'coeficiente') {
         rec.coeficiente = val === '' ? '' : String(val).trim();
+      } else if (key === 'cebo') {
+        rec.cebo = normalizeCebo(val);
       } else {
         rec[key] = val === null || val === undefined ? '' : String(val).trim();
       }

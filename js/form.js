@@ -15,10 +15,10 @@ import {
   DEVUELTO_AL_MEDIO,
   findLocalidad,
   findNearestLocalidad,
-} from './data.js?v=50';
+} from './data.js?v=57';
 import { fetchMeteoAndTide } from './meteo.js?v=22';
-import { addReport, saveMediaFiles } from './storage.js?v=56';
-import { t, getLang } from './i18n.js?v=56';
+import { addReport, saveMediaFiles } from './storage.js?v=57';
+import { t, getLang } from './i18n.js?v=57';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');

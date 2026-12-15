@@ -338,7 +338,7 @@ export const CEBOS_USADOS = [
   'SARDINA',
   'CABALLA',
   'BOQUERÓN',
-  'NAVAJA / MUERGO',
+  'MUERGO / NAVAJA',
   'GUSANA DE PLAYA / CATALANA',
   'TITA',
   'AMERICANO',
@@ -352,6 +352,27 @@ export const CEBOS_USADOS = [
   'NINGUNO (AVISTAMIENTO)',
   'OTRO',
 ];
+
+// Normaliza variantes equivalentes de cebo (ej. "CHOCO" / "SEPIA" / "CHOCO O SEPIA" -> "CHOCO / SEPIA";
+// "MUERGO" / "NAVAJA" / "NAVAJA / MUERGO" -> "MUERGO / NAVAJA") para estadísticas y registros consistentes.
+const OTHER_BAITS_FOR_CHOCO =
+  /\b(SARDINA|TITA|AMERICAN[OA]|COREAN[OA]|CANGREJO|CALAMAR|CHIPIRON|PULPO|GAMBA|LANGOSTINO|CABALLA|BOQUERON|GUSAN[AO]|LISA|CONCHA|MEJILLON|ALMEJA|ERIZO|MUERGO|MUERGOS|NAVAJA|NAVAJAS)\b/;
+const OTHER_BAITS_FOR_MUERGO =
+  /\b(SARDINA|TITA|AMERICAN[OA]|COREAN[OA]|CANGREJO|CALAMAR|CHIPIRON|PULPO|GAMBA|LANGOSTINO|CABALLA|BOQUERON|GUSAN[AO]|LISA|CONCHA|MEJILLON|ALMEJA|ERIZO|CHOCO|CHOCOS|SEPIA|SEPIAS)\b/;
+
+export function normalizeCebo(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  const norm = normalizeText(trimmed);
+
+  if (/\b(CHOCO|CHOCOS|SEPIA|SEPIAS)\b/.test(norm) && !OTHER_BAITS_FOR_CHOCO.test(norm)) {
+    return 'CHOCO / SEPIA';
+  }
+  if (/\b(MUERGO|MUERGOS|NAVAJA|NAVAJAS)\b/.test(norm) && !OTHER_BAITS_FOR_MUERGO.test(norm)) {
+    return 'MUERGO / NAVAJA';
+  }
+  return trimmed;
+}
 
 export const NUMERO_EJEMPLARES = ['1', '2', '3', '4 o +'];
 
@@ -513,7 +534,7 @@ export const DEMO_REPORTS = [
     momentoMarea: 'PLEAMAR',
     coeficiente: '76',
     tecnica: 'SURFCASTING',
-    cebo: 'NAVAJA / MUERGO',
+    cebo: 'MUERGO / NAVAJA',
     linea: '0.22 mm + gameta 0.35 mm',
     anzuelo: 'Nº 1 chinu',
     ejemplares: '1',

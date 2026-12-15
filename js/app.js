@@ -1,10 +1,10 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=50';
-import { initAdminDashboard } from './admin.js?v=56';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=56';
-import { normalizeText } from './data.js?v=55';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=56';
+import { initPublicForm } from './form.js?v=57';
+import { initAdminDashboard } from './admin.js?v=57';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=57';
+import { normalizeText } from './data.js?v=57';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=57';
 import { initTopbarMarineLife } from './marine-life.js?v=38';
 
 const ADMIN_USER = 'admin';

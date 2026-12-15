@@ -1,6 +1,6 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
-import { DEMO_REPORTS, normalizeText } from './data.js?v=50';
+import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=57';
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=48';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
@@ -157,7 +157,9 @@ export function loadReports() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.map((r) => (r && r.cebo ? { ...r, cebo: normalizeCebo(r.cebo) } : r));
+      }
     }
   } catch {
     // ignore corrupt storage
@@ -182,6 +184,7 @@ export async function addReport(reportData) {
     createdAt: new Date().toISOString(),
     source: 'web',
     ...reportData,
+    cebo: normalizeCebo(reportData.cebo),
   };
 
   const current = loadReports();
@@ -393,6 +396,9 @@ export function updateReportById(id, patch) {
   const idx = current.findIndex((r) => r.id === id);
   if (idx === -1) return null;
   current[idx] = { ...current[idx], ...patch };
+  if (current[idx].cebo) {
+    current[idx].cebo = normalizeCebo(current[idx].cebo);
+  }
   saveReports(current);
   if (isSupabaseConfigured()) {
     upsertReportsToSupabase([current[idx]]);
@@ -487,7 +493,7 @@ function fromSupabaseRow(row) {
     momentoMarea: row.momento_marea || '',
     coeficiente: row.coeficiente !== null && row.coeficiente !== undefined ? String(row.coeficiente) : '',
     tecnica: row.tecnica || '',
-    cebo: row.cebo || '',
+    cebo: normalizeCebo(row.cebo || ''),
     linea: row.linea || '',
     anzuelo: row.anzuelo || '',
     ejemplares: row.ejemplares || '',

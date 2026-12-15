@@ -1,8 +1,8 @@
 // Generador interactivo de gráficos científicos (individual y comparativo de 2 campos)
 // Usa Chart.js (CDN) sobre los registros filtrados del Panel Científico.
 
-import { TAMANOS_APROXIMADOS, MOMENTOS_MAREA, DIRECCIONES_VIENTO } from './data.js?v=55';
-import { getLang } from './i18n.js?v=56';
+import { TAMANOS_APROXIMADOS, MOMENTOS_MAREA, DIRECCIONES_VIENTO, normalizeCebo } from './data.js?v=57';
+import { getLang } from './i18n.js?v=57';
 
 const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -73,6 +73,10 @@ function extractFieldValue(r, fieldKey, isEn) {
       if (c < 70) return isEn ? 'Moderate (45–69)' : 'Media (45–69)';
       if (c < 90) return isEn ? 'High (70–89)' : 'Alta (70–89)';
       return isEn ? 'Spring (≥90)' : 'Marea viva (≥90)';
+    }
+    case 'cebo': {
+      const normalized = normalizeCebo(r.cebo);
+      return normalized || missing;
     }
     default: {
       const raw = String(r[fieldKey] || '').trim();
