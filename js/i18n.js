@@ -172,7 +172,7 @@ const DICT = {
     btnCancel: 'Cancelar',
 
     learnCtaTitle: '🌊 ¿Quieres saber más sobre el pez guitarra?',
-    learnCtaSub: 'Descubre por qué está en peligro crítico en Cádiz y Huelva y cómo puedes ayudar a protegerlo.',
+    learnCtaSub: 'Descubre por qué es una especie en peligro crítico de extinción a nivel global y cómo puedes ayudar a protegerla.',
     learnCtaBtn: '📖 Conoce la especie',
     spKicker: 'FICHA DIVULGATIVA · GLAUCOSTEGUS CEMICULUS',
     spTitle: 'El Pez Guitarra Común (Guitarra barbanegra)',
@@ -373,7 +373,7 @@ const DICT = {
     btnCancel: 'Cancel',
 
     learnCtaTitle: '🌊 Want to learn more about the blackchin guitarfish?',
-    learnCtaSub: 'Discover why it is critically endangered in Cádiz & Huelva and how you can help protect it.',
+    learnCtaSub: 'Discover why this species is critically endangered worldwide and how you can help protect it.',
     learnCtaBtn: '📖 Species guide',
     spKicker: 'SPECIES FACT SHEET · GLAUCOSTEGUS CEMICULUS',
     spTitle: 'Blackchin Guitarfish (Pez Guitarra)',
