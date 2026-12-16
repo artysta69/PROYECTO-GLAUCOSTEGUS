@@ -21,33 +21,44 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   function buildScenery() {
     rocks = [];
     seaweeds = [];
-    const rockCount = Math.max(7, Math.floor(W / 115));
-    for (let i = 0; i < rockCount; i++) {
-      const rx = ((i + 0.15 + Math.random() * 0.7) / rockCount) * W;
-      const rw = 14 + Math.random() * 24;
-      const rh = 4.5 + Math.random() * 6.5;
+    // 4-6 afloramientos rocosos bien visibles y agrupados (no dispersos)
+    const clusterCount = Math.max(4, Math.min(7, Math.floor(W / 210)));
+    for (let i = 0; i < clusterCount; i++) {
+      const cx = ((i + 0.18 + Math.random() * 0.64) / clusterCount) * W;
+      const mainW = 28 + Math.random() * 24;
+      const mainH = 9 + Math.random() * 7;
       rocks.push({
-        x: rx,
-        w: rw,
-        h: rh,
-        alpha: 0.24 + Math.random() * 0.14,
-        hasPebble: Math.random() < 0.6,
+        x: cx,
+        w: mainW,
+        h: mainH,
+        alpha: 0.68 + Math.random() * 0.14,
+        leftRock: { dx: -mainW * 0.42, w: mainW * 0.56, h: mainH * 0.68 },
+        rightRock: { dx: mainW * 0.44, w: mainW * 0.48, h: mainH * 0.58 },
       });
-    }
 
-    const weedCount = Math.max(10, Math.floor(W / 75));
-    for (let i = 0; i < weedCount; i++) {
-      const wx = ((i + 0.1 + Math.random() * 0.8) / weedCount) * W;
-      const blades = 2 + Math.floor(Math.random() * 3);
+      // Pradera frondosa de vegetación (7-10 hojas agrupadas) junto a cada grupo de rocas
+      const side = i % 2 === 0 ? -1 : 1;
+      const wx = clamp(cx + side * (mainW * 0.42), 20, W - 20);
+      const bladeCount = 7 + Math.floor(Math.random() * 4);
       seaweeds.push({
         x: wx,
-        blades: Array.from({ length: blades }, (_, b) => ({
-          dx: (b - (blades - 1) / 2) * 3.4,
-          h: 12 + Math.random() * 18,
-          phase: Math.random() * Math.PI * 2,
-          sway: 2.5 + Math.random() * 3.5,
-          hue: b % 2 === 0 ? 'rgba(62, 168, 138, 0.26)' : 'rgba(92, 198, 165, 0.20)',
-        })),
+        blades: Array.from({ length: bladeCount }, (_, b) => {
+          const spread = (b - (bladeCount - 1) / 2) * 2.5;
+          const centerWeight = 1 - Math.abs(b - (bladeCount - 1) / 2) / (bladeCount * 0.65);
+          return {
+            dx: spread,
+            h: 13 + centerWeight * 16 + Math.random() * 5,
+            width: 1.8 + centerWeight * 1.4,
+            phase: i * 0.9 + b * 0.22,
+            sway: 3.2 + centerWeight * 3.8,
+            hue:
+              b % 3 === 0
+                ? 'rgba(54, 174, 138, 0.54)'
+                : b % 3 === 1
+                  ? 'rgba(84, 206, 168, 0.42)'
+                  : 'rgba(38, 138, 114, 0.58)',
+          };
+        }),
       });
     }
   }
@@ -138,19 +149,23 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     if (type === 'dolphins') {
       const count = 3 + Math.floor(Math.random() * 2); // manada de 3-4 delfines
       const baseY = H * 0.54;
-      const speed = 72 + Math.random() * 10;
+      const speed = 74 + Math.random() * 10;
+      const jumpStart = 0.22 + Math.random() * 0.28;
       const members = [];
       for (let i = 0; i < count; i++) {
         const lagX = i * (42 + Math.random() * 14);
-        const scale = i === count - 1 && count >= 4 ? 0.72 : 0.88 + Math.random() * 0.18; // cría opcional detrás
-        members.push({
+        const scale = i === count - 1 && count >= 4 ? 0.72 : 0.88 + Math.random() * 0.18;
+        const m = {
           x: dir === 1 ? -46 - lagX : W + 46 + lagX,
           baseY: clamp(baseY + (Math.random() - 0.5) * 14, 24, H - 22),
           speed: speed * (0.97 + Math.random() * 0.06),
           phase: i * 0.85,
           scale,
-          alpha: 0.30 + Math.random() * 0.08,
-        });
+          alpha: 0.34 + Math.random() * 0.08,
+        };
+        // Los delfines saltan fuera del borde superior del banner y vuelven a zambullirse con burbujas
+        attachBreach(m, dir, clamp(jumpStart + i * 0.06, 0.18, 0.72), 1.3 + Math.random() * 0.2);
+        members.push(m);
       }
       actors.push({ type: 'dolphins', dir, members });
       return;
@@ -160,18 +175,24 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       const count = 4 + Math.floor(Math.random() * 3); // banco de 4-6 atunes rojos
       const baseY = 24 + Math.random() * (H - 48);
       const speed = 84 + Math.random() * 14;
+      const jumpStart = 0.24 + Math.random() * 0.3;
       const members = [];
       for (let i = 0; i < count; i++) {
         const lagX = i * (34 + Math.random() * 14);
         const offsetY = ((i % 2 === 0 ? -1 : 1) * (6 + Math.random() * 12));
-        members.push({
+        const m = {
           x: dir === 1 ? -38 - lagX : W + 38 + lagX,
           baseY: clamp(baseY + offsetY, 16, H - 16),
           speed: speed * (0.95 + Math.random() * 0.1),
           phase: Math.random() * Math.PI * 2,
           scale: 0.78 + Math.random() * 0.26,
-          alpha: 0.28 + Math.random() * 0.1,
-        });
+          alpha: 0.30 + Math.random() * 0.1,
+        };
+        // Varios atunes del banco saltan fuera del agua y reentran más adelante con estela de burbujas
+        if (i % 2 === 0 || Math.random() < 0.5) {
+          attachBreach(m, dir, clamp(jumpStart + i * 0.05, 0.18, 0.74), 1.15 + Math.random() * 0.2);
+        }
+        members.push(m);
       }
       actors.push({ type: 'tunaSchool', dir, members });
       return;
@@ -280,18 +301,18 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     }
 
     if (type === 'shrimp') {
-      const count = 2 + Math.floor(Math.random() * 2); // 2-3 langostinos / gambas por el fondo
-      const speed = 28 + Math.random() * 8;
+      const count = 2 + Math.floor(Math.random() * 2); // 2-3 langostinos caminando despacio por el fondo
+      const speed = 11 + Math.random() * 3.5;
       const members = [];
       for (let i = 0; i < count; i++) {
         const lagX = i * (26 + Math.random() * 10);
         members.push({
           x: dir === 1 ? -28 - lagX : W + 28 + lagX,
-          baseY: H - 10 - (i % 2) * 5,
-          speed: speed * (0.94 + Math.random() * 0.12),
-          phase: i * 1.1,
-          scale: 0.88 + Math.random() * 0.22,
-          alpha: 0.38,
+          baseY: H - 5.5,
+          speed: speed * (0.95 + Math.random() * 0.1),
+          phase: i * 1.3,
+          scale: 0.92 + Math.random() * 0.18,
+          alpha: 0.46,
         });
       }
       actors.push({ type: 'shrimp', dir, members });
@@ -322,17 +343,22 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       const count = 3 + Math.floor(Math.random() * 2); // 3-4 agujas cerca de superficie
       const baseY = 14 + Math.random() * 14;
       const speed = 78 + Math.random() * 14;
+      const jumpStart = 0.24 + Math.random() * 0.32;
       const members = [];
       for (let i = 0; i < count; i++) {
         const lagX = i * (32 + Math.random() * 12);
-        members.push({
+        const m = {
           x: dir === 1 ? -36 - lagX : W + 36 + lagX,
           baseY: clamp(baseY + (Math.random() - 0.5) * 10, 10, 30),
           speed: speed * (0.95 + Math.random() * 0.1),
           phase: i * 0.7,
           scale: 0.85 + Math.random() * 0.2,
-          alpha: 0.30,
-        });
+          alpha: 0.32,
+        };
+        if (i % 2 === 0) {
+          attachBreach(m, dir, clamp(jumpStart + i * 0.05, 0.2, 0.74), 0.95 + Math.random() * 0.2);
+        }
+        members.push(m);
       }
       actors.push({ type: 'needlefish', dir, members });
       return;
@@ -366,15 +392,19 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
           : H - 8
       : clamp(20 + Math.random() * (H - 46), 16, H - 24);
 
-    actors.push({
+    const soloActor = {
       type,
       dir,
       x: dir === 1 ? -startOffset : W + startOffset,
       baseY,
       speed: soloSpeeds[type] || 34,
       phase: Math.random() * Math.PI * 2,
-      alpha: type === 'spermWhale' ? 0.26 : isBottom ? 0.40 : 0.33,
-    });
+      alpha: type === 'spermWhale' ? 0.26 : isBottom ? 0.42 : 0.34,
+    };
+    if (type === 'swordfish') {
+      attachBreach(soloActor, dir, 0.25 + Math.random() * 0.35, 1.15);
+    }
+    actors.push(soloActor);
   }
 
   function clamp(v, min, max) {
@@ -414,11 +444,78 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     ctx.restore();
   }
 
+  function attachBreach(ent, dir, triggerRatio, dur = 1.35) {
+    ent.breachX = dir === 1 ? W * triggerRatio : W * (1 - triggerRatio);
+    ent.breachState = 'ready'; // 'ready' -> 'jumping' -> 'done'
+    ent.breachT = 0;
+    ent.breachDur = dur;
+    ent.breachBubbleTimer = 0;
+    ent.breachSplashDone = false;
+  }
+
+  function updateBreach(ent, dir, dt) {
+    if (!ent.breachState || ent.breachState === 'done') {
+      ent.renderY = null;
+      ent.renderPitch = null;
+      return;
+    }
+
+    if (ent.breachState === 'ready') {
+      const crossed = dir === 1 ? ent.x >= ent.breachX : ent.x <= ent.breachX;
+      if (crossed) {
+        ent.breachState = 'jumping';
+        ent.breachT = 0;
+      } else {
+        ent.renderY = null;
+        ent.renderPitch = null;
+        return;
+      }
+    }
+
+    ent.breachT += dt;
+    const u = ent.breachT / ent.breachDur;
+    if (u >= 1) {
+      ent.breachState = 'done';
+      ent.renderY = null;
+      ent.renderPitch = null;
+      return;
+    }
+
+    // Arco suave que sale por encima del borde superior (y < -26) y vuelve a sumergirse más adelante
+    const peakHeight = ent.baseY + 34;
+    const y = ent.baseY - Math.sin(u * Math.PI) * peakHeight;
+    const vy = (-Math.cos(u * Math.PI) * Math.PI * peakHeight) / ent.breachDur;
+    ent.renderY = y;
+    ent.renderPitch = clamp(Math.atan2(vy, ent.speed) * 0.82, -0.78, 0.78);
+
+    // Pequeña salpicadura al salir del agua
+    if (u < 0.35 && y <= 6 && !ent.breachSplashDone) {
+      ent.breachSplashDone = true;
+      for (let k = 0; k < 4; k++) {
+        spawnPlungeBubble(ent.x + (Math.random() - 0.5) * 10, 4 + Math.random() * 5, dir, 0.36);
+      }
+    }
+
+    // Estela abundante de burbujas al volver a entrar (zambullida) en el banner
+    if (u > 0.52 && y >= -2 && y <= H - 8) {
+      ent.breachBubbleTimer += dt;
+      if (ent.breachBubbleTimer >= 0.032) {
+        ent.breachBubbleTimer = 0;
+        const tailX = ent.x - dir * 10 + (Math.random() - 0.5) * 8;
+        const tailY = Math.max(2, y + (Math.random() - 0.5) * 6);
+        spawnPlungeBubble(tailX, tailY, dir, 0.52);
+        if (Math.random() < 0.6) {
+          spawnPlungeBubble(tailX - dir * 4, tailY + 2, dir, 0.42);
+        }
+      }
+    }
+  }
+
   function drawDolphin(d, dir, t) {
     ctx.save();
-    const y = d.baseY + Math.sin(t * 2.3 + d.phase) * 12;
-    const dy = Math.cos(t * 2.3 + d.phase) * 12 * 2.3;
-    const pitch = Math.atan2(dy, d.speed) * 0.6;
+    const y = d.renderY !== null && d.renderY !== undefined ? d.renderY : d.baseY + Math.sin(t * 2.3 + d.phase) * 10;
+    const dy = Math.cos(t * 2.3 + d.phase) * 10 * 2.3;
+    const pitch = d.renderPitch !== null && d.renderPitch !== undefined ? d.renderPitch : Math.atan2(dy, d.speed) * 0.55;
     const fluke = Math.sin(t * 6.5 + d.phase) * 0.22;
 
     ctx.globalAlpha = d.alpha * edgeFade(d.x);
@@ -467,12 +564,15 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
 
   function drawTuna(tn, dir, t) {
     ctx.save();
-    const y = tn.baseY + Math.sin(t * 2.2 + tn.phase) * 2.2;
+    const y = tn.renderY !== null && tn.renderY !== undefined ? tn.renderY : tn.baseY + Math.sin(t * 2.2 + tn.phase) * 2.2;
     const tail = Math.sin(t * 11 + tn.phase) * 0.25;
 
     ctx.globalAlpha = tn.alpha * edgeFade(tn.x);
     ctx.translate(tn.x, y);
     ctx.scale(dir * tn.scale, tn.scale);
+    if (tn.renderPitch !== null && tn.renderPitch !== undefined) {
+      ctx.rotate(tn.renderPitch);
+    }
 
     ctx.fillStyle = '#8ccde0';
     ctx.beginPath();
@@ -615,11 +715,12 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   function drawOrca(m, dir, t) {
     ctx.save();
     const bob = Math.sin(t * 2.1 + m.phase) * 5.2;
-    const tilt = Math.cos(t * 2.1 + m.phase) * 0.14;
+    const y = m.renderY !== null && m.renderY !== undefined ? m.renderY : m.baseY + bob;
+    const tilt = m.renderPitch !== null && m.renderPitch !== undefined ? m.renderPitch : Math.cos(t * 2.1 + m.phase) * 0.14;
     const tail = Math.sin(t * 5.0 + m.phase) * 2.6;
 
     ctx.globalAlpha = m.alpha * edgeFade(m.x);
-    ctx.translate(m.x, m.baseY + bob);
+    ctx.translate(m.x, y);
     ctx.scale(dir * m.scale, m.scale);
     ctx.rotate(tilt);
 
@@ -741,38 +842,51 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
 
   function drawJellyfish(m, dir, t) {
     ctx.save();
-    const pulse = Math.sin(t * 3.1 + m.phase);
-    const y = m.baseY + Math.sin(t * 1.7 + m.phase) * 4;
+    const pulse = Math.sin(t * 2.9 + m.phase);
+    const y = m.baseY + Math.sin(t * 1.6 + m.phase) * 3.5;
 
     ctx.globalAlpha = m.alpha * edgeFade(m.x);
     ctx.translate(m.x, y);
     ctx.scale(dir * m.scale, m.scale);
+    // Posición vertical erguida con ligera inclinación hacia el avance
+    ctx.rotate(0.14 + pulse * 0.04);
 
-    // Campana translúcida que se contrae
-    const bellW = 8.5 + pulse * 1.4;
-    const bellH = 7.2 - pulse * 1.1;
-    ctx.fillStyle = 'rgba(167, 226, 247, 0.72)';
+    // Campana erguida (cúpula arriba, abertura abajo) que se contrae suavemente
+    const bellR = 8.4 + pulse * 1.3;
+    const bellH = 7.4 - pulse * 1.0;
+    ctx.fillStyle = 'rgba(167, 226, 247, 0.78)';
     ctx.beginPath();
-    ctx.arc(4, 0, bellH, -Math.PI * 0.5, Math.PI * 0.5, false);
-    ctx.quadraticCurveTo(4 - bellW * 0.4, bellH * 0.4, 4, -bellH);
+    ctx.ellipse(0, -1, bellR, bellH, 0, Math.PI, Math.PI * 2);
+    ctx.quadraticCurveTo(bellR * 0.45, 1.5, 0, 0.4);
+    ctx.quadraticCurveTo(-bellR * 0.45, 1.5, -bellR, -1);
     ctx.closePath();
     ctx.fill();
 
-    // Borde interior brillante
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    // Brillo interior en la cúpula
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(4, 0, bellH * 0.72, -Math.PI * 0.42, Math.PI * 0.42, false);
+    ctx.ellipse(0, -1.6, bellR * 0.68, bellH * 0.65, 0, Math.PI * 1.12, Math.PI * 1.88);
     ctx.stroke();
 
-    // Filamentos / brazos orales ondulando
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.75)';
-    ctx.lineWidth = 1.1;
+    // Tentáculos cayendo hacia abajo y ondeando hacia atrás (dirección opuesta al avance)
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)';
+    ctx.lineCap = 'round';
     for (let i = -2; i <= 2; i++) {
-      const wv = Math.sin(t * 4.2 + m.phase + i) * 2.2;
+      ctx.lineWidth = Math.abs(i) <= 1 ? 1.25 : 0.95;
+      const startX = i * 2.4;
+      const wv = Math.sin(t * 4.0 + m.phase + i * 0.8) * 2.4;
+      const len = 14 + (2 - Math.abs(i)) * 3.2;
       ctx.beginPath();
-      ctx.moveTo(2, i * 2.1);
-      ctx.quadraticCurveTo(-7, i * 2.4 + wv, -16, i * 1.9 - wv);
+      ctx.moveTo(startX, 0.5);
+      ctx.bezierCurveTo(
+        startX - 4.5 + wv * 0.5,
+        len * 0.42,
+        startX - 9.5 - wv * 0.6,
+        len * 0.78,
+        startX - 14.5 + wv * 0.7,
+        len
+      );
       ctx.stroke();
     }
     ctx.restore();
@@ -823,12 +937,15 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
 
   function drawSwordfish(a, t) {
     ctx.save();
-    const y = a.baseY + Math.sin(t * 2.4 + a.phase) * 2.2;
+    const y = a.renderY !== null && a.renderY !== undefined ? a.renderY : a.baseY + Math.sin(t * 2.4 + a.phase) * 2.2;
     const tail = Math.sin(t * 9.0 + a.phase) * 2.4;
 
     ctx.globalAlpha = a.alpha * edgeFade(a.x);
     ctx.translate(a.x, y);
     ctx.scale(a.dir, 1);
+    if (a.renderPitch !== null && a.renderPitch !== undefined) {
+      ctx.rotate(a.renderPitch);
+    }
 
     ctx.fillStyle = '#a4e1f5';
     // Espada larga + cuerpo estilizado
@@ -1075,44 +1192,52 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
 
   function drawShrimp(m, dir, t) {
     ctx.save();
-    const bob = Math.sin(t * 6.5 + m.phase) * 1.8;
-    const flick = Math.sin(t * 10 + m.phase) * 1.6;
+    const stepCycle = t * 9.5 + m.phase;
+    const microBob = Math.abs(Math.sin(stepCycle)) * -0.5;
+    const antWave = Math.sin(t * 3.5 + m.phase) * 1.4;
 
     ctx.globalAlpha = m.alpha * edgeFade(m.x);
-    ctx.translate(m.x, m.baseY + bob);
+    ctx.translate(m.x, m.baseY + microBob);
     ctx.scale(dir * m.scale, m.scale);
 
-    // Cuerpo curvado de langostino / gamba
+    // 5 pares de patitas caminando sobre la arena
+    ctx.strokeStyle = 'rgba(247, 200, 165, 0.85)';
+    ctx.lineWidth = 1.05;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const stride = Math.sin(stepCycle + i * 1.35) * 1.6;
+      const lift = Math.max(0, Math.cos(stepCycle + i * 1.35)) * -1.1;
+      const hipX = 5.5 - i * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(hipX, -0.4);
+      ctx.lineTo(hipX + 1.2 + stride * 0.5, 2.2 + lift * 0.5);
+      ctx.lineTo(hipX + 0.5 + stride, 5.2 + lift);
+      ctx.stroke();
+    }
+
+    // Cuerpo horizontal arqueado de langostino caminando por el fondo
     ctx.fillStyle = '#f2b58b';
     ctx.beginPath();
-    ctx.moveTo(9, -1);
-    ctx.quadraticCurveTo(3, -5.2, -5, -2.8);
-    ctx.quadraticCurveTo(-10, -0.5, -13, 3.2 + flick * 0.4);
-    ctx.lineTo(-16, 1.5 + flick * 0.5);
-    ctx.lineTo(-15, 5.2 + flick * 0.5);
-    ctx.quadraticCurveTo(-8, 2.8, 0, 1.2);
-    ctx.quadraticCurveTo(6, 1.8, 9, -1);
+    ctx.moveTo(10, -2.5); // rostrum / cabeza
+    ctx.quadraticCurveTo(3, -5.8, -5, -4.0);
+    ctx.quadraticCurveTo(-11, -2.5, -14.5, 0.8);
+    ctx.lineTo(-18, -0.6); // abanico caudal
+    ctx.lineTo(-17.5, 2.8);
+    ctx.quadraticCurveTo(-10, 0.8, -2, -0.4);
+    ctx.quadraticCurveTo(5, 0.2, 10, -2.5);
     ctx.closePath();
     ctx.fill();
 
-    // Antenas largas características
-    ctx.strokeStyle = 'rgba(247, 200, 165, 0.78)';
+    // Antenas largas barriendo suavemente por delante y arriba
+    ctx.strokeStyle = 'rgba(247, 200, 165, 0.82)';
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(8, -2);
-    ctx.quadraticCurveTo(14, -7.5, 2, -9.5 + flick * 0.4);
-    ctx.moveTo(8.5, -0.8);
-    ctx.quadraticCurveTo(16, -4.5, 19, -5.5 - flick * 0.3);
+    ctx.moveTo(9, -3.2);
+    ctx.quadraticCurveTo(15, -8.5, 1, -10.5 + antWave);
+    ctx.moveTo(9.5, -2.2);
+    ctx.quadraticCurveTo(16, -4.5, 20, -4.8 - antWave * 0.5);
     ctx.stroke();
 
-    // Patitas finas
-    ctx.lineWidth = 0.85;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(4 - i * 2.2, 1.2);
-      ctx.lineTo(5 - i * 2.2, 4.5 + Math.sin(t * 14 + i) * 0.8);
-      ctx.stroke();
-    }
     ctx.restore();
   }
 
@@ -1345,12 +1470,15 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
 
   function drawNeedlefish(m, dir, t) {
     ctx.save();
-    const y = m.baseY + Math.sin(t * 3.2 + m.phase) * 1.4;
+    const y = m.renderY !== null && m.renderY !== undefined ? m.renderY : m.baseY + Math.sin(t * 3.2 + m.phase) * 1.4;
     const tail = Math.sin(t * 11 + m.phase) * 1.5;
 
     ctx.globalAlpha = m.alpha * edgeFade(m.x);
     ctx.translate(m.x, y);
     ctx.scale(dir * m.scale, m.scale);
+    if (m.renderPitch !== null && m.renderPitch !== undefined) {
+      ctx.rotate(m.renderPitch);
+    }
 
     ctx.fillStyle = '#c5eefc';
     ctx.beginPath();
@@ -1373,52 +1501,58 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   function drawSeabed(t) {
     ctx.save();
     // Suave línea de arena en la base
-    ctx.fillStyle = 'rgba(215, 166, 76, 0.08)';
+    ctx.fillStyle = 'rgba(215, 166, 76, 0.14)';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 5);
+    ctx.lineTo(0, H - 5.5);
     for (let x = 0; x <= W; x += 40) {
-      const sy = H - 4.5 - Math.sin(x * 0.015) * 1.8;
+      const sy = H - 5 - Math.sin(x * 0.015) * 1.8;
       ctx.lineTo(x, sy);
     }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Vegetación marina (Posidonia / algas) ondulando con la corriente
+    // Matas frondosas de Posidonia / vegetación agrupadas junto a las rocas
     for (const clump of seaweeds) {
       for (const b of clump.blades) {
         const sway = Math.sin(t * 1.45 + b.phase) * b.sway;
         const bx = clump.x + b.dx;
         ctx.strokeStyle = b.hue;
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = b.width || 2.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(bx, H - 1);
-        ctx.quadraticCurveTo(bx + sway * 0.5, H - b.h * 0.55, bx + sway, H - b.h);
+        ctx.quadraticCurveTo(bx + sway * 0.48, H - b.h * 0.55, bx + sway, H - b.h);
         ctx.stroke();
       }
     }
 
-    // Rocas costeras suaves a lo largo del fondo
+    // Afloramientos rocosos bien definidos (roca principal + rocas laterales con relieve)
     for (const r of rocks) {
-      ctx.fillStyle = `rgba(18, 56, 78, ${r.alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(r.x, H - 1, r.w * 0.5, r.h, 0, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(130, 206, 224, 0.14)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.ellipse(r.x, H - 1, r.w * 0.5, r.h, 0, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-
-      if (r.hasPebble) {
-        ctx.fillStyle = `rgba(26, 74, 100, ${r.alpha * 0.9})`;
+      const drawBoulder = (bx, bw, bh, fillAlpha, rimAlpha) => {
+        ctx.fillStyle = `rgba(24, 72, 98, ${fillAlpha})`;
         ctx.beginPath();
-        ctx.ellipse(r.x + r.w * 0.42, H - 1, r.w * 0.24, r.h * 0.58, 0, Math.PI, Math.PI * 2);
+        ctx.ellipse(bx, H - 0.5, bw * 0.5, bh, 0, Math.PI, Math.PI * 2);
         ctx.fill();
-      }
+
+        // Sombra base para dar volumen
+        ctx.fillStyle = `rgba(8, 22, 34, ${fillAlpha * 0.45})`;
+        ctx.beginPath();
+        ctx.ellipse(bx + bw * 0.08, H - 0.5, bw * 0.44, bh * 0.52, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Borde superior iluminado por la luz marina
+        ctx.strokeStyle = `rgba(142, 214, 230, ${rimAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(bx, H - 0.5, bw * 0.5, bh, 0, Math.PI * 1.08, Math.PI * 1.86);
+        ctx.stroke();
+      };
+
+      drawBoulder(r.x + r.leftRock.dx, r.leftRock.w, r.leftRock.h, r.alpha * 0.85, 0.24);
+      drawBoulder(r.x + r.rightRock.dx, r.rightRock.w, r.rightRock.h, r.alpha * 0.82, 0.22);
+      drawBoulder(r.x, r.w, r.h, r.alpha, 0.34);
     }
     ctx.restore();
   }
@@ -1430,9 +1564,24 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       y: H - 6 - Math.random() * 8,
       r: 1.2 + Math.random() * 2.2,
       vy: 14 + Math.random() * 16,
+      vx: 0,
       phase: Math.random() * Math.PI * 2,
       wobble: 0.4 + Math.random() * 0.8,
-      alpha: 0.18 + Math.random() * 0.22,
+      alpha: 0.22 + Math.random() * 0.22,
+    });
+  }
+
+  function spawnPlungeBubble(x, y, dir, alpha = 0.52) {
+    if (bubbles.length > 55) return;
+    bubbles.push({
+      x,
+      y,
+      r: 1.1 + Math.random() * 2.4,
+      vy: 12 + Math.random() * 14,
+      vx: -dir * (6 + Math.random() * 12),
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.6 + Math.random() * 0.9,
+      alpha,
     });
   }
 
@@ -1444,21 +1593,25 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const b = bubbles[i];
       b.y -= b.vy * dt;
+      if (b.vx) {
+        b.x += b.vx * dt;
+        b.vx *= 0.94;
+      }
       b.x += Math.sin(t * 3.2 + b.phase) * b.wobble * dt * 14;
       if (b.y < -6) {
         bubbles.splice(i, 1);
         continue;
       }
-      const fadeTop = Math.min(1, b.y / 18);
+      const fadeTop = Math.min(1, b.y / 14);
       ctx.globalAlpha = b.alpha * fadeTop;
-      ctx.strokeStyle = '#b9ecfa';
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = '#c8f1fc';
+      ctx.lineWidth = 0.95;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.stroke();
 
       // Pequeño brillo interior
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.beginPath();
       ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, Math.max(0.4, b.r * 0.28), 0, Math.PI * 2);
       ctx.fill();
@@ -1503,6 +1656,7 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
         let anyVisible = false;
         for (const m of a.members) {
           m.x += a.dir * m.speed * dt;
+          if (m.breachState) updateBreach(m, a.dir, dt);
           if ((a.dir === 1 && m.x < W + 85) || (a.dir === -1 && m.x > -85)) {
             anyVisible = true;
             if (a.type === 'school') drawSmallFish(m, a.dir, t);
@@ -1521,6 +1675,7 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
         if (!anyVisible) actors.splice(i, 1);
       } else {
         a.x += a.dir * a.speed * dt;
+        if (a.breachState) updateBreach(a, a.dir, dt);
         const limit = a.type === 'spermWhale' ? 95 : 70;
         if ((a.dir === 1 && a.x > W + limit) || (a.dir === -1 && a.x < -limit)) {
           actors.splice(i, 1);
