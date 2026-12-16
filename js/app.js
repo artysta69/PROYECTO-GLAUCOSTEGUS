@@ -4,7 +4,7 @@ import { initPublicForm } from './form.js?v=65';
 import { initAdminDashboard } from './admin.js?v=58';
 import { loadReports, syncReportsFromSupabase } from './storage.js?v=58';
 import { normalizeText, LOCALIDADES } from './data.js?v=58';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=65';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=66';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
 
 const ADMIN_USER = 'admin';

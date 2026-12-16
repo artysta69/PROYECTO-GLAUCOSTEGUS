@@ -12,7 +12,7 @@ const DICT = {
     heroIucn: 'En Peligro Crítico · UICN',
     heroCitizen: 'Ciencia Ciudadana · Sin registro',
     heroTitle: 'PROYECTO GLAUCOSTEGUS',
-    heroSub: 'Registro de avistamiento de Pez Guitarra Gigante en menos de 1 minuto',
+    heroSub: 'Registra tu avistamiento de Pez Guitarra Gigante en menos de 1 minuto',
     heroDesc:
       'Tu observación de <em>Glaucostegus cemiculus</em> ayuda a mapear zonas de cría y supervivencia en el Golfo de Cádiz. <strong>La telemetría de viento y marea se calcula automáticamente</strong> desde tu ubicación y hora.',
     statRecords: 'REGISTROS',
