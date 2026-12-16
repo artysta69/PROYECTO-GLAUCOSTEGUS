@@ -1557,12 +1557,12 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     ctx.restore();
   }
 
-  function spawnPlungeBubble(x, y, dir, alpha = 0.52) {
+  function spawnPlungeBubble(x, y, dir, alpha = 0.48) {
     if (bubbles.length > 55) return;
     bubbles.push({
       x,
       y,
-      r: 1.1 + Math.random() * 2.4,
+      r: 0.65 + Math.random() * 1.15,
       vy: 12 + Math.random() * 14,
       vx: -dir * (6 + Math.random() * 12),
       phase: Math.random() * Math.PI * 2,
@@ -1589,7 +1589,7 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       const fadeTop = Math.min(1, b.y / 14);
       ctx.globalAlpha = b.alpha * fadeTop;
       ctx.strokeStyle = '#c8f1fc';
-      ctx.lineWidth = 0.95;
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.stroke();
@@ -1597,21 +1597,19 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       // Pequeño brillo interior
       ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.beginPath();
-      ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, Math.max(0.4, b.r * 0.28), 0, Math.PI * 2);
+      ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, Math.max(0.3, b.r * 0.28), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // Lanzar encuentros iniciales desde ambos lados (incluyendo fauna de fondo) nada más abrir la app
+  // Lanzar 2 encuentros iniciales suaves desde ambos lados (un nadador + fauna de fondo)
   spawn(pickNextSpecies()); // izquierda -> derecha inmediato
-  setTimeout(() => spawn(BOTTOM_SPECIES[Math.floor(Math.random() * BOTTOM_SPECIES.length)]), 280); // fondo derecha -> izquierda
-  setTimeout(() => spawn(pickNextSpecies()), 1150); // izquierda -> derecha
-  setTimeout(() => spawn(pickNextSpecies()), 2200); // derecha -> izquierda
+  setTimeout(() => spawn(BOTTOM_SPECIES[Math.floor(Math.random() * BOTTOM_SPECIES.length)]), 550); // fondo derecha -> izquierda
 
   let last = performance.now();
   let spawnTimer = 0;
-  let nextSpawnGap = 1.6 + Math.random() * 1.4; // 1.6–3.0 s entre apariciones continuas
+  let nextSpawnGap = 3.0 + Math.random() * 2.2; // 3.0–5.2 s entre apariciones
 
   function loop(now) {
     if (document.hidden) {
@@ -1677,13 +1675,13 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       }
     }
 
-    const maxConcurrent = W < 640 ? 4 : 5;
+    const maxConcurrent = W < 640 ? 2 : 3;
     if (actors.length < maxConcurrent) {
       spawnTimer += dt;
-      const gap = actors.length === 0 ? 0.45 : nextSpawnGap;
+      const gap = actors.length === 0 ? 1.0 : nextSpawnGap;
       if (spawnTimer >= gap) {
         spawnTimer = 0;
-        nextSpawnGap = 1.5 + Math.random() * 1.5; // pausa muy corta de 1.5–3.0 s
+        nextSpawnGap = 3.0 + Math.random() * 2.2; // ritmo equilibrado de 3.0–5.2 s
         spawn(pickNextSpecies());
       }
     } else {
