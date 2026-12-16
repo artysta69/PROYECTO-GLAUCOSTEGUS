@@ -18,7 +18,7 @@ import {
 } from './data.js?v=58';
 import { fetchMeteoAndTide } from './meteo.js?v=58';
 import { addReport, saveMediaFiles } from './storage.js?v=58';
-import { t, getLang } from './i18n.js?v=65';
+import { t, getLang } from './i18n.js?v=67';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
 
@@ -104,6 +104,8 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const ceboEl = document.getElementById('f-cebo');
 
   const mediaInput = document.getElementById('f-media');
+  const mediaCameraInput = document.getElementById('f-media-camera');
+  const mediaVideoInput = document.getElementById('f-media-video');
   const mediaConsentEl = document.getElementById('f-media-consent');
   const dropzone = document.getElementById('media-dropzone');
   const previewGrid = document.getElementById('media-preview-grid');
@@ -262,12 +264,14 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     el.addEventListener('input', syncTelemetryConsoleFromFields);
   });
 
-  // Subida directa de fotos/vídeos (clic + drag & drop)
-  mediaInput.addEventListener('change', () => {
-    if (mediaInput.files?.length) {
-      addPendingFiles(Array.from(mediaInput.files));
-      mediaInput.value = '';
-    }
+  // Subida directa de fotos/vídeos (cámara foto, cámara vídeo, galería y drag & drop)
+  [mediaInput, mediaCameraInput, mediaVideoInput].forEach((inp) => {
+    inp?.addEventListener('change', () => {
+      if (inp.files?.length) {
+        addPendingFiles(Array.from(inp.files));
+        inp.value = '';
+      }
+    });
   });
 
   dropzone.addEventListener('dragover', (e) => {

@@ -86,6 +86,9 @@ const DICT = {
     p4Sub: 'Una foto dorsal o ventral permite confirmar especie, sexo y marcas científicas.',
     dropTitle: 'Toca para hacer foto/vídeo o seleccionar archivos',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Múltiples archivos',
+    btnTakePhoto: 'Hacer foto',
+    btnRecordVideo: 'Grabar vídeo',
+    btnChooseGallery: 'Galería / archivos',
     mediaConsentText:
       '<strong>Cesión de uso científico y divulgativo:</strong> Confirmo que soy autor/a (o tengo permiso) de las fotos/vídeos enviados y autorizo a <strong>Proyecto Glaucostegus</strong> a incluirlos en su archivo, galería pública, informes científicos y divulgación sin ánimo de lucro (licencia <strong>CC BY-NC</strong>, manteniendo tu autoría y tus datos de contacto privados).',
 
@@ -284,6 +287,9 @@ const DICT = {
     p4Sub: 'A dorsal or ventral photo helps confirm species, sex, and scientific tags.',
     dropTitle: 'Tap to take a photo/video or choose files',
     dropSub: 'JPG, PNG, HEIC, MP4, MOV · Multiple files',
+    btnTakePhoto: 'Take photo',
+    btnRecordVideo: 'Record video',
+    btnChooseGallery: 'Gallery / files',
     mediaConsentText:
       '<strong>Scientific &amp; public gallery permission:</strong> I confirm I am the author (or have permission) of the uploaded photos/videos and authorize <strong>Proyecto Glaucostegus</strong> to include them in its archive, public gallery, scientific reports, and non-commercial conservation outreach (<strong>CC BY-NC</strong> license — you keep ownership and your contact details remain private).',
 

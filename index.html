@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=65" />
+  <link rel="stylesheet" href="./css/styles.css?v=67" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -389,14 +389,23 @@
             <h2 data-i18n="p4Title">Fotos o vídeos</h2>
           </div>
 
-          <label class="dropzone" for="f-media" id="media-dropzone">
-            <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
-            <div class="dropzone-icon">📷</div>
-            <div class="dropzone-copy">
-              <div class="dropzone-title" data-i18n="dropTitle">Toca para hacer foto/vídeo o seleccionar archivos</div>
-              <div class="dropzone-sub" data-i18n="dropSub">JPG, PNG, HEIC, MP4, MOV · Múltiples archivos</div>
-            </div>
-          </label>
+          <div class="media-actions-row" id="media-dropzone">
+            <label class="media-action-btn media-action-camera" for="f-media-camera">
+              <input type="file" id="f-media-camera" accept="image/*" capture="environment" hidden />
+              <span class="media-action-icon">📸</span>
+              <span data-i18n="btnTakePhoto">Hacer foto</span>
+            </label>
+            <label class="media-action-btn media-action-video" for="f-media-video">
+              <input type="file" id="f-media-video" accept="video/*" capture="environment" hidden />
+              <span class="media-action-icon">🎥</span>
+              <span data-i18n="btnRecordVideo">Grabar vídeo</span>
+            </label>
+            <label class="media-action-btn media-action-gallery" for="f-media">
+              <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
+              <span class="media-action-icon">🖼️</span>
+              <span data-i18n="btnChooseGallery">Galería / archivos</span>
+            </label>
+          </div>
           <div id="media-preview-grid" class="media-preview-grid"></div>
 
           <label class="media-consent-box" for="f-media-consent">
@@ -877,6 +886,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=66"></script>
+  <script type="module" src="./js/app.js?v=67"></script>
 </body>
 </html>

@@ -974,6 +974,65 @@ a:hover {
   vertical-align: middle;
 }
 
+.media-actions-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.media-actions-row.dragover {
+  outline: 2px dashed var(--gold);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.media-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(130, 206, 224, 0.36);
+  background: var(--field-bg);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.15s, background 0.15s;
+}
+
+.media-action-btn:hover {
+  border-color: var(--gold);
+  background: rgba(26, 86, 114, 0.85);
+  transform: translateY(-1px);
+}
+
+.media-action-camera {
+  border-color: rgba(215, 166, 76, 0.55);
+  background: linear-gradient(145deg, rgba(22, 82, 108, 0.9), rgba(14, 54, 76, 0.95));
+}
+
+.media-action-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .media-actions-row {
+    gap: 8px;
+  }
+  .media-action-btn {
+    padding: 12px 6px;
+    font-size: 0.78rem;
+  }
+  .media-action-icon {
+    font-size: 1.3rem;
+  }
+}
+
 .media-consent-box {
   display: flex;
   align-items: flex-start;
