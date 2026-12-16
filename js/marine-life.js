@@ -1557,20 +1557,6 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     ctx.restore();
   }
 
-  function spawnBubble(xOverride = null) {
-    const x = xOverride !== null ? xOverride : 24 + Math.random() * (W - 48);
-    bubbles.push({
-      x,
-      y: H - 6 - Math.random() * 8,
-      r: 1.2 + Math.random() * 2.2,
-      vy: 14 + Math.random() * 16,
-      vx: 0,
-      phase: Math.random() * Math.PI * 2,
-      wobble: 0.4 + Math.random() * 0.8,
-      alpha: 0.22 + Math.random() * 0.22,
-    });
-  }
-
   function spawnPlungeBubble(x, y, dir, alpha = 0.52) {
     if (bubbles.length > 55) return;
     bubbles.push({
@@ -1586,9 +1572,7 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   }
 
   function updateAndDrawBubbles(dt, t) {
-    if (bubbles.length < 18 && Math.random() < dt * 2.4) {
-      spawnBubble();
-    }
+    if (!bubbles.length) return;
     ctx.save();
     for (let i = bubbles.length - 1; i >= 0; i--) {
       const b = bubbles[i];
@@ -1617,12 +1601,6 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       ctx.fill();
     }
     ctx.restore();
-  }
-
-  // Sembrar unas pocas burbujas iniciales repartidas
-  for (let i = 0; i < 7; i++) {
-    spawnBubble();
-    bubbles[bubbles.length - 1].y = 14 + Math.random() * (H - 22);
   }
 
   // Lanzar encuentros iniciales desde ambos lados (incluyendo fauna de fondo) nada más abrir la app
