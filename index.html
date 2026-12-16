@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=56" />
+  <link rel="stylesheet" href="./css/styles.css?v=65" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -107,10 +107,21 @@
         </div>
         <div class="hero-contact">
           <a href="https://wa.me/34614020290" target="_blank" rel="noopener" class="contact-chip whatsapp">
-            <span>💬 WhatsApp 614 020 290</span>
+            <svg class="brand-chip-icon" viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+              <circle cx="16" cy="16" r="15" fill="#25D366"/>
+              <path fill="#FFFFFF" d="M23.5 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.6.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.2.8.3 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/>
+            </svg>
+            <span>WhatsApp 614 020 290</span>
           </a>
           <a href="mailto:glaucostegus@gmail.com" class="contact-chip email">
-            <span>✉️ glaucostegus@gmail.com</span>
+            <svg class="brand-chip-icon" viewBox="0 0 32 24" width="19" height="15" aria-hidden="true">
+              <path fill="#4285F4" d="M2.2 24h5.1V11.6L0 6.1v15.7C0 23 1 24 2.2 24z"/>
+              <path fill="#34A853" d="M24.7 24h5.1c1.2 0 2.2-1 2.2-2.2V6.1l-7.3 5.5V24z"/>
+              <path fill="#FBBC05" d="M24.7 2.2v9.4L32 6.1V3.2C32 .5 28.9-1 26.8.6l-2.1 1.6z"/>
+              <path fill="#EA4335" d="M7.3 11.6V2.2L16 8.7l8.7-6.5v9.4L16 18.1l-8.7-6.5z"/>
+              <path fill="#C5221F" d="M0 3.2v2.9l7.3 5.5V2.2L5.2.6C3.1-1 0 .5 0 3.2z"/>
+            </svg>
+            <span>glaucostegus@gmail.com</span>
           </a>
         </div>
       </div>
@@ -387,6 +398,11 @@
             </div>
           </label>
           <div id="media-preview-grid" class="media-preview-grid"></div>
+
+          <label class="media-consent-box" for="f-media-consent">
+            <input type="checkbox" id="f-media-consent" name="mediaConsent" />
+            <span data-i18n-html="mediaConsentText"><strong>Cesión de uso científico y divulgativo:</strong> Confirmo que soy autor/a (o tengo permiso) de las fotos/vídeos enviados y autorizo a <strong>Proyecto Glaucostegus</strong> a incluirlos en su archivo, galería pública, informes científicos y divulgación sin ánimo de lucro (licencia <strong>CC BY-NC</strong>, manteniendo tu autoría y tus datos de contacto privados).</span>
+          </label>
         </div>
 
         <!-- BLOQUE 6: PESCA Y COMENTARIOS (OPCIONAL) -->
@@ -861,6 +877,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=64"></script>
+  <script type="module" src="./js/app.js?v=65"></script>
 </body>
 </html>

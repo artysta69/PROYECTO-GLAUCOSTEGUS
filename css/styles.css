@@ -968,6 +968,40 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.brand-chip-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.media-consent-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(11, 28, 41, 0.56);
+  border: 1px solid rgba(215, 166, 76, 0.34);
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: #dbeaf2;
+  cursor: pointer;
+}
+
+.media-consent-box input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.media-consent-box strong {
+  color: #f6d89c;
+}
+
 .conservation-tip {
   display: flex;
   align-items: flex-start;

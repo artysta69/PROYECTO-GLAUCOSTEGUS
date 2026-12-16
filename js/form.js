@@ -18,7 +18,7 @@ import {
 } from './data.js?v=58';
 import { fetchMeteoAndTide } from './meteo.js?v=58';
 import { addReport, saveMediaFiles } from './storage.js?v=58';
-import { t, getLang } from './i18n.js?v=58';
+import { t, getLang } from './i18n.js?v=65';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
 
@@ -104,6 +104,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const ceboEl = document.getElementById('f-cebo');
 
   const mediaInput = document.getElementById('f-media');
+  const mediaConsentEl = document.getElementById('f-media-consent');
   const dropzone = document.getElementById('media-dropzone');
   const previewGrid = document.getElementById('media-preview-grid');
 
@@ -313,6 +314,15 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
         isEn
           ? 'Please enter a valid email address.'
           : 'Por favor introduce un correo electrónico válido.'
+      );
+      return;
+    }
+
+    if (pendingFiles.length > 0 && mediaConsentEl && !mediaConsentEl.checked) {
+      showError(
+        isEn
+          ? 'Please check the photo/video permission box to authorize scientific and public gallery use before submitting.'
+          : 'Por favor marca la casilla de cesión de fotos/vídeos para autorizar su uso científico y en la galería pública antes de enviar.'
       );
       return;
     }
