@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=67" />
+  <link rel="stylesheet" href="./css/styles.css?v=70" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -396,6 +396,11 @@
             <h2 data-i18n="p4Title">Fotos o vídeos</h2>
           </div>
 
+          <label class="media-consent-box" for="f-media-consent">
+            <input type="checkbox" id="f-media-consent" name="mediaConsent" />
+            <span data-i18n-html="mediaConsentText"><strong>Cesión de uso científico y divulgativo:</strong> Confirmo que soy autor/a (o tengo permiso) de las fotos/vídeos enviados y autorizo a <strong>Proyecto Glaucostegus</strong> a incluirlos en su archivo, galería pública, informes científicos y divulgación sin ánimo de lucro (licencia <strong>CC BY-NC</strong>, manteniendo tu autoría y tus datos de contacto privados).</span>
+          </label>
+
           <div class="media-actions-row" id="media-dropzone">
             <label class="media-action-btn media-action-camera" for="f-media-camera">
               <input type="file" id="f-media-camera" accept="image/*" capture="environment" hidden />
@@ -414,11 +419,6 @@
             </label>
           </div>
           <div id="media-preview-grid" class="media-preview-grid"></div>
-
-          <label class="media-consent-box" for="f-media-consent">
-            <input type="checkbox" id="f-media-consent" name="mediaConsent" />
-            <span data-i18n-html="mediaConsentText"><strong>Cesión de uso científico y divulgativo:</strong> Confirmo que soy autor/a (o tengo permiso) de las fotos/vídeos enviados y autorizo a <strong>Proyecto Glaucostegus</strong> a incluirlos en su archivo, galería pública, informes científicos y divulgación sin ánimo de lucro (licencia <strong>CC BY-NC</strong>, manteniendo tu autoría y tus datos de contacto privados).</span>
-          </label>
         </div>
 
         <!-- BLOQUE 6: PESCA Y COMENTARIOS (OPCIONAL) -->
@@ -483,6 +483,41 @@
         <p class="success-footer">
           ¿Tienes vídeos largos o dudas? Escríbenos por WhatsApp al <a href="https://wa.me/34614020290" target="_blank" rel="noopener">614 020 290</a> o a <a href="mailto:glaucostegus@gmail.com">glaucostegus@gmail.com</a>.
         </p>
+      </div>
+
+      <!-- GALERÍA PÚBLICA DE FOTOS POR SECCIONES -->
+      <div class="public-gallery-card">
+        <div class="public-gallery-head">
+          <strong data-i18n="pubGalleryTitle">📸 Galería del Proyecto</strong>
+          <span data-i18n="pubGallerySub">Explora las fotos de cada sección</span>
+        </div>
+        <div class="public-gallery-grid">
+          <button type="button" class="gallery-cat-btn" data-gallery-cat="la-especie">
+            <span class="gallery-cat-icon">🐟</span>
+            <span data-i18n="galCatSpecies">La especie</span>
+            <span class="gallery-btn-count hidden">0</span>
+          </button>
+          <button type="button" class="gallery-cat-btn" data-gallery-cat="campanas-marcaje">
+            <span class="gallery-cat-icon">🏷️</span>
+            <span data-i18n="galCatTagging">Campañas de marcaje</span>
+            <span class="gallery-btn-count hidden">0</span>
+          </button>
+          <button type="button" class="gallery-cat-btn" data-gallery-cat="el-equipo">
+            <span class="gallery-cat-icon">👥</span>
+            <span data-i18n="galCatTeam">El equipo</span>
+            <span class="gallery-btn-count hidden">0</span>
+          </button>
+          <button type="button" class="gallery-cat-btn" data-gallery-cat="capturas">
+            <span class="gallery-cat-icon">🎣</span>
+            <span data-i18n="galCatCatches">Capturas</span>
+            <span class="gallery-btn-count hidden">0</span>
+          </button>
+          <button type="button" class="gallery-cat-btn" data-gallery-cat="avistamientos">
+            <span class="gallery-cat-icon">👀</span>
+            <span data-i18n="galCatSightings">Avistamientos</span>
+            <span class="gallery-btn-count hidden">0</span>
+          </button>
+        </div>
       </div>
 
       <!-- TARJETA INFORMATIVA SOBRE LA ESPECIE AL FINAL DE LA PÁGINA -->
@@ -599,6 +634,41 @@
             <span id="backfill-progress-text" class="progress-text">0 / 0</span>
           </div>
         </div>
+      </div>
+
+      <!-- GESTOR DE GALERÍA PÚBLICA (ADMIN) -->
+      <div class="admin-gallery-card">
+        <div class="admin-gallery-head">
+          <div>
+            <h3 data-i18n="adminGalTitle">🖼️ Galería Pública — Subir fotos</h3>
+            <p data-i18n="adminGalSub">Sube fotos a cualquiera de las 5 secciones visibles en la página principal.</p>
+          </div>
+        </div>
+        <div class="admin-gallery-controls">
+          <div class="field">
+            <label for="admin-gallery-cat" data-i18n="adminGalCatLbl">Sección</label>
+            <select id="admin-gallery-cat">
+              <option value="la-especie">🐟 La especie</option>
+              <option value="campanas-marcaje">🏷️ Campañas de marcaje</option>
+              <option value="el-equipo">👥 El equipo</option>
+              <option value="capturas">🎣 Capturas</option>
+              <option value="avistamientos">👀 Avistamientos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="admin-gallery-caption" data-i18n="adminGalCapLbl">Pie de foto (opcional)</label>
+            <input type="text" id="admin-gallery-caption" data-i18n-placeholder="adminGalCapPh" placeholder="Ej. Marcaje en Doñana, junio 2026..." />
+          </div>
+          <div class="field admin-gallery-upload-col">
+            <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
+            <label class="btn btn-teal admin-gallery-upload-btn" for="admin-gallery-files">
+              <input type="file" id="admin-gallery-files" accept="image/*" multiple hidden />
+              <span data-i18n="adminGalUploadBtn">📤 Subir fotos</span>
+            </label>
+          </div>
+        </div>
+        <div id="admin-gallery-status" class="inline-feedback hidden"></div>
+        <div id="admin-gallery-grid" class="admin-gallery-grid"></div>
       </div>
 
       <!-- FILTROS -->
@@ -720,6 +790,37 @@
     </section>
   </main>
 
+  <!-- MODAL GALERÍA PÚBLICA DE FOTOS -->
+  <div id="gallery-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+    <div class="modal-backdrop" id="gallery-modal-backdrop"></div>
+    <div class="modal-dialog gallery-modal-dialog">
+      <div class="modal-head">
+        <h3 id="gallery-modal-title">📸 Galería</h3>
+        <button type="button" id="gallery-modal-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="gallery-modal-tabs" class="gallery-modal-tabs"></div>
+        <div id="gallery-modal-grid" class="gallery-photo-grid"></div>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <button type="button" id="gallery-modal-close-btn" class="btn btn-primary btn-sm" data-i18n="btnClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX A PANTALLA COMPLETA -->
+  <div id="gallery-lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Cerrar">✕</button>
+    <button type="button" id="lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Anterior">‹</button>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+    <button type="button" id="lightbox-next" class="lightbox-nav lightbox-next" aria-label="Siguiente">›</button>
+  </div>
+
   <!-- MODAL EDUCATIVO: CONOCE AL PEZ GUITARRA -->
   <div id="species-info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="species-modal-title">
     <div class="modal-backdrop" id="species-modal-backdrop"></div>
@@ -755,24 +856,6 @@
             <p data-i18n="spCard4Body">Si pescas o ves uno: mantenlo húmedo en la orilla, no lo cojas por las branquias, desanzuela con cuidado, devuélvelo al mar en menos de 2 minutos y registra tu avistamiento en esta app.</p>
           </div>
         </div>
-
-        <details class="species-history-card">
-          <summary class="species-history-btn">
-            <span data-i18n="spHistoryTitle">🧭 Historia del Proyecto Glaucostegus</span>
-            <span class="history-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div class="species-history-body">
-            <p data-i18n-html="spHistoryBody1">
-              <strong>Proyecto Glaucostegus</strong> nació en <strong>2018</strong> de la mano de <strong>Ángel Benítez</strong>, pescador recreativo y defensor del medio marino, tras recibir un vídeo grabado en la orilla de <strong>Doñana</strong> donde aparecían decenas de peces guitarra (<em>Glaucostegus cemiculus</em>). Consciente de que la especie se encuentra en <strong>Peligro Crítico de Extinción</strong>, comenzó a recopilar avistamientos y capturas accidentales junto a pescadores de <strong>Cádiz y Huelva</strong>.
-            </p>
-            <p data-i18n-html="spHistoryBody2">
-              Gracias a esa red de <strong>ciencia ciudadana</strong>, se documentó la presencia de crías y juveniles que confirmó al Golfo de Cádiz como el <strong>último refugio estable de la especie en Europa</strong> — un impulso que dio origen a campañas científicas de marcaje junto a instituciones y acuarios de referencia, y al reconocimiento internacional del área como <strong>ISRA</strong> (<em>Área de Importancia para Tiburones y Rayas</em>) por la UICN.
-            </p>
-            <p data-i18n-html="spHistoryBody3">
-              Durante los primeros años, Ángel recopiló toda esta información a mano en distintos archivos y hojas de cálculo, hasta dar el salto a Google Forms para facilitar que los pescadores enviaran sus registros. Con el tiempo, al crecer el volumen de datos repartidos en múltiples ficheros, vio la necesidad de unificar todo el archivo histórico para analizarlo con mayor claridad. Así contactó con su primo hermano <strong>Gene Witsman</strong> en diciembre de 2026 para desarrollar esta aplicación: una plataforma única donde conviven los registros históricos y los nuevos avistamientos, haciendo que colaborar desde cualquier lugar sea más rápido y sencillo que nunca.
-            </p>
-          </div>
-        </details>
 
         <div class="species-links-box">
           <span class="species-links-label" data-i18n="spLinksTitle">MÁS INFORMACIÓN CIENTÍFICA</span>
@@ -893,6 +976,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=69"></script>
+  <script type="module" src="./js/app.js?v=70"></script>
 </body>
 </html>

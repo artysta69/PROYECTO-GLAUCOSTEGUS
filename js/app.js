@@ -1,11 +1,12 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=67';
+import { initPublicForm } from './form.js?v=70';
 import { initAdminDashboard } from './admin.js?v=58';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=58';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=70';
 import { normalizeText, LOCALIDADES } from './data.js?v=58';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=69';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=70';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
+import { initGallery } from './gallery.js?v=70';
 
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
@@ -175,6 +176,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // Galería pública de fotos + gestor de subida en Admin
+  initGallery();
 
   // Sincronizar en segundo plano con Supabase (si está configurado) para mostrar datos en vivo
   syncReportsFromSupabase().then((remote) => {
