@@ -905,10 +905,15 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     ctx.restore();
   }
 
+  // Lanzar varios encuentros iniciales desde ambos lados nada más abrir la app
+  spawn(pickNextSpecies()); // izquierda -> derecha inmediato
+  setTimeout(() => spawn(pickNextSpecies()), 350);  // derecha -> izquierda
+  setTimeout(() => spawn(pickNextSpecies()), 1400); // izquierda -> derecha
+  setTimeout(() => spawn(pickNextSpecies()), 2600); // derecha -> izquierda
+
   let last = performance.now();
-  let idleTimer = 0;
-  let overlapTimer = 0;
-  let nextDelay = 1.2; // primer encuentro casi inmediato tras cargar la app
+  let spawnTimer = 0;
+  let nextSpawnGap = 1.8 + Math.random() * 1.4; // 1.8–3.2 s entre apariciones continuas
 
   function loop(now) {
     if (document.hidden) {
@@ -960,27 +965,17 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       }
     }
 
-    if (actors.length === 0) {
-      idleTimer += dt;
-      overlapTimer = 0;
-      if (idleTimer >= nextDelay) {
-        idleTimer = 0;
-        nextDelay = 2.0 + Math.random() * 2.5; // pausa corta de 2 a 4.5 s entre encuentros
+    const maxConcurrent = W < 640 ? 3 : 4;
+    if (actors.length < maxConcurrent) {
+      spawnTimer += dt;
+      const gap = actors.length === 0 ? 0.5 : nextSpawnGap;
+      if (spawnTimer >= gap) {
+        spawnTimer = 0;
+        nextSpawnGap = 1.6 + Math.random() * 1.6; // pausa muy corta de 1.6–3.2 s
         spawn(pickNextSpecies());
       }
-    } else if (actors.length === 1) {
-      idleTimer = 0;
-      overlapTimer += dt;
-      // Permitir ocasionalmente un 2º cruce simultáneo desde el lado contrario
-      if (overlapTimer >= 6.5) {
-        overlapTimer = 0;
-        if (Math.random() < 0.65) {
-          spawn(pickNextSpecies());
-        }
-      }
     } else {
-      idleTimer = 0;
-      overlapTimer = 0;
+      spawnTimer = 0;
     }
 
     requestAnimationFrame(loop);
