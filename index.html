@@ -107,9 +107,16 @@
         </div>
         <div class="hero-contact">
           <a href="https://wa.me/34614020290" target="_blank" rel="noopener" class="contact-chip whatsapp">
-            <svg class="brand-chip-icon" viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
-              <circle cx="16" cy="16" r="15" fill="#25D366"/>
-              <path fill="#FFFFFF" d="M23.5 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.6.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.2.8.3 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/>
+            <svg class="brand-chip-icon" viewBox="0 0 32 32" width="19" height="19" aria-hidden="true">
+              <defs>
+                <linearGradient id="wa-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#48EB6E"/>
+                  <stop offset="100%" stop-color="#19C74D"/>
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="7.5" fill="url(#wa-grad)"/>
+              <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M16.1 5.6c-5.6 0-10.2 4.5-10.2 10.1 0 1.9.5 3.7 1.5 5.3L5.6 26.4l5.6-1.5c1.5.8 3.2 1.3 4.9 1.3 5.6 0 10.2-4.5 10.2-10.1S21.7 5.6 16.1 5.6zm0 18.6c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.3.9.9-3.2-.2-.3c-.9-1.3-1.3-2.9-1.3-4.5 0-4.6 3.8-8.3 8.5-8.3s8.5 3.7 8.5 8.3-3.7 8.5-8.4 8.5z"/>
+              <path fill="#FFFFFF" d="M20.9 18.3c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.2-.3-.2-.6-.4z"/>
             </svg>
             <span>WhatsApp 614 020 290</span>
           </a>
@@ -482,7 +489,7 @@
       <div class="learn-banner">
         <div class="learn-banner-copy">
           <strong data-i18n="learnCtaTitle">🌊 ¿Quieres saber más sobre el pez guitarra?</strong>
-          <span data-i18n="learnCtaSub">Descubre por qué es una especie en peligro crítico de extinción a nivel global y cómo puedes ayudar a protegerla.</span>
+          <span data-i18n="learnCtaSub">Descubre por qué es una especie en peligro crítico de extinción y cómo puedes ayudar a protegerla.</span>
         </div>
         <button type="button" id="btn-open-species-info" class="btn btn-outline btn-sm learn-cta-btn" data-i18n="learnCtaBtn">
           📖 Conoce la especie
@@ -762,7 +769,7 @@
               Gracias a esa red de <strong>ciencia ciudadana</strong>, se documentó la presencia de crías y juveniles que confirmó al Golfo de Cádiz como el <strong>último refugio estable de la especie en Europa</strong> — un impulso que dio origen a campañas científicas de marcaje junto a instituciones y acuarios de referencia, y al reconocimiento internacional del área como <strong>ISRA</strong> (<em>Área de Importancia para Tiburones y Rayas</em>) por la UICN.
             </p>
             <p data-i18n-html="spHistoryBody3">
-              Durante los primeros años, Ángel recopiló toda esta información a mano en distintos archivos y hojas de cálculo, hasta dar el salto a Google Forms para facilitar que los pescadores enviaran sus registros. Con el tiempo, al crecer el volumen de datos repartidos en múltiples ficheros, vio la necesidad de unificar todo el archivo histórico para analizarlo con mayor claridad. Así contactó con su primo hermano <strong>Gene Witsman</strong> en diciembre de 2026 para desarrollar esta aplicación: una plataforma única donde conviven los registros históricos y los nuevos avistamientos, haciendo que colaborar desde la playa sea más rápido y sencillo que nunca.
+              Durante los primeros años, Ángel recopiló toda esta información a mano en distintos archivos y hojas de cálculo, hasta dar el salto a Google Forms para facilitar que los pescadores enviaran sus registros. Con el tiempo, al crecer el volumen de datos repartidos en múltiples ficheros, vio la necesidad de unificar todo el archivo histórico para analizarlo con mayor claridad. Así contactó con su primo hermano <strong>Gene Witsman</strong> en diciembre de 2026 para desarrollar esta aplicación: una plataforma única donde conviven los registros históricos y los nuevos avistamientos, haciendo que colaborar desde cualquier lugar sea más rápido y sencillo que nunca.
             </p>
           </div>
         </details>
@@ -886,6 +893,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=68"></script>
+  <script type="module" src="./js/app.js?v=69"></script>
 </body>
 </html>
