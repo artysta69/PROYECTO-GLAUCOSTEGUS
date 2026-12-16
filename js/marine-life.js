@@ -1,8 +1,5 @@
-// Fauna marina ambiental del Golfo de Cádiz, Huelva y Portugal en la cabecera superior
-// 16 especies: cardumen de bogas/lisas, tortuga boba, manada de delfines, águilas marinas,
-// choco (sepia), banco de atunes rojos, manada de orcas, pulpo, pez luna (mola mola),
-// medusas (aguamalas), tiburón azul (tintorera), pez espada, caballitos de mar,
-// tiburón martillo, calamares y cachalote.
+// Fauna marina ambiental y fondo marino del Golfo de Cádiz, Huelva y Portugal en la cabecera superior
+// 26 especies (nadadores + fauna de fondo marino), rocas costeras, vegetación ondulante y burbujas de aire.
 
 export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -17,6 +14,43 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let W = 600;
   let H = 88;
+  let rocks = [];
+  let seaweeds = [];
+  let bubbles = [];
+
+  function buildScenery() {
+    rocks = [];
+    seaweeds = [];
+    const rockCount = Math.max(7, Math.floor(W / 115));
+    for (let i = 0; i < rockCount; i++) {
+      const rx = ((i + 0.15 + Math.random() * 0.7) / rockCount) * W;
+      const rw = 14 + Math.random() * 24;
+      const rh = 4.5 + Math.random() * 6.5;
+      rocks.push({
+        x: rx,
+        w: rw,
+        h: rh,
+        alpha: 0.24 + Math.random() * 0.14,
+        hasPebble: Math.random() < 0.6,
+      });
+    }
+
+    const weedCount = Math.max(10, Math.floor(W / 75));
+    for (let i = 0; i < weedCount; i++) {
+      const wx = ((i + 0.1 + Math.random() * 0.8) / weedCount) * W;
+      const blades = 2 + Math.floor(Math.random() * 3);
+      seaweeds.push({
+        x: wx,
+        blades: Array.from({ length: blades }, (_, b) => ({
+          dx: (b - (blades - 1) / 2) * 3.4,
+          h: 12 + Math.random() * 18,
+          phase: Math.random() * Math.PI * 2,
+          sway: 2.5 + Math.random() * 3.5,
+          hue: b % 2 === 0 ? 'rgba(62, 168, 138, 0.26)' : 'rgba(92, 198, 165, 0.20)',
+        })),
+      });
+    }
+  }
 
   function resize() {
     const rect = header.getBoundingClientRect();
@@ -25,10 +59,12 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildScenery();
   }
   resize();
   window.addEventListener('resize', resize);
 
+  const BOTTOM_SPECIES = ['crab', 'shrimp', 'sole', 'lobster', 'hermitCrab', 'babyGuitarfish'];
   const SPECIES = [
     'school',
     'turtle',
@@ -46,6 +82,11 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     'hammerhead',
     'squids',
     'spermWhale',
+    'eel',
+    'corvina',
+    'manta',
+    'needlefish',
+    ...BOTTOM_SPECIES,
   ];
   let actors = [];
   let nextDir = 1;
@@ -238,7 +279,66 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       return;
     }
 
-    // Especies solitarias: tortuga boba, choco, pulpo, pez luna, tiburón, pez espada, martillo, cachalote
+    if (type === 'shrimp') {
+      const count = 2 + Math.floor(Math.random() * 2); // 2-3 langostinos / gambas por el fondo
+      const speed = 28 + Math.random() * 8;
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const lagX = i * (26 + Math.random() * 10);
+        members.push({
+          x: dir === 1 ? -28 - lagX : W + 28 + lagX,
+          baseY: H - 10 - (i % 2) * 5,
+          speed: speed * (0.94 + Math.random() * 0.12),
+          phase: i * 1.1,
+          scale: 0.88 + Math.random() * 0.22,
+          alpha: 0.38,
+        });
+      }
+      actors.push({ type: 'shrimp', dir, members });
+      return;
+    }
+
+    if (type === 'corvina') {
+      const count = 2; // pareja de corvinas / doradas
+      const baseY = 22 + Math.random() * (H - 46);
+      const speed = 52 + Math.random() * 10;
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const lagX = i * (36 + Math.random() * 12);
+        members.push({
+          x: dir === 1 ? -36 - lagX : W + 36 + lagX,
+          baseY: clamp(baseY + (i === 0 ? -6 : 7), 16, H - 22),
+          speed: speed * (0.96 + Math.random() * 0.08),
+          phase: i * 0.9,
+          scale: i === 0 ? 1.05 : 0.88,
+          alpha: 0.32,
+        });
+      }
+      actors.push({ type: 'corvina', dir, members });
+      return;
+    }
+
+    if (type === 'needlefish') {
+      const count = 3 + Math.floor(Math.random() * 2); // 3-4 agujas cerca de superficie
+      const baseY = 14 + Math.random() * 14;
+      const speed = 78 + Math.random() * 14;
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const lagX = i * (32 + Math.random() * 12);
+        members.push({
+          x: dir === 1 ? -36 - lagX : W + 36 + lagX,
+          baseY: clamp(baseY + (Math.random() - 0.5) * 10, 10, 30),
+          speed: speed * (0.95 + Math.random() * 0.1),
+          phase: i * 0.7,
+          scale: 0.85 + Math.random() * 0.2,
+          alpha: 0.30,
+        });
+      }
+      actors.push({ type: 'needlefish', dir, members });
+      return;
+    }
+
+    // Especies solitarias (nadadores y fauna de fondo)
     const soloSpeeds = {
       turtle: 32,
       choco: 30,
@@ -248,16 +348,32 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
       swordfish: 88,
       hammerhead: 52,
       spermWhale: 30,
+      eel: 40,
+      manta: 34,
+      crab: 17,
+      sole: 24,
+      lobster: 16,
+      hermitCrab: 13,
+      babyGuitarfish: 32,
     };
-    const startOffset = type === 'spermWhale' ? 76 : 48;
+    const isBottom = BOTTOM_SPECIES.includes(type);
+    const startOffset = type === 'spermWhale' ? 76 : type === 'manta' ? 56 : 48;
+    const baseY = isBottom
+      ? type === 'babyGuitarfish'
+        ? H - 14
+        : type === 'sole'
+          ? H - 9
+          : H - 8
+      : clamp(20 + Math.random() * (H - 46), 16, H - 24);
+
     actors.push({
       type,
       dir,
       x: dir === 1 ? -startOffset : W + startOffset,
-      baseY: clamp(22 + Math.random() * (H - 44), 20, H - 20),
+      baseY,
       speed: soloSpeeds[type] || 34,
       phase: Math.random() * Math.PI * 2,
-      alpha: type === 'spermWhale' ? 0.26 : 0.33,
+      alpha: type === 'spermWhale' ? 0.26 : isBottom ? 0.40 : 0.33,
     });
   }
 
@@ -905,15 +1021,466 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     ctx.restore();
   }
 
-  // Lanzar varios encuentros iniciales desde ambos lados nada más abrir la app
+  // ===== NUEVAS ESPECIES DE FONDO Y NADADORES =====
+
+  function drawCrab(a, t) {
+    ctx.save();
+    const scuttle = Math.sin(t * 14 + a.phase);
+    const y = a.baseY + Math.abs(scuttle) * -1.1;
+
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, y);
+
+    // Patitas moviéndose a ambos lados
+    ctx.strokeStyle = '#e59f71';
+    ctx.lineWidth = 1.25;
+    ctx.lineCap = 'round';
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const legKick = Math.sin(t * 14 + a.phase + i * 1.4 + side) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(side * 5, -1 + i * 1.1);
+        ctx.lineTo(side * (9 + i * 1.1), 1.5 + legKick);
+        ctx.lineTo(side * (11 + i * 1.2), 5.5);
+        ctx.stroke();
+      }
+    }
+
+    // Pinzas levantadas
+    ctx.strokeStyle = '#f0b184';
+    ctx.lineWidth = 1.6;
+    for (let side of [-1, 1]) {
+      const pinch = Math.sin(t * 5 + a.phase + side) * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(side * 5, -2.5);
+      ctx.quadraticCurveTo(side * 9.5, -6.5 + pinch, side * 6.5, -8.8 + pinch);
+      ctx.stroke();
+    }
+
+    // Caparazón ovalado
+    ctx.fillStyle = '#e09260';
+    ctx.beginPath();
+    ctx.ellipse(0, -1, 7.2, 4.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ojitos
+    ctx.fillStyle = '#fff3d6';
+    ctx.beginPath();
+    ctx.arc(-2.5, -4.8, 1.0, 0, Math.PI * 2);
+    ctx.arc(2.5, -4.8, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawShrimp(m, dir, t) {
+    ctx.save();
+    const bob = Math.sin(t * 6.5 + m.phase) * 1.8;
+    const flick = Math.sin(t * 10 + m.phase) * 1.6;
+
+    ctx.globalAlpha = m.alpha * edgeFade(m.x);
+    ctx.translate(m.x, m.baseY + bob);
+    ctx.scale(dir * m.scale, m.scale);
+
+    // Cuerpo curvado de langostino / gamba
+    ctx.fillStyle = '#f2b58b';
+    ctx.beginPath();
+    ctx.moveTo(9, -1);
+    ctx.quadraticCurveTo(3, -5.2, -5, -2.8);
+    ctx.quadraticCurveTo(-10, -0.5, -13, 3.2 + flick * 0.4);
+    ctx.lineTo(-16, 1.5 + flick * 0.5);
+    ctx.lineTo(-15, 5.2 + flick * 0.5);
+    ctx.quadraticCurveTo(-8, 2.8, 0, 1.2);
+    ctx.quadraticCurveTo(6, 1.8, 9, -1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Antenas largas características
+    ctx.strokeStyle = 'rgba(247, 200, 165, 0.78)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(8, -2);
+    ctx.quadraticCurveTo(14, -7.5, 2, -9.5 + flick * 0.4);
+    ctx.moveTo(8.5, -0.8);
+    ctx.quadraticCurveTo(16, -4.5, 19, -5.5 - flick * 0.3);
+    ctx.stroke();
+
+    // Patitas finas
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(4 - i * 2.2, 1.2);
+      ctx.lineTo(5 - i * 2.2, 4.5 + Math.sin(t * 14 + i) * 0.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSole(a, t) {
+    ctx.save();
+    const wave = Math.sin(t * 5.2 + a.phase);
+    const y = a.baseY + wave * 1.4;
+
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, y);
+    ctx.scale(a.dir, 1);
+
+    // Lenguado / acedía plano ondulando pegado a la arena
+    ctx.fillStyle = '#c9ae79';
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.quadraticCurveTo(5, -4.6 + wave * 0.9, -10, -2.5 - wave * 0.9);
+    ctx.lineTo(-16, -3.2 + wave);
+    ctx.lineTo(-16, 3.2 + wave);
+    ctx.lineTo(-10, 2.5 - wave * 0.6);
+    ctx.quadraticCurveTo(5, 4.2 + wave * 0.6, 15, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawLobster(a, t) {
+    ctx.save();
+    const step = Math.sin(t * 10 + a.phase);
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, a.baseY);
+    ctx.scale(a.dir, 1);
+
+    // Antenas largas hacia delante
+    ctx.strokeStyle = '#e89d76';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(12, -2.5);
+    ctx.quadraticCurveTo(20, -9 + step, 25, -11);
+    ctx.moveTo(12, -1.5);
+    ctx.quadraticCurveTo(21, -5 - step, 26, -6);
+    ctx.stroke();
+
+    // Cuerpo + cola segmentada
+    ctx.fillStyle = '#d9845b';
+    ctx.beginPath();
+    ctx.ellipse(4, -1.5, 9, 3.8, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-4, -3.5);
+    ctx.lineTo(-15, -1.2);
+    ctx.lineTo(-19, -3.5);
+    ctx.lineTo(-19, 2.5);
+    ctx.lineTo(-15, 1.5);
+    ctx.lineTo(-4, 1.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Patitas caminando
+    ctx.strokeStyle = '#e89d76';
+    ctx.lineWidth = 1.15;
+    for (let i = 0; i < 4; i++) {
+      const k = Math.sin(t * 10 + a.phase + i * 1.3) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(8 - i * 3.2, 1.5);
+      ctx.lineTo(9 - i * 3.2 + k, 5.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHermitCrab(a, t) {
+    ctx.save();
+    const bob = Math.abs(Math.sin(t * 9 + a.phase)) * -1.0;
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, a.baseY + bob);
+    ctx.scale(a.dir, 1);
+
+    // Concha espiral inclinada
+    ctx.fillStyle = '#d7b57d';
+    ctx.beginPath();
+    ctx.moveTo(-11, -3);
+    ctx.quadraticCurveTo(-5, -10.5, 3, -6.5);
+    ctx.quadraticCurveTo(5, -1, 1, 1.5);
+    ctx.quadraticCurveTo(-6, 2, -11, -3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Patitas asomando delante
+    ctx.strokeStyle = '#e89c6b';
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < 3; i++) {
+      const k = Math.sin(t * 10 + a.phase + i) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(2 + i * 1.4, 0.5);
+      ctx.lineTo(5 + i * 1.8 + k, 5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBabyGuitarfish(a, t) {
+    ctx.save();
+    const tail = Math.sin(t * 6.5 + a.phase) * 2.4;
+    const y = a.baseY + Math.sin(t * 2.5 + a.phase) * 1.5;
+
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, y);
+    ctx.scale(a.dir, 1);
+
+    // Silueta inconfundible de cría de Glaucostegus cemiculus (hocico en punta + 2 dorsales)
+    ctx.fillStyle = '#e4ba6e';
+    ctx.beginPath();
+    ctx.moveTo(21, 0); // hocico largo en punta
+    ctx.quadraticCurveTo(12, -3.8, 3, -4.6);
+    ctx.quadraticCurveTo(-4, -4.2, -11, -1.8 + tail * 0.3);
+    ctx.lineTo(-22, -0.6 + tail * 0.5);
+    ctx.lineTo(-28, -5 + tail);
+    ctx.lineTo(-25, 2.5 + tail * 0.6);
+    ctx.lineTo(-21, 1.2 + tail * 0.4);
+    ctx.quadraticCurveTo(-6, 3.8, 5, 4.4);
+    ctx.quadraticCurveTo(13, 3.6, 21, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dos aletas dorsales en la cola
+    ctx.beginPath();
+    ctx.moveTo(-7, -2.5);
+    ctx.lineTo(-9.5, -7.2);
+    ctx.lineTo(-12, -2);
+    ctx.moveTo(-14, -1.6);
+    ctx.lineTo(-16.5, -5.8);
+    ctx.lineTo(-18.5, -1.2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawEel(a, t) {
+    ctx.save();
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, a.baseY);
+    ctx.scale(a.dir, 1);
+
+    ctx.strokeStyle = '#7ec9b6';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const px = 16 - i * 3.1;
+      const py = Math.sin(t * 6.2 + a.phase - i * 0.55) * (1.8 + i * 0.22);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Aleta dorsal fina a lo largo del lomo
+    ctx.strokeStyle = 'rgba(155, 224, 206, 0.5)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 1; i <= 13; i++) {
+      const px = 16 - i * 3.1;
+      const py = Math.sin(t * 6.2 + a.phase - i * 0.55) * (1.8 + i * 0.22) - 2.6;
+      if (i === 1) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCorvina(m, dir, t) {
+    ctx.save();
+    const y = m.baseY + Math.sin(t * 2.4 + m.phase) * 2.4;
+    const tail = Math.sin(t * 7.2 + m.phase) * 2.2;
+
+    ctx.globalAlpha = m.alpha * edgeFade(m.x);
+    ctx.translate(m.x, y);
+    ctx.scale(dir * m.scale, m.scale);
+
+    ctx.fillStyle = '#b9dceb';
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.quadraticCurveTo(7, -6.8, -6, -4.8);
+    ctx.lineTo(-14, -1.6 + tail * 0.4);
+    ctx.lineTo(-20, -6.2 + tail);
+    ctx.quadraticCurveTo(-16, tail * 0.4, -20, 6.2 + tail);
+    ctx.lineTo(-14, 1.6 + tail * 0.4);
+    ctx.quadraticCurveTo(-4, 6.2, 16, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Reflejo dorado lateral (típico de dorada/corvina)
+    ctx.strokeStyle = 'rgba(215, 166, 76, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(10, -0.5);
+    ctx.quadraticCurveTo(0, -1.5, -10, -0.2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawManta(a, t) {
+    ctx.save();
+    const flap = Math.sin(t * 2.3 + a.phase);
+    const y = a.baseY + flap * 3.5;
+
+    ctx.globalAlpha = a.alpha * edgeFade(a.x);
+    ctx.translate(a.x, y);
+    ctx.scale(a.dir, 1);
+
+    ctx.fillStyle = '#73bfd6';
+    // Amplias alas de manta / mobula
+    ctx.beginPath();
+    ctx.moveTo(17, -2.5);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(17, 2.5);
+    ctx.quadraticCurveTo(6, 7, -3, 18 - flap * 4.5);
+    ctx.quadraticCurveTo(-9, 7, -15, 2.2);
+    ctx.lineTo(-34, 0.6 + flap * 1.5);
+    ctx.lineTo(-15, -2.2);
+    ctx.quadraticCurveTo(-9, -7, -3, -18 + flap * 4.5);
+    ctx.quadraticCurveTo(6, -7, 17, -2.5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawNeedlefish(m, dir, t) {
+    ctx.save();
+    const y = m.baseY + Math.sin(t * 3.2 + m.phase) * 1.4;
+    const tail = Math.sin(t * 11 + m.phase) * 1.5;
+
+    ctx.globalAlpha = m.alpha * edgeFade(m.x);
+    ctx.translate(m.x, y);
+    ctx.scale(dir * m.scale, m.scale);
+
+    ctx.fillStyle = '#c5eefc';
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(8, -1.4);
+    ctx.lineTo(-14, -1.1 + tail * 0.3);
+    ctx.lineTo(-20, -4.2 + tail);
+    ctx.lineTo(-17, tail * 0.3);
+    ctx.lineTo(-20, 4.2 + tail);
+    ctx.lineTo(-14, 1.1 + tail * 0.3);
+    ctx.lineTo(8, 1.4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ===== FONDO MARINO: ARENA, ROCAS, ALGAS Y BURBUJAS DE AIRE =====
+
+  function drawSeabed(t) {
+    ctx.save();
+    // Suave línea de arena en la base
+    ctx.fillStyle = 'rgba(215, 166, 76, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 5);
+    for (let x = 0; x <= W; x += 40) {
+      const sy = H - 4.5 - Math.sin(x * 0.015) * 1.8;
+      ctx.lineTo(x, sy);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Vegetación marina (Posidonia / algas) ondulando con la corriente
+    for (const clump of seaweeds) {
+      for (const b of clump.blades) {
+        const sway = Math.sin(t * 1.45 + b.phase) * b.sway;
+        const bx = clump.x + b.dx;
+        ctx.strokeStyle = b.hue;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx, H - 1);
+        ctx.quadraticCurveTo(bx + sway * 0.5, H - b.h * 0.55, bx + sway, H - b.h);
+        ctx.stroke();
+      }
+    }
+
+    // Rocas costeras suaves a lo largo del fondo
+    for (const r of rocks) {
+      ctx.fillStyle = `rgba(18, 56, 78, ${r.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(r.x, H - 1, r.w * 0.5, r.h, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(130, 206, 224, 0.14)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(r.x, H - 1, r.w * 0.5, r.h, 0, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+
+      if (r.hasPebble) {
+        ctx.fillStyle = `rgba(26, 74, 100, ${r.alpha * 0.9})`;
+        ctx.beginPath();
+        ctx.ellipse(r.x + r.w * 0.42, H - 1, r.w * 0.24, r.h * 0.58, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function spawnBubble(xOverride = null) {
+    const x = xOverride !== null ? xOverride : 24 + Math.random() * (W - 48);
+    bubbles.push({
+      x,
+      y: H - 6 - Math.random() * 8,
+      r: 1.2 + Math.random() * 2.2,
+      vy: 14 + Math.random() * 16,
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.4 + Math.random() * 0.8,
+      alpha: 0.18 + Math.random() * 0.22,
+    });
+  }
+
+  function updateAndDrawBubbles(dt, t) {
+    if (bubbles.length < 18 && Math.random() < dt * 2.4) {
+      spawnBubble();
+    }
+    ctx.save();
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy * dt;
+      b.x += Math.sin(t * 3.2 + b.phase) * b.wobble * dt * 14;
+      if (b.y < -6) {
+        bubbles.splice(i, 1);
+        continue;
+      }
+      const fadeTop = Math.min(1, b.y / 18);
+      ctx.globalAlpha = b.alpha * fadeTop;
+      ctx.strokeStyle = '#b9ecfa';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pequeño brillo interior
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, Math.max(0.4, b.r * 0.28), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Sembrar unas pocas burbujas iniciales repartidas
+  for (let i = 0; i < 7; i++) {
+    spawnBubble();
+    bubbles[bubbles.length - 1].y = 14 + Math.random() * (H - 22);
+  }
+
+  // Lanzar encuentros iniciales desde ambos lados (incluyendo fauna de fondo) nada más abrir la app
   spawn(pickNextSpecies()); // izquierda -> derecha inmediato
-  setTimeout(() => spawn(pickNextSpecies()), 350);  // derecha -> izquierda
-  setTimeout(() => spawn(pickNextSpecies()), 1400); // izquierda -> derecha
-  setTimeout(() => spawn(pickNextSpecies()), 2600); // derecha -> izquierda
+  setTimeout(() => spawn(BOTTOM_SPECIES[Math.floor(Math.random() * BOTTOM_SPECIES.length)]), 280); // fondo derecha -> izquierda
+  setTimeout(() => spawn(pickNextSpecies()), 1150); // izquierda -> derecha
+  setTimeout(() => spawn(pickNextSpecies()), 2200); // derecha -> izquierda
 
   let last = performance.now();
   let spawnTimer = 0;
-  let nextSpawnGap = 1.8 + Math.random() * 1.4; // 1.8–3.2 s entre apariciones continuas
+  let nextSpawnGap = 1.6 + Math.random() * 1.4; // 1.6–3.0 s entre apariciones continuas
 
   function loop(now) {
     if (document.hidden) {
@@ -927,6 +1494,8 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
     const t = now / 1000;
 
     ctx.clearRect(0, 0, W, H);
+    drawSeabed(t);
+    updateAndDrawBubbles(dt, t);
 
     for (let i = actors.length - 1; i >= 0; i--) {
       const a = actors[i];
@@ -944,6 +1513,9 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
             else if (a.type === 'jellyfish') drawJellyfish(m, a.dir, t);
             else if (a.type === 'seahorses') drawSeahorse(m, a.dir, t);
             else if (a.type === 'squids') drawSquid(m, a.dir, t);
+            else if (a.type === 'shrimp') drawShrimp(m, a.dir, t);
+            else if (a.type === 'corvina') drawCorvina(m, a.dir, t);
+            else if (a.type === 'needlefish') drawNeedlefish(m, a.dir, t);
           }
         }
         if (!anyVisible) actors.splice(i, 1);
@@ -962,16 +1534,23 @@ export function initTopbarMarineLife(canvasId = 'topbar-marine-canvas') {
         else if (a.type === 'swordfish') drawSwordfish(a, t);
         else if (a.type === 'hammerhead') drawHammerhead(a, t);
         else if (a.type === 'spermWhale') drawSpermWhale(a, t);
+        else if (a.type === 'crab') drawCrab(a, t);
+        else if (a.type === 'sole') drawSole(a, t);
+        else if (a.type === 'lobster') drawLobster(a, t);
+        else if (a.type === 'hermitCrab') drawHermitCrab(a, t);
+        else if (a.type === 'babyGuitarfish') drawBabyGuitarfish(a, t);
+        else if (a.type === 'eel') drawEel(a, t);
+        else if (a.type === 'manta') drawManta(a, t);
       }
     }
 
-    const maxConcurrent = W < 640 ? 3 : 4;
+    const maxConcurrent = W < 640 ? 4 : 5;
     if (actors.length < maxConcurrent) {
       spawnTimer += dt;
-      const gap = actors.length === 0 ? 0.5 : nextSpawnGap;
+      const gap = actors.length === 0 ? 0.45 : nextSpawnGap;
       if (spawnTimer >= gap) {
         spawnTimer = 0;
-        nextSpawnGap = 1.6 + Math.random() * 1.6; // pausa muy corta de 1.6–3.2 s
+        nextSpawnGap = 1.5 + Math.random() * 1.5; // pausa muy corta de 1.5–3.0 s
         spawn(pickNextSpecies());
       }
     } else {
