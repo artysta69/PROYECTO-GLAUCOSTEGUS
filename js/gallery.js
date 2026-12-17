@@ -4,7 +4,7 @@
 
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=70';
 import { prepareMediaFile } from './storage.js?v=70';
-import { getLang } from './i18n.js?v=71';
+import { getLang } from './i18n.js?v=79';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_ROW_ID = '__gallery_manifest__';
@@ -16,7 +16,76 @@ export const GALLERY_CATEGORIES = [
   { id: 'el-equipo', icon: '👥', es: 'El equipo', en: 'The team', defaultCover: './assets/gallery-equipo.jpg' },
   { id: 'capturas', icon: '🎣', es: 'Capturas', en: 'Catches', defaultCover: '' },
   { id: 'avistamientos', icon: '👀', es: 'Avistamientos', en: 'Sightings', defaultCover: '' },
+  { id: 'videos', icon: '🎬', es: 'Vídeos', en: 'Videos', defaultCover: '', isVideo: true },
 ];
+
+function parseVideoLink(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!/^https?:\/\//i.test(url)) return null;
+
+  // YouTube (watch?v=, youtu.be/, shorts/, embed/)
+  const ytMatch =
+    url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+  if (ytMatch) {
+    const id = ytMatch[1];
+    return {
+      kind: 'video',
+      provider: 'youtube',
+      videoUrl: url,
+      embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`,
+      url: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+    };
+  }
+
+  // Google Drive (/file/d/ID/ o open?id=ID)
+  const driveMatch =
+    url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+    url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i) ||
+    url.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/i);
+  if (driveMatch) {
+    const id = driveMatch[1];
+    return {
+      kind: 'video',
+      provider: 'drive',
+      videoUrl: url,
+      embedUrl: `https://drive.google.com/file/d/${id}/preview`,
+      url: `https://drive.google.com/thumbnail?id=${id}&sz=w800`,
+    };
+  }
+
+  // Vimeo
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vimeoMatch) {
+    const id = vimeoMatch[1];
+    return {
+      kind: 'video',
+      provider: 'vimeo',
+      videoUrl: url,
+      embedUrl: `https://player.vimeo.com/video/${id}?autoplay=1`,
+      url: '',
+    };
+  }
+
+  // Archivo directo MP4 / WebM / MOV
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) {
+    return {
+      kind: 'video',
+      provider: 'direct',
+      videoUrl: url,
+      embedUrl: url,
+      url: '',
+    };
+  }
+
+  // Cualquier otro enlace de vídeo externo (Instagram, TikTok, etc.)
+  return {
+    kind: 'video',
+    provider: 'external',
+    videoUrl: url,
+    embedUrl: '',
+    url: '',
+  };
+}
 
 const BUILTIN_PHOTOS = {
   'el-equipo': [
@@ -242,6 +311,7 @@ export function initGallery() {
   // Lightbox
   const lightbox = document.getElementById('gallery-lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxVideoWrap = document.getElementById('lightbox-video-wrap');
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightboxPrev = document.getElementById('lightbox-prev');
   const lightboxNext = document.getElementById('lightbox-next');
@@ -249,6 +319,10 @@ export function initGallery() {
   // Elementos Admin
   const adminTabsEl = document.getElementById('admin-gallery-tabs');
   const adminCatSelect = document.getElementById('admin-gallery-cat');
+  const adminVideoUrlField = document.getElementById('admin-gallery-video-url-field');
+  const adminVideoUrlInput = document.getElementById('admin-gallery-video-url');
+  const adminPhotoBtnsEl = document.getElementById('admin-gallery-photo-btns');
+  const adminAddVideoBtn = document.getElementById('btn-admin-gallery-add-video');
   const adminCaptionInput = document.getElementById('admin-gallery-caption');
   const adminFileInput = document.getElementById('admin-gallery-files');
   const adminPasteBtn = document.getElementById('btn-admin-gallery-paste');
@@ -387,14 +461,19 @@ export function initGallery() {
     }
 
     modalGrid.innerHTML = items
-      .map(
-        (item, idx) => `
-        <button type="button" class="gallery-photo-tile" data-lb-idx="${idx}">
-          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || cat.es)}" loading="lazy" />
+      .map((item, idx) => {
+        const isVid = item.kind === 'video' || Boolean(item.videoUrl);
+        const thumbHtml = item.url
+          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || cat.es)}" loading="lazy" />`
+          : `<div class="gallery-video-placeholder">🎬</div>`;
+        return `
+        <button type="button" class="gallery-photo-tile${isVid ? ' is-video-tile' : ''}" data-lb-idx="${idx}">
+          ${thumbHtml}
+          ${isVid ? '<span class="video-play-badge" aria-hidden="true">▶</span>' : ''}
           ${item.caption ? `<span class="gallery-photo-cap">${escapeHtml(item.caption)}</span>` : ''}
         </button>
-      `
-      )
+      `;
+      })
       .join('');
 
     modalGrid.querySelectorAll('[data-lb-idx]').forEach((tile) => {
@@ -414,6 +493,12 @@ export function initGallery() {
 
   function openLightbox(items, idx) {
     if (!lightbox || !items.length) return;
+    const item = items[idx];
+    // Si es un enlace externo sin reproductor embebido (ej. Instagram/TikTok), abrir directamente en nueva pestaña
+    if (item && item.kind === 'video' && !item.embedUrl && item.videoUrl) {
+      window.open(item.videoUrl, '_blank', 'noopener');
+      return;
+    }
     lightboxItems = items;
     lightboxIdx = idx;
     updateLightbox();
@@ -423,10 +508,30 @@ export function initGallery() {
   function updateLightbox() {
     const item = lightboxItems[lightboxIdx];
     if (!item) return;
-    if (lightboxImg) {
-      lightboxImg.src = item.url;
-      lightboxImg.alt = item.caption || '';
+    const isVid = item.kind === 'video' || Boolean(item.videoUrl);
+
+    if (isVid && lightboxVideoWrap) {
+      lightboxImg?.classList.add('hidden');
+      lightboxVideoWrap.classList.remove('hidden');
+      if (item.provider === 'direct') {
+        lightboxVideoWrap.innerHTML = `<video src="${escapeHtml(item.embedUrl)}" controls autoplay playsinline class="lightbox-video-player"></video>`;
+      } else if (item.embedUrl) {
+        lightboxVideoWrap.innerHTML = `<iframe src="${escapeHtml(item.embedUrl)}" class="lightbox-video-iframe" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        lightboxVideoWrap.innerHTML = `<a href="${escapeHtml(item.videoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">▶ Abrir vídeo externo ↗</a>`;
+      }
+    } else {
+      if (lightboxVideoWrap) {
+        lightboxVideoWrap.innerHTML = '';
+        lightboxVideoWrap.classList.add('hidden');
+      }
+      if (lightboxImg) {
+        lightboxImg.classList.remove('hidden');
+        lightboxImg.src = item.url;
+        lightboxImg.alt = item.caption || '';
+      }
     }
+
     if (lightboxCaption) {
       const counter = `${lightboxIdx + 1} / ${lightboxItems.length}`;
       lightboxCaption.textContent = item.caption ? `${item.caption} · ${counter}` : counter;
@@ -437,6 +542,10 @@ export function initGallery() {
   }
 
   function closeLightbox() {
+    if (lightboxVideoWrap) {
+      lightboxVideoWrap.innerHTML = ''; // Detener reproducción de vídeo al cerrar
+      lightboxVideoWrap.classList.add('hidden');
+    }
     lightbox?.classList.add('hidden');
   }
 
@@ -535,8 +644,16 @@ export function initGallery() {
     });
   }
 
+  function syncAdminModeForCategory() {
+    const isVideoCat = activeAdminCat === 'videos';
+    if (adminVideoUrlField) adminVideoUrlField.style.display = isVideoCat ? '' : 'none';
+    adminPhotoBtnsEl?.classList.toggle('hidden', isVideoCat);
+    adminAddVideoBtn?.classList.toggle('hidden', !isVideoCat);
+  }
+
   function renderAdminGrid() {
     renderAdminTabs();
+    syncAdminModeForCategory();
     if (!adminGridEl) return;
     const isEn = getLang() === 'en';
     const items = getCategoryPhotos(activeAdminCat);
@@ -545,33 +662,46 @@ export function initGallery() {
 
     if (!items.length) {
       adminGridEl.innerHTML = `<div class="admin-gallery-empty">${
-        isEn
-          ? 'No photos in this folder yet. Upload photos above and choose one as the button background.'
-          : 'No hay fotos en esta carpeta todavía. Sube fotos arriba y elige cualquiera como fondo del botón.'
+        activeAdminCat === 'videos'
+          ? isEn
+            ? 'No video links added yet. Paste a YouTube or Google Drive link above and click "+ Add video".'
+            : 'No hay vídeos todavía. Pega un enlace de YouTube o Google Drive arriba y pulsa "+ Añadir vídeo".'
+          : isEn
+            ? 'No photos in this folder yet. Upload photos above and choose one as the button background.'
+            : 'No hay fotos en esta carpeta todavía. Sube fotos arriba y elige cualquiera como fondo del botón.'
       }</div>`;
       return;
     }
 
     adminGridEl.innerHTML = items
       .map((item, idx) => {
-        const isCover = item.url === activeCover;
+        const isCover = item.url && item.url === activeCover;
         const isSel = selectedIds.has(item.id);
+        const isVid = item.kind === 'video' || Boolean(item.videoUrl);
+        const thumbHtml = item.url
+          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || '')}" loading="lazy" data-admin-lb-idx="${idx}" title="${isEn ? 'Click to preview' : 'Pulsa para ver'}" />`
+          : `<div class="gallery-video-placeholder" data-admin-lb-idx="${idx}">🎬</div>`;
         return `
         <div class="admin-gallery-thumb${isCover ? ' is-cover' : ''}${isSel ? ' is-selected' : ''}">
-          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || '')}" loading="lazy" data-admin-lb-idx="${idx}" title="${isEn ? 'Click to view full size' : 'Pulsa para ver en grande'}" />
+          ${thumbHtml}
+          ${isVid ? '<span class="video-play-badge video-play-badge-sm" aria-hidden="true">▶</span>' : ''}
           <label class="admin-select-box" title="${isEn ? 'Select for bulk caption' : 'Seleccionar para pie en bloque'}">
             <input type="checkbox" class="admin-gal-check" data-sel-id="${escapeHtml(item.id)}"${isSel ? ' checked' : ''} />
           </label>
-          <button type="button" class="admin-cover-btn${isCover ? ' active' : ''}" data-set-cover-url="${escapeHtml(item.url)}" title="${isEn ? 'Use as button background' : 'Usar como fondo del botón'}">
-            ${isCover ? (isEn ? '★ Cover' : '★ Portada') : (isEn ? '☆ Cover' : '☆ Portada')}
-          </button>
           ${
-            !item.builtin
-              ? `<button type="button" class="media-remove" data-del-gal-id="${escapeHtml(item.id)}" title="${isEn ? 'Delete photo' : 'Eliminar foto'}">✕</button>`
+            item.url
+              ? `<button type="button" class="admin-cover-btn${isCover ? ' active' : ''}" data-set-cover-url="${escapeHtml(item.url)}" title="${isEn ? 'Use as button background' : 'Usar como fondo del botón'}">
+                   ${isCover ? (isEn ? '★ Cover' : '★ Portada') : (isEn ? '☆ Cover' : '☆ Portada')}
+                 </button>`
               : ''
           }
-          <button type="button" class="admin-gallery-cap-btn" data-edit-cap-id="${escapeHtml(item.id)}" title="${isEn ? 'Add or edit caption' : 'Añadir o editar pie de foto'}">
-            <span>${item.caption ? escapeHtml(item.caption) : (isEn ? '+ Add caption' : '+ Añadir pie')}</span>
+          ${
+            !item.builtin
+              ? `<button type="button" class="media-remove" data-del-gal-id="${escapeHtml(item.id)}" title="${isEn ? 'Delete' : 'Eliminar'}">✕</button>`
+              : ''
+          }
+          <button type="button" class="admin-gallery-cap-btn" data-edit-cap-id="${escapeHtml(item.id)}" title="${isEn ? 'Add or edit caption' : 'Añadir o editar pie'}">
+            <span>${item.caption ? escapeHtml(item.caption) : (isEn ? '+ Add title' : '+ Añadir título')}</span>
             <span class="cap-edit-ico">✏️</span>
           </button>
         </div>
@@ -742,6 +872,46 @@ export function initGallery() {
       await uploadGalleryFiles(files);
     });
   }
+
+  // Botón ➕ Añadir enlace de vídeo (YouTube, Google Drive, Vimeo, MP4...)
+  adminAddVideoBtn?.addEventListener('click', async () => {
+    const isEn = getLang() === 'en';
+    const rawUrl = (adminVideoUrlInput?.value || '').trim();
+    const parsed = parseVideoLink(rawUrl);
+    if (!parsed) {
+      if (adminStatusEl) {
+        adminStatusEl.className = 'inline-feedback error';
+        adminStatusEl.textContent = isEn
+          ? 'Please paste a valid video URL (https://... from YouTube, Google Drive, Vimeo, or MP4).'
+          : 'Pega un enlace válido de vídeo (https://... de YouTube, Google Drive, Vimeo o MP4).';
+        adminStatusEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const caption = (adminCaptionInput?.value || '').trim();
+    const entry = {
+      id: `vid-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...parsed,
+      caption,
+      createdAt: new Date().toISOString(),
+    };
+    catalog.videos = [entry, ...(catalog.videos || [])];
+    saveCachedCatalog(catalog);
+    await saveManifestToCloud(catalog);
+    if (adminVideoUrlInput) adminVideoUrlInput.value = '';
+    if (adminCaptionInput) adminCaptionInput.value = '';
+    updatePublicCounts();
+    renderAdminGrid();
+
+    if (adminStatusEl) {
+      adminStatusEl.className = 'inline-feedback';
+      adminStatusEl.textContent = isEn
+        ? '✅ Video link added to the public Videos gallery.'
+        : '✅ Enlace de vídeo añadido a la galería pública de Vídeos.';
+      adminStatusEl.classList.remove('hidden');
+    }
+  });
 
   // Botón 📋 Pegar desde el portapapeles
   adminPasteBtn?.addEventListener('click', async () => {

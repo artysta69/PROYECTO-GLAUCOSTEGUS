@@ -18,7 +18,7 @@ import {
 } from './data.js?v=70';
 import { fetchMeteoAndTide } from './meteo.js?v=58';
 import { addReport, saveMediaFiles } from './storage.js?v=70';
-import { t, getLang } from './i18n.js?v=70';
+import { t, getLang } from './i18n.js?v=79';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
 
@@ -32,6 +32,36 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const nombreEl = document.getElementById('f-nombre');
   const telefonoEl = document.getElementById('f-telefono');
   const emailEl = document.getElementById('f-email');
+  const observerCardEl = document.getElementById('observer-card');
+  const observerBarEl = document.getElementById('observer-collapsed-bar');
+  const observerBarNameEl = document.getElementById('observer-collapsed-name');
+  const observerBarMetaEl = document.getElementById('observer-collapsed-meta');
+  const switchObserverBtn = document.getElementById('btn-switch-observer');
+  const collapseObserverBtn = document.getElementById('btn-collapse-observer');
+
+  function hasCompleteObserver() {
+    return Boolean(
+      (nombreEl?.value || '').trim() &&
+      (telefonoEl?.value || '').trim() &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((emailEl?.value || '').trim())
+    );
+  }
+
+  function setObserverCollapsed(collapsed) {
+    if (!observerCardEl || !observerBarEl) return;
+    const canCollapse = collapsed && hasCompleteObserver();
+    observerCardEl.classList.toggle('hidden', canCollapse);
+    observerBarEl.classList.toggle('hidden', !canCollapse);
+    collapseObserverBtn?.classList.toggle('hidden', !hasCompleteObserver());
+    if (canCollapse) {
+      if (observerBarNameEl) observerBarNameEl.textContent = (nombreEl?.value || '').trim();
+      if (observerBarMetaEl) {
+        observerBarMetaEl.textContent = [(telefonoEl?.value || '').trim(), (emailEl?.value || '').trim()]
+          .filter(Boolean)
+          .join(' · ');
+      }
+    }
+  }
 
   function loadSavedObserver() {
     try {
@@ -46,6 +76,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     } catch {
       // ignore storage errors
     }
+    setObserverCollapsed(hasCompleteObserver());
   }
 
   function saveObserverDetails() {
@@ -59,7 +90,18 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     } catch {
       // ignore storage errors
     }
+    collapseObserverBtn?.classList.toggle('hidden', !hasCompleteObserver());
   }
+
+  switchObserverBtn?.addEventListener('click', () => {
+    setObserverCollapsed(false);
+    nombreEl?.focus();
+    nombreEl?.select?.();
+  });
+
+  collapseObserverBtn?.addEventListener('click', () => {
+    if (hasCompleteObserver()) setObserverCollapsed(true);
+  });
 
   [nombreEl, telefonoEl, emailEl].forEach((el) => {
     el?.addEventListener('input', saveObserverDetails);
