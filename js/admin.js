@@ -428,6 +428,9 @@ export function initAdminDashboard({ onCountChange }) {
               <span class="dup-group-badge">${isEn ? 'Group' : 'Grupo'} ${gIdx + 1} / ${groups.length}</span>
               <strong>${escapeHtml(title)}</strong>
               <span class="dup-group-count">${group.length} ${isEn ? 'copies' : 'copias'}</span>
+              <button type="button" class="btn btn-teal btn-sm dup-merge-group-btn" data-dup-merge-group="${gIdx}">
+                🔀 ${isEn ? 'Merge into 1 record' : 'Fusionar en 1 registro'}
+              </button>
             </div>
             <div class="dup-side-by-side" style="--dup-cols: ${Math.min(group.length, 3)};">
               ${cardsHtml}
@@ -436,6 +439,111 @@ export function initAdminDashboard({ onCountChange }) {
         `;
       })
       .join('');
+
+    dupModalBody.querySelectorAll('[data-dup-merge-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gIdx = Number(btn.dataset.dupMergeGroup);
+        const group = groups[gIdx];
+        if (!group || group.length < 2) return;
+
+        const confirmMsg = isEn
+          ? `Merge these ${group.length} records into 1 complete record?\n\nAll non-empty fields, comments, and photos from both records will be combined into one, and the redundant copy will be removed locally and in the cloud.`
+          : `¿Fusionar estos ${group.length} registros en 1 solo registro completo?\n\nSe combinarán todos los campos rellenos, comentarios y fotos de ambos registros en uno solo, y se eliminará la copia sobrante localmente y en la nube.`;
+        if (!confirm(confirmMsg)) return;
+
+        // Elegir como base el registro con más información
+        const score = (r) =>
+          Object.values(r).filter((v) => typeof v === 'string' && v.trim()).length +
+          (r.media || []).length * 3;
+        const ordered = [...group].sort((a, b) => score(b) - score(a));
+        const primary = ordered[0];
+        const others = ordered.slice(1);
+
+        const scalarFields = [
+          'fecha',
+          'hora',
+          'provincia',
+          'localidad',
+          'playa',
+          'latitud',
+          'longitud',
+          'direccionViento',
+          'intensidadViento',
+          'claridadAgua',
+          'momentoMarea',
+          'coeficiente',
+          'tecnica',
+          'cebo',
+          'linea',
+          'anzuelo',
+          'ejemplares',
+          'sexo',
+          'marcaVisual',
+          'tamano',
+          'devuelto',
+          'nombre',
+          'telefono',
+          'email',
+        ];
+
+        const mergedPatch = {};
+        for (const key of scalarFields) {
+          let best = String(primary[key] || '').trim();
+          for (const o of others) {
+            const cand = String(o[key] || '').trim();
+            if (!best && cand) {
+              best = cand;
+            } else if (best && cand && cand.length > best.length && normalizeText(cand).includes(normalizeText(best))) {
+              best = cand;
+            }
+          }
+          if (best) mergedPatch[key] = best;
+        }
+
+        // Combinar comentarios distintos sin perder nada
+        const commentParts = [];
+        const seenComments = new Set();
+        for (const r of ordered) {
+          const c = String(r.comentarios || '').trim();
+          if (c && !seenComments.has(normalizeText(c))) {
+            seenComments.add(normalizeText(c));
+            commentParts.push(c);
+          }
+        }
+        mergedPatch.comentarios = commentParts.join(' / ');
+
+        // Combinar todas las fotos/vídeos sin duplicar URLs o IDs
+        const mergedMedia = [];
+        const seenMedia = new Set();
+        for (const r of ordered) {
+          for (const m of r.media || []) {
+            const mKey = m.originalUrl || m.remoteUrl || m.id || m.name;
+            if (mKey && !seenMedia.has(mKey)) {
+              seenMedia.add(mKey);
+              mergedMedia.push(m);
+            }
+          }
+        }
+        mergedPatch.media = mergedMedia;
+
+        // Combinar extraFields si existen
+        const extraMerged = {};
+        for (const r of [...others].reverse()) {
+          if (r.extraFields) Object.assign(extraMerged, r.extraFields);
+        }
+        if (primary.extraFields) Object.assign(extraMerged, primary.extraFields);
+        if (Object.keys(extraMerged).length) mergedPatch.extraFields = extraMerged;
+
+        // Guardar el registro fusionado y eliminar las copias sobrantes (local + Supabase)
+        updateReportById(primary.id, mergedPatch);
+        for (const o of others) {
+          deleteReportById(o.id);
+        }
+        allReports = loadReports();
+        renderAll();
+        openDuplicateReviewModal();
+      });
+    });
 
     dupModalBody.querySelectorAll('[data-dup-delete-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
