@@ -21,6 +21,7 @@ import { addReport, saveMediaFiles } from './storage.js?v=70';
 import { t, getLang } from './i18n.js?v=79';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
+const MEDIA_CONSENT_STORAGE_KEY = 'glaucostegus_media_consent_v1';
 
 export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const form = document.getElementById('sighting-form');
@@ -149,7 +150,27 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   const mediaCameraInput = document.getElementById('f-media-camera');
   const mediaVideoInput = document.getElementById('f-media-video');
   const mediaConsentEl = document.getElementById('f-media-consent');
+  const mediaConsentBoxEl = mediaConsentEl?.closest('.media-consent-box');
   const dropzone = document.getElementById('media-dropzone');
+
+  function syncMediaConsentUi() {
+    if (!mediaConsentEl || !mediaConsentBoxEl) return;
+    const accepted = localStorage.getItem(MEDIA_CONSENT_STORAGE_KEY) === '1';
+    mediaConsentEl.checked = accepted;
+    mediaConsentBoxEl.classList.toggle('hidden', accepted);
+  }
+
+  mediaConsentEl?.addEventListener('change', () => {
+    if (mediaConsentEl.checked) {
+      try {
+        localStorage.setItem(MEDIA_CONSENT_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      mediaConsentBoxEl?.classList.add('hidden');
+    }
+  });
+  syncMediaConsentUi();
   const previewGrid = document.getElementById('media-preview-grid');
 
   let pendingFiles = [];
@@ -879,6 +900,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     }
     setDefaultDateTime();
     loadSavedObserver();
+    syncMediaConsentUi();
     syncTelemetryConsoleFromFields();
     updateProtocolProgress();
   }
