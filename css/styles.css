@@ -1346,6 +1346,12 @@ a:hover {
   margin-bottom: 0;
 }
 
+.admin-gallery-btn-pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .admin-gallery-upload-btn {
   display: inline-flex;
   align-items: center;

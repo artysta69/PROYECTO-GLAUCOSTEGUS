@@ -215,6 +215,7 @@ export function initGallery() {
   const adminCatSelect = document.getElementById('admin-gallery-cat');
   const adminCaptionInput = document.getElementById('admin-gallery-caption');
   const adminFileInput = document.getElementById('admin-gallery-files');
+  const adminPasteBtn = document.getElementById('btn-admin-gallery-paste');
   const adminStatusEl = document.getElementById('admin-gallery-status');
   const adminBulkBarEl = document.getElementById('admin-gallery-bulk-bar');
   const adminGridEl = document.getElementById('admin-gallery-grid');
@@ -638,62 +639,136 @@ export function initGallery() {
     });
   }
 
-  if (adminFileInput) {
-    adminFileInput.addEventListener('change', async () => {
-      const files = Array.from(adminFileInput.files || []).filter((f) => f.type.startsWith('image/'));
-      adminFileInput.value = '';
-      if (!files.length) return;
+  async function uploadGalleryFiles(rawFiles) {
+    const files = Array.from(rawFiles || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
 
-      const isEn = getLang() === 'en';
-      const catId = adminCatSelect?.value || activeAdminCat;
-      const caption = (adminCaptionInput?.value || '').trim();
+    const isEn = getLang() === 'en';
+    const catId = adminCatSelect?.value || activeAdminCat;
+    const caption = (adminCaptionInput?.value || '').trim();
 
-      if (adminStatusEl) {
+    if (adminStatusEl) {
+      adminStatusEl.className = 'inline-feedback';
+      adminStatusEl.textContent = isEn
+        ? `Uploading ${files.length} photo(s) to "${catLabel(catId)}"...`
+        : `Subiendo ${files.length} foto(s) a "${catLabel(catId)}"...`;
+      adminStatusEl.classList.remove('hidden');
+    }
+
+    let uploaded = 0;
+    const errors = [];
+
+    for (const file of files) {
+      try {
+        const prepared = await prepareMediaFile(file);
+        const entry = await uploadGalleryPhotoToCloud(catId, prepared);
+        entry.caption = caption;
+        catalog[catId] = [entry, ...(catalog[catId] || [])];
+        uploaded++;
+      } catch (err) {
+        errors.push(err.message || String(err));
+      }
+    }
+
+    if (uploaded > 0) {
+      saveCachedCatalog(catalog);
+      await saveManifestToCloud(catalog);
+      if (adminCaptionInput) adminCaptionInput.value = '';
+      updatePublicCounts();
+      renderAdminGrid();
+    }
+
+    if (adminStatusEl) {
+      if (errors.length === 0) {
         adminStatusEl.className = 'inline-feedback';
         adminStatusEl.textContent = isEn
-          ? `Uploading ${files.length} photo(s) to "${catLabel(catId)}"...`
-          : `Subiendo ${files.length} foto(s) a "${catLabel(catId)}"...`;
-        adminStatusEl.classList.remove('hidden');
+          ? `✅ ${uploaded} photo(s) published to "${catLabel(catId)}".`
+          : `✅ ${uploaded} foto(s) publicadas en "${catLabel(catId)}".`;
+      } else {
+        adminStatusEl.className = 'inline-feedback error';
+        adminStatusEl.textContent = isEn
+          ? `Uploaded ${uploaded}/${files.length}. Error: ${errors[0]}`
+          : `Subidas ${uploaded}/${files.length}. Error: ${errors[0]}`;
       }
+    }
+  }
 
-      let uploaded = 0;
-      const errors = [];
-
-      for (const file of files) {
-        try {
-          const prepared = await prepareMediaFile(file);
-          const entry = await uploadGalleryPhotoToCloud(catId, prepared);
-          entry.caption = caption;
-          catalog[catId] = [entry, ...(catalog[catId] || [])];
-          uploaded++;
-        } catch (err) {
-          errors.push(err.message || String(err));
-        }
-      }
-
-      if (uploaded > 0) {
-        saveCachedCatalog(catalog);
-        await saveManifestToCloud(catalog);
-        if (adminCaptionInput) adminCaptionInput.value = '';
-        updatePublicCounts();
-        renderAdminGrid();
-      }
-
-      if (adminStatusEl) {
-        if (errors.length === 0) {
-          adminStatusEl.className = 'inline-feedback';
-          adminStatusEl.textContent = isEn
-            ? `✅ ${uploaded} photo(s) published to "${catLabel(catId)}".`
-            : `✅ ${uploaded} foto(s) publicadas en "${catLabel(catId)}".`;
-        } else {
-          adminStatusEl.className = 'inline-feedback error';
-          adminStatusEl.textContent = isEn
-            ? `Uploaded ${uploaded}/${files.length}. Error: ${errors[0]}`
-            : `Subidas ${uploaded}/${files.length}. Error: ${errors[0]}`;
-        }
-      }
+  if (adminFileInput) {
+    adminFileInput.addEventListener('change', async () => {
+      const files = Array.from(adminFileInput.files || []);
+      adminFileInput.value = '';
+      await uploadGalleryFiles(files);
     });
   }
+
+  // Botón 📋 Pegar desde el portapapeles
+  adminPasteBtn?.addEventListener('click', async () => {
+    const isEn = getLang() === 'en';
+    if (!navigator.clipboard?.read) {
+      if (adminStatusEl) {
+        adminStatusEl.className = 'inline-feedback error';
+        adminStatusEl.textContent = isEn
+          ? 'Your browser blocks direct clipboard button — press Cmd+V / Ctrl+V instead!'
+          : 'Tu navegador no permite leer el portapapeles desde botón; usa directamente Cmd+V / Ctrl+V.';
+        adminStatusEl.classList.remove('hidden');
+      }
+      return;
+    }
+    try {
+      const clipItems = await navigator.clipboard.read();
+      const pastedFiles = [];
+      for (const item of clipItems) {
+        const imgType = item.types.find((t) => t.startsWith('image/'));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const ext = imgType.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+          pastedFiles.push(new File([blob], `pegada-${Date.now()}.${ext}`, { type: imgType }));
+        }
+      }
+      if (!pastedFiles.length) {
+        if (adminStatusEl) {
+          adminStatusEl.className = 'inline-feedback error';
+          adminStatusEl.textContent = isEn
+            ? 'No image found in clipboard. Copy an image first, then click Paste or press Cmd+V / Ctrl+V.'
+            : 'No hay ninguna imagen en el portapapeles. Copia una imagen primero y pulsa Pegar o Cmd+V / Ctrl+V.';
+          adminStatusEl.classList.remove('hidden');
+        }
+        return;
+      }
+      await uploadGalleryFiles(pastedFiles);
+    } catch {
+      if (adminStatusEl) {
+        adminStatusEl.className = 'inline-feedback error';
+        adminStatusEl.textContent = isEn
+          ? 'Clipboard permission denied. You can also press Cmd+V / Ctrl+V anywhere in Admin.'
+          : 'Permiso de portapapeles denegado. También puedes pulsar directamente Cmd+V / Ctrl+V en el panel Admin.';
+        adminStatusEl.classList.remove('hidden');
+      }
+    }
+  });
+
+  // Atajo directo Cmd+V / Ctrl+V cuando el Panel Admin está visible y autenticado
+  document.addEventListener('paste', async (e) => {
+    const adminView = document.getElementById('view-admin');
+    const adminProtected = document.getElementById('admin-protected-content');
+    if (!adminView?.classList.contains('active') || adminProtected?.classList.contains('hidden')) return;
+
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgFiles = items
+      .filter((it) => it.kind === 'file' && it.type.startsWith('image/'))
+      .map((it) => {
+        const f = it.getAsFile();
+        if (!f) return null;
+        if (f.name) return f;
+        const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+        return new File([f], `pegada-${Date.now()}.${ext}`, { type: f.type });
+      })
+      .filter(Boolean);
+
+    if (!imgFiles.length) return;
+    e.preventDefault();
+    await uploadGalleryFiles(imgFiles);
+  });
 
   window.addEventListener('glaucostegus:langchange', () => {
     renderAdminGrid();

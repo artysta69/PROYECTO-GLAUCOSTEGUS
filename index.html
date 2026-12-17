@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=72" />
+  <link rel="stylesheet" href="./css/styles.css?v=73" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -659,10 +659,15 @@
           </div>
           <div class="field admin-gallery-upload-col">
             <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
-            <label class="btn btn-teal admin-gallery-upload-btn" for="admin-gallery-files">
-              <input type="file" id="admin-gallery-files" accept="image/*" multiple hidden />
-              <span data-i18n="adminGalUploadBtn">📤 Subir fotos</span>
-            </label>
+            <div class="admin-gallery-btn-pair">
+              <label class="btn btn-teal admin-gallery-upload-btn" for="admin-gallery-files">
+                <input type="file" id="admin-gallery-files" accept="image/*" multiple hidden />
+                <span data-i18n="adminGalUploadBtn">📤 Subir fotos</span>
+              </label>
+              <button type="button" id="btn-admin-gallery-paste" class="btn btn-outline admin-gallery-upload-btn" title="Pegar imagen del portapapeles (o usa Cmd+V / Ctrl+V)">
+                <span data-i18n="adminGalPasteBtn">📋 Pegar</span>
+              </button>
+            </div>
           </div>
         </div>
         <div id="admin-gallery-status" class="inline-feedback hidden"></div>
@@ -994,6 +999,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=72"></script>
+  <script type="module" src="./js/app.js?v=73"></script>
 </body>
 </html>
