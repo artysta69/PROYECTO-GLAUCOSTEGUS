@@ -355,20 +355,22 @@
           <div class="field biometry-slider-field">
             <div class="slider-label-row">
               <label for="f-tamano-slider"><span data-i18n="lblTamano">Tamaño aproximado</span> <span class="req">*</span></label>
-              <span class="size-readout" id="size-readout">80-100 cm · Juvenil / Subadulto</span>
+              <span class="size-readout" id="size-readout">80-120 cm · Juvenil</span>
             </div>
             <div class="size-slider-box">
-              <input type="range" id="f-tamano-slider" class="size-slider" min="0" max="5" step="1" value="2" />
+              <input type="range" id="f-tamano-slider" class="size-slider" min="0" max="7" step="1" value="2" />
               <div class="size-ticks" aria-hidden="true">
                 <span>20-50</span>
                 <span>50-80</span>
-                <span>80-100</span>
-                <span>100-120</span>
-                <span>120-150</span>
-                <span>&gt;150 cm</span>
+                <span>80-120</span>
+                <span>120-160</span>
+                <span>160-200</span>
+                <span>200-230</span>
+                <span>230-260</span>
+                <span>&gt;2,60m</span>
               </div>
             </div>
-            <input type="hidden" id="f-tamano" name="tamano" value="80-100 cm" required />
+            <input type="hidden" id="f-tamano" name="tamano" value="80-120 cm" required />
           </div>
 
           <div class="biometry-bottom-row">
@@ -492,29 +494,24 @@
           <span data-i18n="pubGallerySub">Explora las fotos de cada sección</span>
         </div>
         <div class="public-gallery-grid">
-          <button type="button" class="gallery-cat-btn" data-gallery-cat="la-especie">
-            <span class="gallery-cat-icon">🐟</span>
-            <span data-i18n="galCatSpecies">La especie</span>
+          <button type="button" class="gallery-cat-btn has-cover" data-gallery-cat="la-especie" style="background-image: url('./assets/banner-glaucostegus.jpg')">
+            <span class="gallery-cat-title" data-i18n="galCatSpecies">La especie</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
           <button type="button" class="gallery-cat-btn" data-gallery-cat="campanas-marcaje">
-            <span class="gallery-cat-icon">🏷️</span>
-            <span data-i18n="galCatTagging">Campañas de marcaje</span>
+            <span class="gallery-cat-title" data-i18n="galCatTagging">Campañas de marcaje</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
-          <button type="button" class="gallery-cat-btn" data-gallery-cat="el-equipo">
-            <span class="gallery-cat-icon">👥</span>
-            <span data-i18n="galCatTeam">El equipo</span>
+          <button type="button" class="gallery-cat-btn has-cover" data-gallery-cat="el-equipo" style="background-image: url('./assets/gallery-equipo.jpg')">
+            <span class="gallery-cat-title" data-i18n="galCatTeam">El equipo</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
           <button type="button" class="gallery-cat-btn" data-gallery-cat="capturas">
-            <span class="gallery-cat-icon">🎣</span>
-            <span data-i18n="galCatCatches">Capturas</span>
+            <span class="gallery-cat-title" data-i18n="galCatCatches">Capturas</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
           <button type="button" class="gallery-cat-btn" data-gallery-cat="avistamientos">
-            <span class="gallery-cat-icon">👀</span>
-            <span data-i18n="galCatSightings">Avistamientos</span>
+            <span class="gallery-cat-title" data-i18n="galCatSightings">Avistamientos</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
         </div>
@@ -856,6 +853,25 @@
             <p data-i18n="spCard4Body">Si pescas o ves uno: mantenlo húmedo en la orilla, no lo cojas por las branquias, desanzuela con cuidado, devuélvelo al mar en menos de 2 minutos y registra tu avistamiento en esta app.</p>
           </div>
         </div>
+
+        <!-- Historia oculta temporalmente hasta refinar el texto -->
+        <details class="species-history-card hidden">
+          <summary class="species-history-btn">
+            <span data-i18n="spHistoryTitle">🧭 Historia del Proyecto Glaucostegus</span>
+            <span class="history-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="species-history-body">
+            <p data-i18n-html="spHistoryBody1">
+              <strong>Proyecto Glaucostegus</strong> nació en <strong>2018</strong> de la mano de <strong>Ángel Benítez</strong>, pescador recreativo y defensor del medio marino, tras recibir un vídeo grabado en la orilla de <strong>Doñana</strong> donde aparecían decenas de peces guitarra (<em>Glaucostegus cemiculus</em>). Consciente de que la especie se encuentra en <strong>Peligro Crítico de Extinción</strong>, comenzó a recopilar avistamientos y capturas accidentales junto a pescadores de <strong>Cádiz y Huelva</strong>.
+            </p>
+            <p data-i18n-html="spHistoryBody2">
+              Gracias a esa red de <strong>ciencia ciudadana</strong>, se documentó la presencia de crías y juveniles que confirmó al Golfo de Cádiz como el <strong>último refugio estable de la especie en Europa</strong> — un impulso que dio origen a campañas científicas de marcaje junto a instituciones y acuarios de referencia, y al reconocimiento internacional del área como <strong>ISRA</strong> (<em>Área de Importancia para Tiburones y Rayas</em>) por la UICN.
+            </p>
+            <p data-i18n-html="spHistoryBody3">
+              Durante los primeros años, Ángel recopiló toda esta información a mano en distintos archivos y hojas de cálculo, hasta dar el salto a Google Forms para facilitar que los pescadores enviaran sus registros. Con el tiempo, al crecer el volumen de datos repartidos en múltiples ficheros, vio la necesidad de unificar todo el archivo histórico para analizarlo con mayor claridad. Así contactó con su primo hermano <strong>Gene Witsman</strong> en diciembre de 2026 para desarrollar esta aplicación: una plataforma única donde conviven los registros históricos y los nuevos avistamientos, haciendo que colaborar desde cualquier lugar sea más rápido y sencillo que nunca.
+            </p>
+          </div>
+        </details>
 
         <div class="species-links-box">
           <span class="species-links-label" data-i18n="spLinksTitle">MÁS INFORMACIÓN CIENTÍFICA</span>

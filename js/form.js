@@ -15,7 +15,7 @@ import {
   DEVUELTO_AL_MEDIO,
   findLocalidad,
   findNearestLocalidad,
-} from './data.js?v=58';
+} from './data.js?v=70';
 import { fetchMeteoAndTide } from './meteo.js?v=58';
 import { addReport, saveMediaFiles } from './storage.js?v=70';
 import { t, getLang } from './i18n.js?v=70';
@@ -129,14 +129,16 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
   buildPillGroup('f-marca-group', 'f-marca', MARCA_VISUAL);
   buildPillGroup('f-devuelto-group', 'f-devuelto', DEVUELTO_AL_MEDIO);
 
-  // Slider de tamaño aproximado (6 rangos oficiales + estadio biológico)
+  // Slider de tamaño aproximado (8 rangos de 20 cm hasta > 2,60 m; adulto desde 160 cm)
   const SIZE_STAGES = [
     'Neonato / Cría',
     'Juvenil pequeño',
-    'Juvenil / Subadulto',
+    'Juvenil',
     'Subadulto',
     'Adulto',
     'Adulto grande',
+    'Adulto muy grande',
+    'Ejemplar gigante (> 2,60 m)',
   ];
   function syncSizeSlider() {
     if (!tamanoSliderEl) return;

@@ -513,10 +513,12 @@ export const MARCA_VISUAL = ['SI', 'NO'];
 export const TAMANOS_APROXIMADOS = [
   '20-50 cm',
   '50-80 cm',
-  '80-100 cm',
-  '100-120 cm',
-  '120-150 cm',
-  '> 150 cm',
+  '80-120 cm',
+  '120-160 cm',
+  '160-200 cm',
+  '200-230 cm',
+  '230-260 cm',
+  '> 260 cm',
 ];
 
 export const DEVUELTO_AL_MEDIO = [

@@ -14,7 +14,7 @@ import {
   NUMERO_EJEMPLARES,
   TAMANOS_APROXIMADOS,
   normalizeText,
-} from './data.js?v=58';
+} from './data.js?v=70';
 import {
   loadReports,
   saveReports,
@@ -32,8 +32,8 @@ import {
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=58';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
-import { initChartsPanel } from './charts.js?v=58';
-import { t, getLang } from './i18n.js?v=58';
+import { initChartsPanel } from './charts.js?v=70';
+import { t, getLang } from './i18n.js?v=70';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');

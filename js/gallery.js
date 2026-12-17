@@ -10,12 +10,23 @@ const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_PATH = 'gallery/manifest.json';
 
 export const GALLERY_CATEGORIES = [
-  { id: 'la-especie', icon: '🐟', es: 'La especie', en: 'The species' },
-  { id: 'campanas-marcaje', icon: '🏷️', es: 'Campañas de marcaje', en: 'Tagging campaigns' },
-  { id: 'el-equipo', icon: '👥', es: 'El equipo', en: 'The team' },
-  { id: 'capturas', icon: '🎣', es: 'Capturas', en: 'Catches' },
-  { id: 'avistamientos', icon: '👀', es: 'Avistamientos', en: 'Sightings' },
+  { id: 'la-especie', icon: '🐟', es: 'La especie', en: 'The species', defaultCover: './assets/banner-glaucostegus.jpg' },
+  { id: 'campanas-marcaje', icon: '🏷️', es: 'Campañas de marcaje', en: 'Tagging campaigns', defaultCover: '' },
+  { id: 'el-equipo', icon: '👥', es: 'El equipo', en: 'The team', defaultCover: './assets/gallery-equipo.jpg' },
+  { id: 'capturas', icon: '🎣', es: 'Capturas', en: 'Catches', defaultCover: '' },
+  { id: 'avistamientos', icon: '👀', es: 'Avistamientos', en: 'Sightings', defaultCover: '' },
 ];
+
+const BUILTIN_PHOTOS = {
+  'el-equipo': [
+    {
+      id: 'builtin-equipo-1',
+      url: './assets/gallery-equipo.jpg',
+      caption: 'Equipo Proyecto Glaucostegus',
+      builtin: true,
+    },
+  ],
+};
 
 function emptyCatalog() {
   const out = {};
@@ -203,14 +214,31 @@ export function initGallery() {
     return getLang() === 'en' ? c.en : c.es;
   }
 
+  function getCategoryPhotos(catId) {
+    const uploaded = catalog[catId] || [];
+    const builtins = BUILTIN_PHOTOS[catId] || [];
+    return [...uploaded, ...builtins];
+  }
+
   function updatePublicCounts() {
     publicBtns.forEach((btn) => {
       const catId = btn.dataset.galleryCat;
-      const count = (catalog[catId] || []).length;
+      const items = getCategoryPhotos(catId);
+      const count = items.length;
       const badge = btn.querySelector('.gallery-btn-count');
       if (badge) {
         badge.textContent = String(count);
         badge.classList.toggle('hidden', count === 0);
+      }
+      // Usar la primera foto de la galería (o portada por defecto) como fondo del botón
+      const cat = GALLERY_CATEGORIES.find((c) => c.id === catId);
+      const coverUrl = items[0]?.url || cat?.defaultCover || '';
+      if (coverUrl) {
+        btn.style.backgroundImage = `url('${coverUrl.replace(/'/g, "\\'")}')`;
+        btn.classList.add('has-cover');
+      } else {
+        btn.style.backgroundImage = '';
+        btn.classList.remove('has-cover');
       }
     });
   }
@@ -249,10 +277,10 @@ export function initGallery() {
 
     if (modalTabs) {
       modalTabs.innerHTML = GALLERY_CATEGORIES.map((c) => {
-        const count = (catalog[c.id] || []).length;
+        const count = getCategoryPhotos(c.id).length;
         return `
           <button type="button" class="gallery-tab-btn${c.id === catId ? ' active' : ''}" data-modal-cat="${c.id}">
-            ${c.icon} ${escapeHtml(isEn ? c.en : c.es)}${count ? ` (${count})` : ''}
+            ${escapeHtml(isEn ? c.en : c.es)}${count ? ` (${count})` : ''}
           </button>
         `;
       }).join('');
@@ -261,7 +289,7 @@ export function initGallery() {
       });
     }
 
-    const items = catalog[catId] || [];
+    const items = getCategoryPhotos(catId);
     if (!modalGrid) return;
     if (!items.length) {
       modalGrid.innerHTML = `

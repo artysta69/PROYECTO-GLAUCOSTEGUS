@@ -864,6 +864,13 @@ a:hover {
   font-weight: 800;
 }
 
+@media (max-width: 560px) {
+  .size-ticks {
+    font-size: 0.54rem;
+    letter-spacing: -0.02em;
+  }
+}
+
 .dropzone-copy {
   display: flex;
   flex-direction: column;
@@ -1089,44 +1096,62 @@ a:hover {
 .gallery-cat-btn {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 6px;
-  padding: 13px 8px;
+  min-height: 96px;
+  padding: 12px 10px;
   border-radius: 12px;
-  border: 1.5px solid rgba(130, 206, 224, 0.34);
-  background: var(--field-bg);
+  border: 1.5px solid rgba(130, 206, 224, 0.36);
+  background-color: var(--field-bg);
+  background-size: cover;
+  background-position: center;
   color: #ffffff;
   font-family: inherit;
-  font-weight: 700;
-  font-size: 0.82rem;
+  font-weight: 800;
+  font-size: 0.86rem;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.14s, border-color 0.15s, background 0.15s;
+  overflow: hidden;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.gallery-cat-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 22, 34, 0.16) 0%, rgba(8, 22, 34, 0.45) 55%, rgba(8, 22, 34, 0.84) 100%);
+  transition: background 0.16s;
 }
 
 .gallery-cat-btn:hover {
   border-color: var(--gold);
-  background: rgba(24, 82, 110, 0.9);
-  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
 }
 
-.gallery-cat-icon {
-  font-size: 1.4rem;
-  line-height: 1;
+.gallery-cat-btn:hover::before {
+  background: linear-gradient(180deg, rgba(8, 22, 34, 0.08) 0%, rgba(8, 22, 34, 0.36) 55%, rgba(8, 22, 34, 0.78) 100%);
+}
+
+.gallery-cat-title {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  line-height: 1.2;
 }
 
 .gallery-btn-count {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 7px;
+  right: 7px;
+  z-index: 1;
   background: var(--gold);
   color: var(--navy);
   font-size: 0.68rem;
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .gallery-modal-dialog {

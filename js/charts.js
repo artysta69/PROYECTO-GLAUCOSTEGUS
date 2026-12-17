@@ -1,8 +1,8 @@
 // Generador interactivo de gráficos científicos (individual y comparativo de 2 campos)
 // Usa Chart.js (CDN) sobre los registros filtrados del Panel Científico.
 
-import { TAMANOS_APROXIMADOS, MOMENTOS_MAREA, DIRECCIONES_VIENTO, normalizeCebo } from './data.js?v=58';
-import { getLang } from './i18n.js?v=58';
+import { TAMANOS_APROXIMADOS, MOMENTOS_MAREA, DIRECCIONES_VIENTO, normalizeCebo } from './data.js?v=70';
+import { getLang } from './i18n.js?v=70';
 
 const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

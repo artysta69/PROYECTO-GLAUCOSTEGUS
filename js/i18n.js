@@ -211,10 +211,12 @@ const DICT = {
     sizeStages: [
       'Neonato / Cría',
       'Juvenil pequeño',
-      'Juvenil / Subadulto',
+      'Juvenil',
       'Subadulto',
       'Adulto',
       'Adulto grande',
+      'Adulto muy grande',
+      'Ejemplar gigante (> 2,60 m)',
     ],
   },
 
@@ -425,10 +427,12 @@ const DICT = {
     sizeStages: [
       'Neonate / Pup',
       'Small juvenile',
-      'Juvenile / Subadult',
+      'Juvenile',
       'Subadult',
       'Adult',
       'Large adult',
+      'Very large adult',
+      'Giant adult (> 2.60 m)',
     ],
   },
 };
