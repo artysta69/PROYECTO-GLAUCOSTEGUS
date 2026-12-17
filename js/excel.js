@@ -27,7 +27,7 @@ const HEADER_ALIASES = {
   anzuelo: ['NUMERO Y TIPO DE ANZUELO USADO', 'ANZUELO', 'ANZUELOS'],
   ejemplares: ['NUMERO DE EJEMPLARES', 'EJEMPLARES', 'CANTIDAD', 'NUMERO DE EJEMPLARES*'],
   sexo: ['SEXO'],
-  marcaVisual: ['MARCA VISUAL', 'MARCADO', 'MARCA'],
+  marcaVisual: ['MARCA VISUAL', 'TIENE MARCA VISUAL', 'TIENE MARCA', 'MARCADO', 'ETIQUETA', 'TAG'],
   tamano: ['TAMANO APROXIMADO', 'TAMANO', 'TALLA', 'LONGITUD', 'TAMANO APROXIMADO*'],
   devuelto: ['DEVUELTO AL MEDIO', 'DEVUELTO', 'DEVOLUCION', 'LIBERADO', 'ESTADO DEL EJEMPLAR'],
   comentarios: ['COMENTARIOS', 'OBSERVACIONES', 'NOTAS'],
@@ -54,6 +54,10 @@ const HEADER_ALIASES = {
 function matchHeaderToKey(rawHeader) {
   const norm = normalizeText(rawHeader).replace(/\*/g, '').replace(/\s+/g, ' ').trim();
   if (!norm) return null;
+  // Ignorar la columna "Marca temporal" / "Timestamp" automática de Google Forms
+  if (norm === 'MARCA TEMPORAL' || norm === 'TIMESTAMP' || norm.startsWith('MARCA TEMPORAL')) {
+    return null;
+  }
 
   // 1. Primero buscar coincidencia EXACTA para evitar colisiones (ej. "ESTADO DEL AGUA" vs "ESTADO")
   for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {

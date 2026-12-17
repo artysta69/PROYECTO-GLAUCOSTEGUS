@@ -152,13 +152,31 @@ async function uploadToSupabaseStorage(id, prepared) {
   return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.storageBucket}/${path}`;
 }
 
+function sanitizeMarcaVisual(val) {
+  const s = String(val || '').trim();
+  if (!s) return '';
+  // Limpiar timestamps accidentales procedentes de la columna "Marca temporal" de Google Forms
+  if (/GMT[+-]\d{4}|hora est[aá]ndar|^\w{3}\s+\w{3}\s+\d{2}\s+\d{4}\s+\d{2}:\d{2}/i.test(s)) {
+    return '';
+  }
+  return s;
+}
+
 export function loadReports() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed.map((r) => (r && r.cebo ? { ...r, cebo: normalizeCebo(r.cebo) } : r));
+        return parsed.map((r) =>
+          r
+            ? {
+                ...r,
+                cebo: r.cebo ? normalizeCebo(r.cebo) : r.cebo,
+                marcaVisual: sanitizeMarcaVisual(r.marcaVisual),
+              }
+            : r
+        );
       }
     }
   } catch {
@@ -499,7 +517,7 @@ function fromSupabaseRow(row) {
     anzuelo: row.anzuelo || '',
     ejemplares: row.ejemplares || '',
     sexo: row.sexo || '',
-    marcaVisual: row.marca_visual || '',
+    marcaVisual: sanitizeMarcaVisual(row.marca_visual),
     tamano: row.tamano || '',
     devuelto: row.devuelto || '',
     comentarios: row.comentarios || '',

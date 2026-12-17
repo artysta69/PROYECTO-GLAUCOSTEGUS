@@ -28,8 +28,8 @@ import {
   findDuplicateGroups,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=58';
-import { parseExcelFile, exportReportsToExcel } from './excel.js?v=58';
+} from './storage.js?v=77';
+import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
