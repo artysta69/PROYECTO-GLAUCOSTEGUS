@@ -2,11 +2,11 @@
 
 import { initPublicForm } from './form.js?v=70';
 import { initAdminDashboard } from './admin.js?v=74';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=70';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=75';
 import { normalizeText, LOCALIDADES } from './data.js?v=70';
 import { applyTranslations, getLang, setLang } from './i18n.js?v=73';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
-import { initGallery } from './gallery.js?v=73';
+import { initGallery } from './gallery.js?v=75';
 
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';

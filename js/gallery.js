@@ -7,6 +7,7 @@ import { prepareMediaFile } from './storage.js?v=70';
 import { getLang } from './i18n.js?v=71';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
+const MANIFEST_ROW_ID = '__gallery_manifest__';
 const MANIFEST_PATH = 'gallery/manifest.json';
 
 export const GALLERY_CATEGORIES = [
@@ -70,22 +71,55 @@ function publicObjectUrl(path) {
   return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.storageBucket}/${path}`;
 }
 
+function normalizeCatalogObj(data) {
+  if (!data || typeof data !== 'object') return null;
+  const out = emptyCatalog();
+  out._covers = data._covers && typeof data._covers === 'object' ? { ...data._covers } : {};
+  out._builtinCaptions =
+    data._builtinCaptions && typeof data._builtinCaptions === 'object' ? { ...data._builtinCaptions } : {};
+  for (const c of GALLERY_CATEGORIES) {
+    out[c.id] = Array.isArray(data[c.id]) ? data[c.id] : [];
+  }
+  return out;
+}
+
+function catalogHasAnyData(cat) {
+  if (!cat) return false;
+  const hasPhotos = GALLERY_CATEGORIES.some((c) => (cat[c.id] || []).length > 0);
+  const hasCovers = cat._covers && Object.keys(cat._covers).length > 0;
+  const hasCaps = cat._builtinCaptions && Object.keys(cat._builtinCaptions).length > 0;
+  return hasPhotos || hasCovers || hasCaps;
+}
+
 async function fetchManifestFromCloud() {
   if (!isSupabaseConfigured()) return null;
+  // 1. Leer primero desde la tabla sightings (siempre en tiempo real, soporta UPDATE y sin caché CDN)
+  try {
+    const restUrl = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=eq.${MANIFEST_ROW_ID}&select=comentarios`;
+    const resp = await fetch(restUrl, {
+      headers: getSupabaseHeaders(),
+      cache: 'no-store',
+    });
+    if (resp.ok) {
+      const rows = await resp.json();
+      if (Array.isArray(rows) && rows[0]?.comentarios) {
+        const parsed = JSON.parse(rows[0].comentarios);
+        const norm = normalizeCatalogObj(parsed);
+        if (norm) return { catalog: norm, fromRest: true };
+      }
+    }
+  } catch {
+    // fallback a Storage
+  }
+
+  // 2. Respaldo: antiguo manifest.json en Storage (solo si todavía no se ha migrado a la tabla)
   try {
     const url = `${publicObjectUrl(MANIFEST_PATH)}?t=${Date.now()}`;
     const resp = await fetch(url, { cache: 'no-store' });
     if (!resp.ok) return null;
     const data = await resp.json();
-    if (!data || typeof data !== 'object') return null;
-    const out = emptyCatalog();
-    out._covers = data._covers && typeof data._covers === 'object' ? { ...data._covers } : {};
-    out._builtinCaptions =
-      data._builtinCaptions && typeof data._builtinCaptions === 'object' ? { ...data._builtinCaptions } : {};
-    for (const c of GALLERY_CATEGORIES) {
-      out[c.id] = Array.isArray(data[c.id]) ? data[c.id] : [];
-    }
-    return out;
+    const norm = normalizeCatalogObj(data);
+    return norm ? { catalog: norm, fromRest: false } : null;
   } catch {
     return null;
   }
@@ -129,28 +163,30 @@ async function listCategoryObjectsFromCloud(catId) {
 
 async function saveManifestToCloud(catalog) {
   if (!isSupabaseConfigured()) return false;
-  const blob = new Blob([JSON.stringify(catalog)], { type: 'application/json' });
-  const url = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.storageBucket}/${MANIFEST_PATH}`;
+  // Guardar en la tabla sightings (permite INSERT + UPDATE inmediato sin caché CDN)
   try {
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: getSupabaseHeaders({
-        'Content-Type': 'application/json',
-        'x-upsert': 'true',
-      }),
-      body: blob,
-    });
+    const resp = await fetch(
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`,
+      {
+        method: 'POST',
+        headers: getSupabaseHeaders({
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        }),
+        body: JSON.stringify([
+          {
+            id: MANIFEST_ROW_ID,
+            source: 'system_gallery',
+            comentarios: JSON.stringify(catalog),
+          },
+        ]),
+      }
+    );
     if (resp.ok) return true;
-    // Reintentar con PUT si POST x-upsert requiere UPDATE
-    const putResp = await fetch(url, {
-      method: 'PUT',
-      headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
-      body: blob,
-    });
-    return putResp.ok;
   } catch {
-    return false;
+    // ignore
   }
+  return false;
 }
 
 async function uploadGalleryPhotoToCloud(catId, prepared) {
@@ -289,9 +325,15 @@ export function initGallery() {
 
   async function syncFromCloud() {
     if (!isSupabaseConfigured()) return;
-    const manifest = await fetchManifestFromCloud();
-    if (manifest) {
-      catalog = manifest;
+    const remote = await fetchManifestFromCloud();
+    if (remote?.fromRest && remote.catalog) {
+      catalog = remote.catalog;
+    } else if (catalogHasAnyData(catalog)) {
+      // Primera migración desde este dispositivo (ej. portátil donde ya se subieron fotos y portadas):
+      // subir automáticamente el catálogo local a la nube para que todos los móviles lo reciban al instante.
+      await saveManifestToCloud(catalog);
+    } else if (remote?.catalog) {
+      catalog = remote.catalog;
     } else {
       // Fallback: listar cada carpeta directamente en Storage
       const listed = emptyCatalog();

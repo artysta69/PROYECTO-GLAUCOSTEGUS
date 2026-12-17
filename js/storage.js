@@ -210,9 +210,10 @@ export async function syncReportsFromSupabase() {
     if (!Array.isArray(rows)) return null;
 
     // Si la nube ya tiene datos, usarlos como fuente de verdad;
-    // si está vacía (primera vez antes de subir el Excel), no borrar los registros locales pendientes de subir.
-    if (rows.length > 0) {
-      const remoteReports = rows.map(fromSupabaseRow);
+    // excluir el registro interno de configuración de la galería (__gallery_manifest__).
+    const sightingRows = rows.filter((r) => r.id !== '__gallery_manifest__' && r.source !== 'system_gallery');
+    if (sightingRows.length > 0) {
+      const remoteReports = sightingRows.map(fromSupabaseRow);
       saveReports(remoteReports);
       return remoteReports;
     }
@@ -337,7 +338,7 @@ export async function clearAllSupabaseSightings() {
   if (!isSupabaseConfigured()) return false;
   try {
     const resp = await fetch(
-      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=neq.__keep_none__`,
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=neq.__gallery_manifest__`,
       {
         method: 'DELETE',
         headers: getSupabaseHeaders(),
