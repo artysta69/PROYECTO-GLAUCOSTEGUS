@@ -311,6 +311,32 @@ export async function deleteReportFromSupabase(id) {
   }
 }
 
+function normalizePhoneDigits(val) {
+  return String(val || '').replace(/\D/g, '').slice(-9);
+}
+
+/**
+ * Devuelve true si dos registros tienen contactos claramente distintos
+ * (por ejemplo, dos pescadores diferentes en la misma playa el mismo día).
+ * Si alguno de los dos no tiene contacto, NO se consideran incompatibles (podrían ser duplicados).
+ */
+function haveConflictingContacts(a, b) {
+  const telA = normalizePhoneDigits(a.telefono);
+  const telB = normalizePhoneDigits(b.telefono);
+  if (telA.length >= 7 && telB.length >= 7 && telA !== telB) return true;
+
+  const emailA = normalizeText(a.email);
+  const emailB = normalizeText(b.email);
+  if (emailA && emailB && emailA !== emailB) return true;
+
+  const nameA = normalizeText(a.nombre);
+  const nameB = normalizeText(b.nombre);
+  if (nameA && nameB && nameA !== nameB && !nameA.includes(nameB) && !nameB.includes(nameA)) {
+    return true;
+  }
+  return false;
+}
+
 export function reportFingerprint(r) {
   return [
     r.fecha || '',
@@ -322,31 +348,58 @@ export function reportFingerprint(r) {
   ].join('|');
 }
 
-export function deduplicateReports(list) {
-  const seen = new Map();
-  const out = [];
+function clusterByFingerprintAndContact(list) {
+  const byFp = new Map();
   for (const r of list) {
     const fp = reportFingerprint(r);
-    if (!seen.has(fp)) {
-      seen.set(fp, out.length);
-      out.push(r);
-    } else {
-      // Conservar la versión que tenga más datos (meteo o fotos)
-      const prevIdx = seen.get(fp);
-      const prev = out[prevIdx];
-      const prevScore =
-        (prev.direccionViento ? 1 : 0) +
-        (prev.momentoMarea ? 1 : 0) +
-        (prev.coeficiente ? 1 : 0) +
-        ((prev.media || []).length > 0 ? 2 : 0);
-      const currScore =
-        (r.direccionViento ? 1 : 0) +
-        (r.momentoMarea ? 1 : 0) +
-        (r.coeficiente ? 1 : 0) +
-        ((r.media || []).length > 0 ? 2 : 0);
-      if (currScore > prevScore) {
-        out[prevIdx] = r;
+    if (!byFp.has(fp)) byFp.set(fp, []);
+    byFp.get(fp).push(r);
+  }
+
+  // Dentro de cada fingerprint, separar en subgrupos compatibles por contacto
+  const clusters = [];
+  for (const bucket of byFp.values()) {
+    const subGroups = [];
+    for (const r of bucket) {
+      let placed = false;
+      for (const sg of subGroups) {
+        if (!sg.some((member) => haveConflictingContacts(member, r))) {
+          sg.push(r);
+          placed = true;
+          break;
+        }
       }
+      if (!placed) subGroups.push([r]);
+    }
+    clusters.push(...subGroups);
+  }
+  return clusters;
+}
+
+export function deduplicateReports(list) {
+  const clusters = clusterByFingerprintAndContact(list);
+  const out = [];
+  for (const group of clusters) {
+    if (group.length === 1) {
+      out.push(group[0]);
+    } else {
+      // Conservar la versión que tenga más datos (meteo, fotos o contacto)
+      let best = group[0];
+      let bestScore = -1;
+      for (const r of group) {
+        const score =
+          (r.direccionViento ? 1 : 0) +
+          (r.momentoMarea ? 1 : 0) +
+          (r.coeficiente ? 1 : 0) +
+          (r.nombre ? 1 : 0) +
+          (r.telefono ? 1 : 0) +
+          ((r.media || []).length > 0 ? 2 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = r;
+        }
+      }
+      out.push(best);
     }
   }
   return out;
@@ -386,13 +439,7 @@ export async function mergeImportedReports(importedList, replaceExisting = false
 }
 
 export function findDuplicateGroups(list) {
-  const groups = new Map();
-  for (const r of list) {
-    const fp = reportFingerprint(r);
-    if (!groups.has(fp)) groups.set(fp, []);
-    groups.get(fp).push(r);
-  }
-  return Array.from(groups.values()).filter((g) => g.length > 1);
+  return clusterByFingerprintAndContact(list).filter((g) => g.length > 1);
 }
 
 export function removeDuplicateReports() {
