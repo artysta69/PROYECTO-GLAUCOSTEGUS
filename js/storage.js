@@ -4,6 +4,8 @@ import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=58';
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=48';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
+const NOT_DUP_STORAGE_KEY = 'glaucostegus_not_dups_v1';
+const NOT_DUP_ROW_ID = '__not_duplicates__';
 const DEMO_SEEDED_KEY = 'glaucostegus_demo_seeded_v1';
 const DB_NAME = 'glaucostegus_media_db';
 const DB_STORE = 'media_files';
@@ -228,8 +230,27 @@ export async function syncReportsFromSupabase() {
     if (!Array.isArray(rows)) return null;
 
     // Si la nube ya tiene datos, usarlos como fuente de verdad;
-    // excluir el registro interno de configuración de la galería (__gallery_manifest__).
-    const sightingRows = rows.filter((r) => r.id !== '__gallery_manifest__' && r.source !== 'system_gallery');
+    // extraer la lista de pares marcados como "no duplicados" y excluir registros internos del sistema.
+    const notDupRow = rows.find((r) => r.id === NOT_DUP_ROW_ID);
+    if (notDupRow?.comentarios) {
+      try {
+        const parsed = JSON.parse(notDupRow.comentarios);
+        if (Array.isArray(parsed)) {
+          const merged = new Set([...loadNotDuplicatePairs(), ...parsed]);
+          saveNotDuplicatePairs(Array.from(merged));
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    const sightingRows = rows.filter(
+      (r) =>
+        r.id !== '__gallery_manifest__' &&
+        r.id !== NOT_DUP_ROW_ID &&
+        r.source !== 'system_gallery' &&
+        r.source !== 'system_not_dups'
+    );
     if (sightingRows.length > 0) {
       const remoteReports = sightingRows.map(fromSupabaseRow);
       saveReports(remoteReports);
@@ -348,7 +369,67 @@ export function reportFingerprint(r) {
   ].join('|');
 }
 
+function pairKey(idA, idB) {
+  return [String(idA || ''), String(idB || '')].sort().join('::');
+}
+
+export function loadNotDuplicatePairs() {
+  try {
+    const raw = localStorage.getItem(NOT_DUP_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+function saveNotDuplicatePairs(pairs) {
+  try {
+    localStorage.setItem(NOT_DUP_STORAGE_KEY, JSON.stringify(pairs));
+  } catch {
+    // ignore
+  }
+}
+
+export async function markGroupAsNotDuplicates(ids) {
+  const uniqueIds = Array.from(new Set((ids || []).filter(Boolean)));
+  if (uniqueIds.length < 2) return;
+  const set = new Set(loadNotDuplicatePairs());
+  for (let i = 0; i < uniqueIds.length; i++) {
+    for (let j = i + 1; j < uniqueIds.length; j++) {
+      set.add(pairKey(uniqueIds[i], uniqueIds[j]));
+    }
+  }
+  const updated = Array.from(set);
+  saveNotDuplicatePairs(updated);
+
+  if (isSupabaseConfigured()) {
+    try {
+      await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`, {
+        method: 'POST',
+        headers: getSupabaseHeaders({
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        }),
+        body: JSON.stringify([
+          {
+            id: NOT_DUP_ROW_ID,
+            source: 'system_not_dups',
+            comentarios: JSON.stringify(updated),
+          },
+        ]),
+      });
+    } catch {
+      // ignore offline
+    }
+  }
+}
+
 function clusterByFingerprintAndContact(list) {
+  const notDupSet = new Set(loadNotDuplicatePairs());
   const byFp = new Map();
   for (const r of list) {
     const fp = reportFingerprint(r);
@@ -356,14 +437,17 @@ function clusterByFingerprintAndContact(list) {
     byFp.get(fp).push(r);
   }
 
-  // Dentro de cada fingerprint, separar en subgrupos compatibles por contacto
+  // Dentro de cada fingerprint, separar en subgrupos compatibles por contacto y no descartados manualmente
   const clusters = [];
   for (const bucket of byFp.values()) {
     const subGroups = [];
     for (const r of bucket) {
       let placed = false;
       for (const sg of subGroups) {
-        if (!sg.some((member) => haveConflictingContacts(member, r))) {
+        const incompatible = sg.some(
+          (member) => haveConflictingContacts(member, r) || notDupSet.has(pairKey(member.id, r.id))
+        );
+        if (!incompatible) {
           sg.push(r);
           placed = true;
           break;
@@ -409,7 +493,7 @@ export async function clearAllSupabaseSightings() {
   if (!isSupabaseConfigured()) return false;
   try {
     const resp = await fetch(
-      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=neq.__gallery_manifest__`,
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=not.in.(__gallery_manifest__,${NOT_DUP_ROW_ID})`,
       {
         method: 'DELETE',
         headers: getSupabaseHeaders(),

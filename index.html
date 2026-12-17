@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=79" />
+  <link rel="stylesheet" href="./css/styles.css?v=81" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -165,10 +165,7 @@
         <div id="observer-collapsed-bar" class="observer-collapsed-bar hidden">
           <div class="observer-collapsed-info">
             <span class="observer-avatar">👤</span>
-            <div>
-              <strong id="observer-collapsed-name">—</strong>
-              <span id="observer-collapsed-meta" class="observer-collapsed-meta"></span>
-            </div>
+            <strong id="observer-collapsed-name">—</strong>
           </div>
           <button type="button" id="btn-switch-observer" class="btn btn-outline btn-sm" data-i18n="btnSwitchUser">
             👤 Cambiar usuario
@@ -270,12 +267,7 @@
         <!-- BLOQUE 3: METEO Y MAR (AUTO-RELLENABLE) -->
         <div class="form-card protocol-card meteo-card" data-protocol="3">
           <div class="card-head">
-            <div class="card-head-flex">
-              <h2 data-i18n="p2Title">Condiciones de Viento y Marea</h2>
-              <button type="button" id="btn-calc-meteo" class="btn btn-teal btn-sm" data-i18n="btnRecalc">
-                ⚡ Recalcular
-              </button>
-            </div>
+            <h2 data-i18n="p2Title">Condiciones de Viento y Marea</h2>
           </div>
 
           <!-- CONSOLA OCEANOGRÁFICA EN VIVO -->
@@ -619,94 +611,109 @@
         </div>
       </div>
 
-      <!-- HERRAMIENTA DE IMPORTACIÓN EXCEL Y AUTO-RELLENO METEO/MAR -->
-      <div class="backfill-panel">
-        <div class="backfill-col">
-          <h3 data-i18n="bf1Title">1. Subir Excel histórico (~200 registros)</h3>
-          <p data-i18n-html="bf1Desc">Compatible con <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> exportados desde Google Forms. Reconoce automáticamente tus columnas.</p>
-          <div class="backfill-actions">
-            <label class="btn btn-outline file-btn">
-              <span data-i18n="bfChooseExcel">📂 Seleccionar archivo Excel</span>
-              <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" hidden />
-            </label>
-            <label class="checkbox-inline">
-              <input type="checkbox" id="excel-replace-mode" />
-              <span data-i18n="bfReplace">Reemplazar registros actuales</span>
-            </label>
-          </div>
-          <div id="excel-import-feedback" class="inline-feedback hidden"></div>
-        </div>
-
-        <div class="backfill-divider"></div>
-
-        <div class="backfill-col">
-          <h3 data-i18n="bf2Title">2. Auto-rellenar Meteo y Mar</h3>
-          <p data-i18n-html="bf2Desc">Completa <strong>Dirección y fuerza del viento</strong> (Open-Meteo histórico) + <strong>Marea y coeficiente</strong> a partir de Fecha, Hora y Localidad.</p>
-          <div class="backfill-actions">
-            <button type="button" id="btn-run-backfill" class="btn btn-teal">
-              <span data-i18n="bfFillMissing">⚡ Rellenar campos vacíos</span> (<span id="missing-meteo-count">0</span>)
-            </button>
-            <label class="checkbox-inline">
-              <input type="checkbox" id="backfill-overwrite-mode" />
-              <span data-i18n="bfOverwrite">Recalcular también los ya rellenos</span>
-            </label>
-          </div>
-          <div id="backfill-progress-wrap" class="progress-wrap hidden">
-            <div class="progress-bar"><div id="backfill-progress-fill" class="progress-fill"></div></div>
-            <span id="backfill-progress-text" class="progress-text">0 / 0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- GESTOR DE GALERÍA PÚBLICA (ADMIN) -->
-      <div class="admin-gallery-card">
-        <div class="admin-gallery-head">
-          <div>
-            <h3 data-i18n="adminGalTitle">🖼️ Galería Pública — Subir fotos y elegir portada</h3>
-            <p data-i18n="adminGalSub">Elige una carpeta para subir fotos o marca con ★ Portada la foto que aparecerá como fondo del botón.</p>
-          </div>
-        </div>
-        <div id="admin-gallery-tabs" class="gallery-modal-tabs admin-gallery-tabs"></div>
-        <div class="admin-gallery-controls">
-          <div class="field">
-            <label for="admin-gallery-cat" data-i18n="adminGalCatLbl">Sección</label>
-            <select id="admin-gallery-cat">
-              <option value="la-especie">🐟 La especie</option>
-              <option value="campanas-marcaje">🏷️ Campañas de marcaje</option>
-              <option value="el-equipo">👥 El equipo</option>
-              <option value="capturas">🎣 Capturas</option>
-              <option value="avistamientos">👀 Avistamientos</option>
-              <option value="videos">🎬 Vídeos (enlaces)</option>
-            </select>
-          </div>
-          <div class="field" id="admin-gallery-video-url-field" style="display:none;">
-            <label for="admin-gallery-video-url" data-i18n="adminGalVideoUrlLbl">Enlace del vídeo (YouTube, Google Drive, MP4...)</label>
-            <input type="url" id="admin-gallery-video-url" placeholder="https://youtu.be/... o https://drive.google.com/file/d/..." />
-          </div>
-          <div class="field">
-            <label for="admin-gallery-caption" data-i18n="adminGalCapLbl">Pie de foto / título (opcional)</label>
-            <input type="text" id="admin-gallery-caption" data-i18n-placeholder="adminGalCapPh" placeholder="Ej. Marcaje en Doñana, junio 2026..." />
-          </div>
-          <div class="field admin-gallery-upload-col">
-            <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
-            <div class="admin-gallery-btn-pair" id="admin-gallery-photo-btns">
-              <label class="btn btn-teal admin-gallery-upload-btn" for="admin-gallery-files">
-                <input type="file" id="admin-gallery-files" accept="image/*" multiple hidden />
-                <span data-i18n="adminGalUploadBtn">📤 Subir fotos</span>
-              </label>
-              <button type="button" id="btn-admin-gallery-paste" class="btn btn-outline admin-gallery-upload-btn" title="Pegar imagen del portapapeles (o usa Cmd+V / Ctrl+V)">
-                <span data-i18n="adminGalPasteBtn">📋 Pegar</span>
-              </button>
+      <!-- 1. ARCHIVOS (SUBIR EXCEL + AUTO-RELLENAR METEO/MAR) -->
+      <details class="admin-acc" id="acc-files">
+        <summary class="admin-acc-btn">
+          <span data-i18n="accFiles">📂 Archivos</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="backfill-panel">
+            <div class="backfill-col">
+              <h3 data-i18n="bf1Title">1. Subir Excel histórico (~200 registros)</h3>
+              <p data-i18n-html="bf1Desc">Compatible con <code>.xlsx</code>, <code>.xls</code> y <code>.csv</code> exportados desde Google Forms. Reconoce automáticamente tus columnas.</p>
+              <div class="backfill-actions">
+                <label class="btn btn-outline file-btn">
+                  <span data-i18n="bfChooseExcel">📂 Seleccionar archivo Excel</span>
+                  <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" hidden />
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="excel-replace-mode" />
+                  <span data-i18n="bfReplace">Reemplazar registros actuales</span>
+                </label>
+              </div>
+              <div id="excel-import-feedback" class="inline-feedback hidden"></div>
             </div>
-            <button type="button" id="btn-admin-gallery-add-video" class="btn btn-teal admin-gallery-upload-btn hidden">
-              <span data-i18n="adminGalAddVideoBtn">➕ Añadir vídeo</span>
-            </button>
+
+            <div class="backfill-divider"></div>
+
+            <div class="backfill-col">
+              <h3 data-i18n="bf2Title">2. Auto-rellenar Meteo y Mar</h3>
+              <p data-i18n-html="bf2Desc">Completa <strong>Dirección y fuerza del viento</strong> (Open-Meteo histórico) + <strong>Marea y coeficiente</strong> a partir de Fecha, Hora y Localidad.</p>
+              <div class="backfill-actions">
+                <button type="button" id="btn-run-backfill" class="btn btn-teal">
+                  <span data-i18n="bfFillMissing">⚡ Rellenar campos vacíos</span> (<span id="missing-meteo-count">0</span>)
+                </button>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="backfill-overwrite-mode" />
+                  <span data-i18n="bfOverwrite">Recalcular también los ya rellenos</span>
+                </label>
+              </div>
+              <div id="backfill-progress-wrap" class="progress-wrap hidden">
+                <div class="progress-bar"><div id="backfill-progress-fill" class="progress-fill"></div></div>
+                <span id="backfill-progress-text" class="progress-text">0 / 0</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div id="admin-gallery-status" class="inline-feedback hidden"></div>
-        <div id="admin-gallery-bulk-bar" class="admin-gallery-bulk-bar hidden"></div>
-        <div id="admin-gallery-grid" class="admin-gallery-grid"></div>
-      </div>
+      </details>
+
+      <!-- 2. GALERÍA PÚBLICA (ADMIN) -->
+      <details class="admin-acc" id="acc-gallery">
+        <summary class="admin-acc-btn">
+          <span data-i18n="accGallery">🖼️ Galería Pública</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="admin-gallery-card">
+            <div class="admin-gallery-head">
+              <div>
+                <p data-i18n="adminGalSub">Elige una carpeta para subir fotos, añadir enlaces de vídeo (YouTube/Google Drive) o elegir ★ Portada.</p>
+              </div>
+            </div>
+            <div id="admin-gallery-tabs" class="gallery-modal-tabs admin-gallery-tabs"></div>
+            <div class="admin-gallery-controls">
+              <div class="field">
+                <label for="admin-gallery-cat" data-i18n="adminGalCatLbl">Sección</label>
+                <select id="admin-gallery-cat">
+                  <option value="la-especie">🐟 La especie</option>
+                  <option value="campanas-marcaje">🏷️ Campañas de marcaje</option>
+                  <option value="el-equipo">👥 El equipo</option>
+                  <option value="capturas">🎣 Capturas</option>
+                  <option value="avistamientos">👀 Avistamientos</option>
+                  <option value="videos">🎬 Vídeos (enlaces)</option>
+                </select>
+              </div>
+              <div class="field" id="admin-gallery-video-url-field" style="display:none;">
+                <label for="admin-gallery-video-url" data-i18n="adminGalVideoUrlLbl">Enlace del vídeo (YouTube, Google Drive, MP4...)</label>
+                <input type="url" id="admin-gallery-video-url" placeholder="https://youtu.be/... o https://drive.google.com/file/d/..." />
+              </div>
+              <div class="field">
+                <label for="admin-gallery-caption" data-i18n="adminGalCapLbl">Pie de foto / título (opcional)</label>
+                <input type="text" id="admin-gallery-caption" data-i18n-placeholder="adminGalCapPh" placeholder="Ej. Marcaje en Doñana, junio 2026..." />
+              </div>
+              <div class="field admin-gallery-upload-col">
+                <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
+                <div class="admin-gallery-btn-pair" id="admin-gallery-photo-btns">
+                  <label class="btn btn-teal admin-gallery-upload-btn" for="admin-gallery-files">
+                    <input type="file" id="admin-gallery-files" accept="image/*" multiple hidden />
+                    <span data-i18n="adminGalUploadBtn">📤 Subir fotos</span>
+                  </label>
+                  <button type="button" id="btn-admin-gallery-paste" class="btn btn-outline admin-gallery-upload-btn" title="Pegar imagen del portapapeles (o usa Cmd+V / Ctrl+V)">
+                    <span data-i18n="adminGalPasteBtn">📋 Pegar</span>
+                  </button>
+                </div>
+                <button type="button" id="btn-admin-gallery-add-video" class="btn btn-teal admin-gallery-upload-btn hidden">
+                  <span data-i18n="adminGalAddVideoBtn">➕ Añadir vídeo</span>
+                </button>
+              </div>
+            </div>
+            <div id="admin-gallery-status" class="inline-feedback hidden"></div>
+            <div id="admin-gallery-bulk-bar" class="admin-gallery-bulk-bar hidden"></div>
+            <div id="admin-gallery-grid" class="admin-gallery-grid"></div>
+          </div>
+        </div>
+      </details>
 
       <!-- FILTROS -->
       <div class="filter-bar">
@@ -731,98 +738,121 @@
         <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm" data-i18n="btnClearFilters">Limpiar</button>
       </div>
 
-      <!-- MAPA INTERACTIVO CÁDIZ Y HUELVA -->
-      <div class="map-card">
-        <div class="map-card-head">
-          <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Cádiz, Huelva y Portugal</h3>
-          <div class="map-legend">
-            <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
-            <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
-            <span><i class="dot dot-red"></i> <span data-i18n="legendRed">Encontrado muerto</span></span>
+      <!-- 3. MAPA DE AVISTAMIENTOS -->
+      <details class="admin-acc" id="acc-map">
+        <summary class="admin-acc-btn">
+          <span data-i18n="accMap">🗺️ Mapa de avistamientos</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="map-card">
+            <div class="map-card-head">
+              <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Cádiz, Huelva y Portugal</h3>
+              <div class="map-legend">
+                <span><i class="dot dot-green"></i> <span data-i18n="legendGreen">Devuelto / Vivo</span></span>
+                <span><i class="dot dot-amber"></i> <span data-i18n="legendAmber">No devuelto / Sin dato</span></span>
+                <span><i class="dot dot-red"></i> <span data-i18n="legendRed">Encontrado muerto</span></span>
+              </div>
+            </div>
+            <div id="sightings-map" class="sightings-map"></div>
           </div>
         </div>
-        <div id="sightings-map" class="sightings-map"></div>
-      </div>
+      </details>
 
-      <!-- GRÁFICOS CIENTÍFICOS INTERACTIVOS -->
-      <div class="charts-card">
-        <div class="charts-card-head">
-          <div>
-            <h3 data-i18n="chartsTitle">📊 Gráficos y comparativa científica</h3>
-            <span id="analytics-chart-summary" class="charts-summary"></span>
-          </div>
-          <button type="button" id="btn-chart-download" class="btn btn-outline btn-sm" data-i18n="btnChartDownload">
-            📸 Guardar PNG
-          </button>
-        </div>
+      <!-- 4. GRÁFICOS CIENTÍFICOS INTERACTIVOS -->
+      <details class="admin-acc" id="acc-charts">
+        <summary class="admin-acc-btn">
+          <span data-i18n="accCharts">📊 Gráficos</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="charts-card">
+            <div class="charts-card-head">
+              <div>
+                <h3 data-i18n="chartsTitle">📊 Gráficos y comparativa científica</h3>
+                <span id="analytics-chart-summary" class="charts-summary"></span>
+              </div>
+              <button type="button" id="btn-chart-download" class="btn btn-outline btn-sm" data-i18n="btnChartDownload">
+                📸 Guardar PNG
+              </button>
+            </div>
 
-        <div class="charts-controls">
-          <div class="field">
-            <label for="chart-field-1" data-i18n="chartLblField1">Campo principal (Eje)</label>
-            <select id="chart-field-1"></select>
-          </div>
-          <div class="field">
-            <label for="chart-field-2" data-i18n="chartLblField2">Comparar con 2º campo (opcional)</label>
-            <select id="chart-field-2"></select>
-          </div>
-          <div class="field">
-            <label for="chart-type" data-i18n="chartLblType">Tipo de gráfico</label>
-            <select id="chart-type"></select>
-          </div>
-          <div class="field">
-            <label for="chart-metric" data-i18n="chartLblMetric">Métrica</label>
-            <select id="chart-metric"></select>
-          </div>
-        </div>
+            <div class="charts-controls">
+              <div class="field">
+                <label for="chart-field-1" data-i18n="chartLblField1">Campo principal (Eje)</label>
+                <select id="chart-field-1"></select>
+              </div>
+              <div class="field">
+                <label for="chart-field-2" data-i18n="chartLblField2">Comparar con 2º campo (opcional)</label>
+                <select id="chart-field-2"></select>
+              </div>
+              <div class="field">
+                <label for="chart-type" data-i18n="chartLblType">Tipo de gráfico</label>
+                <select id="chart-type"></select>
+              </div>
+              <div class="field">
+                <label for="chart-metric" data-i18n="chartLblMetric">Métrica</label>
+                <select id="chart-metric"></select>
+              </div>
+            </div>
 
-        <div class="chart-canvas-wrap">
-          <canvas id="analytics-chart-canvas"></canvas>
-          <div id="analytics-chart-empty" class="chart-empty hidden"></div>
-        </div>
-      </div>
-
-      <!-- TABLA DE REGISTROS -->
-      <div class="table-card">
-        <div class="table-card-head">
-          <h3><span data-i18n="tableRecordsTitle">Registros</span> (<span id="table-filtered-count">0</span>)</h3>
-          <div class="table-head-right">
-            <button type="button" id="btn-review-dups" class="btn btn-teal btn-sm hidden"><span data-i18n="btnReviewDups">🔍 Revisar duplicados</span> (<span id="dup-groups-count">0</span>)</button>
-            <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden"><span data-i18n="btnDedup">🧹 Eliminar duplicados</span> (<span id="dup-count">0</span>)</button>
-            <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden" data-i18n="btnClearDemo">Quitar ejemplos demo</button>
+            <div class="chart-canvas-wrap">
+              <canvas id="analytics-chart-canvas"></canvas>
+              <div id="analytics-chart-empty" class="chart-empty hidden"></div>
+            </div>
           </div>
         </div>
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th class="sortable-th sort-active" data-sort="fecha" title="Ordenar por fecha">
-                  <span data-i18n="thDateTime">Fecha / Hora</span> <span class="sort-icon">▼</span>
-                </th>
-                <th class="sortable-th" data-sort="localidad" title="Ordenar por localidad / playa">
-                  <span data-i18n="thLocBeach">Localidad / Playa</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th class="sortable-th" data-sort="ejemplar" title="Ordenar por talla / ejemplar">
-                  <span data-i18n="thSpecimen">Ejemplar</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th class="sortable-th" data-sort="devuelto" title="Ordenar por devolución">
-                  <span data-i18n="thReleased">Devuelto</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th class="sortable-th" data-sort="viento" title="Ordenar por viento">
-                  <span data-i18n="thWind">Viento</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th class="sortable-th" data-sort="marea" title="Ordenar por marea / coeficiente">
-                  <span data-i18n="thTideCoef">Marea / Coef.</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th class="sortable-th" data-sort="pesca" title="Ordenar por arte de pesca">
-                  <span data-i18n="thFishing">Pesca</span> <span class="sort-icon">⇅</span>
-                </th>
-                <th data-i18n="thActions">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="reports-tbody"></tbody>
-          </table>
+      </details>
+
+      <!-- 5. REGISTROS -->
+      <details class="admin-acc" id="acc-records">
+        <summary class="admin-acc-btn">
+          <span>📋 <span data-i18n="tableRecordsTitle">Registros</span> (<span id="table-filtered-count">0</span>)</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="table-card">
+            <div class="table-card-head">
+              <div class="table-head-right">
+                <button type="button" id="btn-review-dups" class="btn btn-teal btn-sm hidden"><span data-i18n="btnReviewDups">🔍 Revisar duplicados</span> (<span id="dup-groups-count">0</span>)</button>
+                <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden"><span data-i18n="btnDedup">🧹 Eliminar duplicados</span> (<span id="dup-count">0</span>)</button>
+                <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden" data-i18n="btnClearDemo">Quitar ejemplos demo</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="sortable-th sort-active" data-sort="fecha" title="Ordenar por fecha">
+                      <span data-i18n="thDateTime">Fecha / Hora</span> <span class="sort-icon">▼</span>
+                    </th>
+                    <th class="sortable-th" data-sort="localidad" title="Ordenar por localidad / playa">
+                      <span data-i18n="thLocBeach">Localidad / Playa</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th class="sortable-th" data-sort="ejemplar" title="Ordenar por talla / ejemplar">
+                      <span data-i18n="thSpecimen">Ejemplar</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th class="sortable-th" data-sort="devuelto" title="Ordenar por devolución">
+                      <span data-i18n="thReleased">Devuelto</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th class="sortable-th" data-sort="viento" title="Ordenar por viento">
+                      <span data-i18n="thWind">Viento</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th class="sortable-th" data-sort="marea" title="Ordenar por marea / coeficiente">
+                      <span data-i18n="thTideCoef">Marea / Coef.</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th class="sortable-th" data-sort="pesca" title="Ordenar por arte de pesca">
+                      <span data-i18n="thFishing">Pesca</span> <span class="sort-icon">⇅</span>
+                    </th>
+                    <th data-i18n="thActions">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
       </div>
     </section>
   </main>
@@ -1033,6 +1063,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=80"></script>
+  <script type="module" src="./js/app.js?v=81"></script>
 </body>
 </html>

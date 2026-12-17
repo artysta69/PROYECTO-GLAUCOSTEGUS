@@ -1419,6 +1419,71 @@ a:hover {
   right: 16px;
 }
 
+/* ===== SECCIONES COLAPSABLES EN ADMIN ===== */
+.admin-acc {
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.admin-acc-btn {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  border-left: 3px solid var(--gold);
+  transition: background 0.15s;
+}
+
+.admin-acc-btn::-webkit-details-marker {
+  display: none;
+}
+
+.admin-acc-btn:hover {
+  background: linear-gradient(135deg, #112b3e 0%, #17445e 100%);
+}
+
+.admin-acc-chev {
+  color: var(--gold);
+  font-size: 1rem;
+  transition: transform 0.2s;
+}
+
+.admin-acc[open] > .admin-acc-btn {
+  border-bottom: 1px solid rgba(208, 160, 74, 0.4);
+}
+
+.admin-acc[open] > .admin-acc-btn .admin-acc-chev {
+  transform: rotate(180deg);
+}
+
+.admin-acc-body {
+  padding: 0;
+}
+
+.admin-acc-body > .backfill-panel,
+.admin-acc-body > .admin-gallery-card,
+.admin-acc-body > .map-card,
+.admin-acc-body > .charts-card,
+.admin-acc-body > .table-card {
+  margin-bottom: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 /* ===== ADMIN GALLERY UPLOADER ===== */
 .admin-gallery-card {
   background: var(--surface);

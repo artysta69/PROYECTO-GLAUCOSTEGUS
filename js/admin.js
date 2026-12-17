@@ -26,9 +26,10 @@ import {
   saveMediaFiles,
   deduplicateReports,
   findDuplicateGroups,
+  markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=78';
+} from './storage.js?v=81';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
@@ -105,6 +106,21 @@ export function initAdminDashboard({ onCountChange }) {
 
   const map = new SightingsMap('sightings-map', (id) => openDetailModal(id));
   const charts = initChartsPanel();
+
+  // Al desplegar el acordeón del Mapa o Gráficos, refrescar tamaño para evitar lienzo en gris
+  document.getElementById('acc-map')?.addEventListener('toggle', (e) => {
+    if (e.target.open) {
+      setTimeout(() => {
+        map.refreshSize();
+        map.renderReports(sortReportsList(getFilteredReports()));
+      }, 60);
+    }
+  });
+  document.getElementById('acc-charts')?.addEventListener('toggle', (e) => {
+    if (e.target.open) {
+      setTimeout(() => charts.update(sortReportsList(getFilteredReports())), 60);
+    }
+  });
 
   // Estado de ordenación tipo Excel en las cabeceras de la tabla
   let sortKey = 'fecha';
@@ -428,6 +444,9 @@ export function initAdminDashboard({ onCountChange }) {
               <span class="dup-group-badge">${isEn ? 'Group' : 'Grupo'} ${gIdx + 1} / ${groups.length}</span>
               <strong>${escapeHtml(title)}</strong>
               <span class="dup-group-count">${group.length} ${isEn ? 'copies' : 'copias'}</span>
+              <button type="button" class="btn btn-outline btn-sm dup-not-dup-btn" data-dup-ignore-group="${gIdx}">
+                ✓ ${isEn ? 'Not duplicates' : 'No son duplicados'}
+              </button>
               <button type="button" class="btn btn-teal btn-sm dup-merge-group-btn" data-dup-merge-group="${gIdx}">
                 🔀 ${isEn ? 'Merge into 1 record' : 'Fusionar en 1 registro'}
               </button>
@@ -439,6 +458,17 @@ export function initAdminDashboard({ onCountChange }) {
         `;
       })
       .join('');
+
+    dupModalBody.querySelectorAll('[data-dup-ignore-group]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const gIdx = Number(btn.dataset.dupIgnoreGroup);
+        const group = groups[gIdx];
+        if (!group || group.length < 2) return;
+        await markGroupAsNotDuplicates(group.map((r) => r.id));
+        renderAll();
+        openDuplicateReviewModal();
+      });
+    });
 
     dupModalBody.querySelectorAll('[data-dup-merge-group]').forEach((btn) => {
       btn.addEventListener('click', () => {

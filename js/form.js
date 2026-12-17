@@ -56,11 +56,6 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     collapseObserverBtn?.classList.toggle('hidden', !hasCompleteObserver());
     if (canCollapse) {
       if (observerBarNameEl) observerBarNameEl.textContent = (nombreEl?.value || '').trim();
-      if (observerBarMetaEl) {
-        observerBarMetaEl.textContent = [(telefonoEl?.value || '').trim(), (emailEl?.value || '').trim()]
-          .filter(Boolean)
-          .join(' · ');
-      }
     }
   }
 
@@ -305,7 +300,7 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
 
   fechaEl.addEventListener('change', scheduleAutoMeteo);
   horaEl.addEventListener('change', scheduleAutoMeteo);
-  calcBtn.addEventListener('click', () => runAutoMeteo(true));
+  calcBtn?.addEventListener('click', () => runAutoMeteo(true));
   gpsBtn.addEventListener('click', handleGpsQuickFill);
 
   // Clic en el stepper para saltar suavemente a cada protocolo
@@ -668,8 +663,10 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       return;
     }
 
-    calcBtn.disabled = true;
-    calcBtn.textContent = 'Calculando...';
+    if (calcBtn) {
+      calcBtn.disabled = true;
+      calcBtn.textContent = 'Calculando...';
+    }
     showMeteoStatus('info', 'Consultando viento en Open-Meteo y calculando marea astronómica...');
 
     try {
@@ -704,8 +701,10 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
     } catch (err) {
       showMeteoStatus('warn', err.message || 'No se pudieron calcular los datos meteo.');
     } finally {
-      calcBtn.disabled = false;
-      calcBtn.textContent = '⚡ Recalcular';
+      if (calcBtn) {
+        calcBtn.disabled = false;
+        calcBtn.textContent = '⚡ Recalcular';
+      }
     }
   }
 
