@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=70" />
+  <link rel="stylesheet" href="./css/styles.css?v=72" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -637,10 +637,11 @@
       <div class="admin-gallery-card">
         <div class="admin-gallery-head">
           <div>
-            <h3 data-i18n="adminGalTitle">🖼️ Galería Pública — Subir fotos</h3>
-            <p data-i18n="adminGalSub">Sube fotos a cualquiera de las 5 secciones visibles en la página principal.</p>
+            <h3 data-i18n="adminGalTitle">🖼️ Galería Pública — Subir fotos y elegir portada</h3>
+            <p data-i18n="adminGalSub">Elige una carpeta para subir fotos o marca con ★ Portada la foto que aparecerá como fondo del botón.</p>
           </div>
         </div>
+        <div id="admin-gallery-tabs" class="gallery-modal-tabs admin-gallery-tabs"></div>
         <div class="admin-gallery-controls">
           <div class="field">
             <label for="admin-gallery-cat" data-i18n="adminGalCatLbl">Sección</label>
@@ -665,6 +666,7 @@
           </div>
         </div>
         <div id="admin-gallery-status" class="inline-feedback hidden"></div>
+        <div id="admin-gallery-bulk-bar" class="admin-gallery-bulk-bar hidden"></div>
         <div id="admin-gallery-grid" class="admin-gallery-grid"></div>
       </div>
 
@@ -992,6 +994,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=70"></script>
+  <script type="module" src="./js/app.js?v=72"></script>
 </body>
 </html>

@@ -1356,20 +1356,29 @@ a:hover {
   white-space: nowrap;
 }
 
+.admin-gallery-tabs {
+  margin-bottom: 12px;
+}
+
 .admin-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
 
 .admin-gallery-thumb {
   position: relative;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(130, 206, 224, 0.3);
+  border: 1.5px solid rgba(130, 206, 224, 0.3);
   aspect-ratio: 4 / 3;
   background: #0b1c29;
+}
+
+.admin-gallery-thumb.is-cover {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(215, 166, 76, 0.32);
 }
 
 .admin-gallery-thumb img {
@@ -1377,6 +1386,140 @@ a:hover {
   height: 100%;
   object-fit: cover;
   display: block;
+  cursor: pointer;
+}
+
+.admin-gallery-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(11, 28, 41, 0.56);
+  border: 1px solid rgba(130, 206, 224, 0.25);
+}
+
+.admin-bulk-left,
+.admin-bulk-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-bulk-right {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.admin-bulk-right input[type="text"] {
+  flex: 1;
+  min-width: 180px;
+  max-width: 340px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.admin-bulk-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.admin-gallery-thumb.is-selected {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+}
+
+.admin-select-box {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(11, 28, 41, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.admin-select-box input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.admin-cover-btn {
+  position: absolute;
+  top: 6px;
+  left: 34px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(11, 28, 41, 0.82);
+  color: #e6f2f8;
+  font-family: inherit;
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.admin-gallery-cap-btn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 7px;
+  border: none;
+  background: rgba(7, 19, 29, 0.86);
+  color: #e6f2f8;
+  font-family: inherit;
+  font-size: 0.7rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-gallery-cap-btn span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-gallery-cap-btn:hover {
+  background: rgba(215, 166, 76, 0.92);
+  color: var(--navy);
+}
+
+.cap-edit-ico {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+}
+
+.admin-cover-btn:hover {
+  border-color: var(--gold);
+  color: #ffe29f;
+}
+
+.admin-cover-btn.active {
+  background: var(--gold);
+  color: var(--navy);
+  border-color: var(--gold);
+  font-weight: 800;
 }
 
 .admin-gallery-cap {

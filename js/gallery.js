@@ -4,7 +4,7 @@
 
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=70';
 import { prepareMediaFile } from './storage.js?v=70';
-import { getLang } from './i18n.js?v=70';
+import { getLang } from './i18n.js?v=71';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_PATH = 'gallery/manifest.json';
@@ -29,7 +29,7 @@ const BUILTIN_PHOTOS = {
 };
 
 function emptyCatalog() {
-  const out = {};
+  const out = { _covers: {}, _builtinCaptions: {} };
   for (const c of GALLERY_CATEGORIES) out[c.id] = [];
   return out;
 }
@@ -41,6 +41,11 @@ function loadCachedCatalog() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         const out = emptyCatalog();
+        out._covers = parsed._covers && typeof parsed._covers === 'object' ? { ...parsed._covers } : {};
+        out._builtinCaptions =
+          parsed._builtinCaptions && typeof parsed._builtinCaptions === 'object'
+            ? { ...parsed._builtinCaptions }
+            : {};
         for (const c of GALLERY_CATEGORIES) {
           out[c.id] = Array.isArray(parsed[c.id]) ? parsed[c.id] : [];
         }
@@ -74,6 +79,9 @@ async function fetchManifestFromCloud() {
     const data = await resp.json();
     if (!data || typeof data !== 'object') return null;
     const out = emptyCatalog();
+    out._covers = data._covers && typeof data._covers === 'object' ? { ...data._covers } : {};
+    out._builtinCaptions =
+      data._builtinCaptions && typeof data._builtinCaptions === 'object' ? { ...data._builtinCaptions } : {};
     for (const c of GALLERY_CATEGORIES) {
       out[c.id] = Array.isArray(data[c.id]) ? data[c.id] : [];
     }
@@ -184,6 +192,7 @@ export function initGallery() {
   let catalog = loadCachedCatalog();
   let activeModalCat = GALLERY_CATEGORIES[0].id;
   let activeAdminCat = GALLERY_CATEGORIES[0].id;
+  let selectedIds = new Set();
   let lightboxItems = [];
   let lightboxIdx = 0;
 
@@ -202,10 +211,12 @@ export function initGallery() {
   const lightboxNext = document.getElementById('lightbox-next');
 
   // Elementos Admin
+  const adminTabsEl = document.getElementById('admin-gallery-tabs');
   const adminCatSelect = document.getElementById('admin-gallery-cat');
   const adminCaptionInput = document.getElementById('admin-gallery-caption');
   const adminFileInput = document.getElementById('admin-gallery-files');
   const adminStatusEl = document.getElementById('admin-gallery-status');
+  const adminBulkBarEl = document.getElementById('admin-gallery-bulk-bar');
   const adminGridEl = document.getElementById('admin-gallery-grid');
 
   function catLabel(catId) {
@@ -216,8 +227,41 @@ export function initGallery() {
 
   function getCategoryPhotos(catId) {
     const uploaded = catalog[catId] || [];
-    const builtins = BUILTIN_PHOTOS[catId] || [];
+    const builtins = (BUILTIN_PHOTOS[catId] || []).map((b) => ({
+      ...b,
+      caption:
+        catalog._builtinCaptions && Object.prototype.hasOwnProperty.call(catalog._builtinCaptions, b.id)
+          ? catalog._builtinCaptions[b.id]
+          : b.caption,
+    }));
     return [...uploaded, ...builtins];
+  }
+
+  async function applyCaptionToIds(ids, newCaption) {
+    const idSet = new Set(ids);
+    const list = catalog[activeAdminCat] || [];
+    for (const item of list) {
+      if (idSet.has(item.id)) item.caption = newCaption;
+    }
+    const builtins = BUILTIN_PHOTOS[activeAdminCat] || [];
+    for (const b of builtins) {
+      if (idSet.has(b.id)) {
+        if (!catalog._builtinCaptions || typeof catalog._builtinCaptions !== 'object') {
+          catalog._builtinCaptions = {};
+        }
+        catalog._builtinCaptions[b.id] = newCaption;
+      }
+    }
+    saveCachedCatalog(catalog);
+    await saveManifestToCloud(catalog);
+  }
+
+  function getActiveCoverUrl(catId) {
+    const items = getCategoryPhotos(catId);
+    const chosen = catalog._covers?.[catId];
+    if (chosen && items.some((x) => x.url === chosen)) return chosen;
+    const cat = GALLERY_CATEGORIES.find((c) => c.id === catId);
+    return items[0]?.url || cat?.defaultCover || '';
   }
 
   function updatePublicCounts() {
@@ -230,9 +274,8 @@ export function initGallery() {
         badge.textContent = String(count);
         badge.classList.toggle('hidden', count === 0);
       }
-      // Usar la primera foto de la galería (o portada por defecto) como fondo del botón
-      const cat = GALLERY_CATEGORIES.find((c) => c.id === catId);
-      const coverUrl = items[0]?.url || cat?.defaultCover || '';
+      // Usar la portada elegida (o primera foto / portada por defecto) como fondo del botón
+      const coverUrl = getActiveCoverUrl(catId);
       if (coverUrl) {
         btn.style.backgroundImage = `url('${coverUrl.replace(/'/g, "\\'")}')`;
         btn.classList.add('has-cover');
@@ -354,37 +397,211 @@ export function initGallery() {
     lightbox?.classList.add('hidden');
   }
 
+  function renderAdminTabs() {
+    if (!adminTabsEl) return;
+    const isEn = getLang() === 'en';
+    adminTabsEl.innerHTML = GALLERY_CATEGORIES.map((c) => {
+      const count = getCategoryPhotos(c.id).length;
+      return `
+        <button type="button" class="gallery-tab-btn${c.id === activeAdminCat ? ' active' : ''}" data-admin-cat="${c.id}">
+          ${escapeHtml(isEn ? c.en : c.es)}${count ? ` (${count})` : ''}
+        </button>
+      `;
+    }).join('');
+    adminTabsEl.querySelectorAll('[data-admin-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeAdminCat = b.dataset.adminCat;
+        selectedIds.clear();
+        if (adminCatSelect) adminCatSelect.value = activeAdminCat;
+        renderAdminGrid();
+      });
+    });
+  }
+
+  function renderBulkBar(items) {
+    if (!adminBulkBarEl) return;
+    const isEn = getLang() === 'en';
+    if (!items.length) {
+      adminBulkBarEl.classList.add('hidden');
+      adminBulkBarEl.innerHTML = '';
+      return;
+    }
+    // Limpiar IDs que ya no existan en esta carpeta
+    const validIds = new Set(items.map((x) => x.id));
+    selectedIds.forEach((id) => {
+      if (!validIds.has(id)) selectedIds.delete(id);
+    });
+
+    const allSelected = selectedIds.size === items.length && items.length > 0;
+    const count = selectedIds.size;
+
+    adminBulkBarEl.classList.remove('hidden');
+    adminBulkBarEl.innerHTML = `
+      <div class="admin-bulk-left">
+        <button type="button" id="btn-gal-toggle-all" class="btn btn-outline btn-sm">
+          ${allSelected ? (isEn ? 'Deselect all' : 'Quitar selección') : (isEn ? '☑ Select all' : '☑ Seleccionar todas')}
+        </button>
+        <span class="admin-bulk-count">${
+          count
+            ? isEn
+              ? `${count} selected`
+              : `${count} seleccionada(s)`
+            : isEn
+              ? 'Check multiple photos to set their caption at once'
+              : 'Marca varias fotos para ponerles pie de foto a la vez'
+        }</span>
+      </div>
+      ${
+        count > 0
+          ? `<div class="admin-bulk-right">
+               <input type="text" id="admin-bulk-caption-input" placeholder="${
+                 isEn ? 'Caption for selected photos...' : 'Pie de foto para las seleccionadas...'
+               }" />
+               <button type="button" id="btn-gal-apply-bulk-cap" class="btn btn-teal btn-sm">
+                 💾 ${isEn ? 'Apply caption' : 'Aplicar pie'}
+               </button>
+             </div>`
+          : ''
+      }
+    `;
+
+    document.getElementById('btn-gal-toggle-all')?.addEventListener('click', () => {
+      if (allSelected) {
+        selectedIds.clear();
+      } else {
+        items.forEach((it) => selectedIds.add(it.id));
+      }
+      renderAdminGrid();
+    });
+
+    document.getElementById('btn-gal-apply-bulk-cap')?.addEventListener('click', async () => {
+      const inp = document.getElementById('admin-bulk-caption-input');
+      const nextCap = (inp?.value || '').trim();
+      const targetIds = Array.from(selectedIds);
+      if (!targetIds.length) return;
+      await applyCaptionToIds(targetIds, nextCap);
+      selectedIds.clear();
+      renderAdminGrid();
+      if (adminStatusEl) {
+        adminStatusEl.className = 'inline-feedback';
+        adminStatusEl.textContent = isEn
+          ? `✅ Caption updated for ${targetIds.length} photo(s).`
+          : `✅ Pie de foto actualizado en ${targetIds.length} foto(s).`;
+        adminStatusEl.classList.remove('hidden');
+      }
+    });
+  }
+
   function renderAdminGrid() {
+    renderAdminTabs();
     if (!adminGridEl) return;
     const isEn = getLang() === 'en';
-    const items = catalog[activeAdminCat] || [];
+    const items = getCategoryPhotos(activeAdminCat);
+    const activeCover = getActiveCoverUrl(activeAdminCat);
+    renderBulkBar(items);
+
     if (!items.length) {
       adminGridEl.innerHTML = `<div class="admin-gallery-empty">${
-        isEn ? 'No photos in this category yet.' : 'No hay fotos en esta categoría todavía.'
+        isEn
+          ? 'No photos in this folder yet. Upload photos above and choose one as the button background.'
+          : 'No hay fotos en esta carpeta todavía. Sube fotos arriba y elige cualquiera como fondo del botón.'
       }</div>`;
       return;
     }
 
     adminGridEl.innerHTML = items
-      .map(
-        (item) => `
-        <div class="admin-gallery-thumb">
-          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || '')}" loading="lazy" />
-          ${item.caption ? `<div class="admin-gallery-cap">${escapeHtml(item.caption)}</div>` : ''}
-          <button type="button" class="media-remove" data-del-gal-id="${escapeHtml(item.id)}" title="${isEn ? 'Delete photo' : 'Eliminar foto'}">✕</button>
+      .map((item, idx) => {
+        const isCover = item.url === activeCover;
+        const isSel = selectedIds.has(item.id);
+        return `
+        <div class="admin-gallery-thumb${isCover ? ' is-cover' : ''}${isSel ? ' is-selected' : ''}">
+          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || '')}" loading="lazy" data-admin-lb-idx="${idx}" title="${isEn ? 'Click to view full size' : 'Pulsa para ver en grande'}" />
+          <label class="admin-select-box" title="${isEn ? 'Select for bulk caption' : 'Seleccionar para pie en bloque'}">
+            <input type="checkbox" class="admin-gal-check" data-sel-id="${escapeHtml(item.id)}"${isSel ? ' checked' : ''} />
+          </label>
+          <button type="button" class="admin-cover-btn${isCover ? ' active' : ''}" data-set-cover-url="${escapeHtml(item.url)}" title="${isEn ? 'Use as button background' : 'Usar como fondo del botón'}">
+            ${isCover ? (isEn ? '★ Cover' : '★ Portada') : (isEn ? '☆ Cover' : '☆ Portada')}
+          </button>
+          ${
+            !item.builtin
+              ? `<button type="button" class="media-remove" data-del-gal-id="${escapeHtml(item.id)}" title="${isEn ? 'Delete photo' : 'Eliminar foto'}">✕</button>`
+              : ''
+          }
+          <button type="button" class="admin-gallery-cap-btn" data-edit-cap-id="${escapeHtml(item.id)}" title="${isEn ? 'Add or edit caption' : 'Añadir o editar pie de foto'}">
+            <span>${item.caption ? escapeHtml(item.caption) : (isEn ? '+ Add caption' : '+ Añadir pie')}</span>
+            <span class="cap-edit-ico">✏️</span>
+          </button>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
+    adminGridEl.querySelectorAll('[data-admin-lb-idx]').forEach((img) => {
+      img.addEventListener('click', () => openLightbox(items, Number(img.dataset.adminLbIdx)));
+    });
+
+    adminGridEl.querySelectorAll('.admin-gal-check').forEach((chk) => {
+      chk.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const id = chk.dataset.selId;
+        if (chk.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        renderAdminGrid();
+      });
+    });
+
+    adminGridEl.querySelectorAll('[data-edit-cap-id]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const targetId = btn.dataset.editCapId;
+        const found = items.find((x) => x.id === targetId);
+        const promptLabel = isEn
+          ? 'Enter caption for this photo (leave blank to clear):'
+          : 'Escribe el pie de foto (déjalo vacío para quitarlo):';
+        const res = prompt(promptLabel, found?.caption || '');
+        if (res === null) return;
+        await applyCaptionToIds([targetId], res.trim());
+        renderAdminGrid();
+        if (adminStatusEl) {
+          adminStatusEl.className = 'inline-feedback';
+          adminStatusEl.textContent = isEn ? '✅ Photo caption saved.' : '✅ Pie de foto guardado.';
+          adminStatusEl.classList.remove('hidden');
+        }
+      });
+    });
+
+    adminGridEl.querySelectorAll('[data-set-cover-url]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const url = btn.dataset.setCoverUrl;
+        if (!catalog._covers || typeof catalog._covers !== 'object') catalog._covers = {};
+        catalog._covers[activeAdminCat] = url;
+        saveCachedCatalog(catalog);
+        updatePublicCounts();
+        renderAdminGrid();
+        await saveManifestToCloud(catalog);
+        if (adminStatusEl) {
+          adminStatusEl.className = 'inline-feedback';
+          adminStatusEl.textContent = isEn
+            ? `★ Button background updated for "${catLabel(activeAdminCat)}".`
+            : `★ Fondo del botón actualizado para "${catLabel(activeAdminCat)}".`;
+          adminStatusEl.classList.remove('hidden');
+        }
+      });
+    });
+
     adminGridEl.querySelectorAll('[data-del-gal-id]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
         const targetId = btn.dataset.delGalId;
         const msg = isEn ? 'Delete this photo from the public gallery?' : '¿Eliminar esta foto de la galería pública?';
         if (!confirm(msg)) return;
         const list = catalog[activeAdminCat] || [];
         const found = list.find((x) => x.id === targetId);
         catalog[activeAdminCat] = list.filter((x) => x.id !== targetId);
+        if (found && catalog._covers?.[activeAdminCat] === found.url) {
+          delete catalog._covers[activeAdminCat];
+        }
         saveCachedCatalog(catalog);
         updatePublicCounts();
         renderAdminGrid();
