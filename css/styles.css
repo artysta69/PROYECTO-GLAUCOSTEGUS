@@ -1484,6 +1484,14 @@ a:hover {
   box-shadow: none;
 }
 
+.admin-acc-filters-body {
+  padding: 12px 14px;
+}
+
+.admin-acc-filters-body .filter-bar {
+  margin-bottom: 0;
+}
+
 /* ===== ADMIN GALLERY UPLOADER ===== */
 .admin-gallery-card {
   background: var(--surface);
