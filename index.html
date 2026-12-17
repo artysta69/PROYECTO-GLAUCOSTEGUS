@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=82" />
+  <link rel="stylesheet" href="./css/styles.css?v=83" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -262,6 +262,13 @@
               />
             </div>
           </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="f-claridad" data-i18n="lblClaridad">Claridad del agua</label>
+            <select id="f-claridad" name="claridadAgua">
+              <option value="">Sin especificar</option>
+            </select>
+          </div>
         </div>
 
         <!-- BLOQUE 3: METEO Y MAR (AUTO-RELLENABLE) -->
@@ -293,20 +300,11 @@
             <div id="tide-preview" class="tide-preview hidden"></div>
           </div>
 
-          <div class="clarity-override-row">
-            <div class="field">
-              <label for="f-claridad" data-i18n="lblClaridad">Claridad del agua</label>
-              <select id="f-claridad" name="claridadAgua">
-                <option value="">Sin especificar</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="sr-only-spacer" aria-hidden="true">&nbsp;</label>
-              <button type="button" id="btn-toggle-meteo-override" class="meteo-override-trigger" aria-expanded="false">
-                <span data-i18n="meteoOverrideSummary">✏️ Ajustar manualmente viento y marea (opcional)</span>
-                <span class="override-chevron">▾</span>
-              </button>
-            </div>
+          <div style="margin-top: 12px;">
+            <button type="button" id="btn-toggle-meteo-override" class="meteo-override-trigger" aria-expanded="false">
+              <span data-i18n="meteoOverrideSummary">✏️ Ajustar manualmente viento y marea (opcional)</span>
+              <span class="override-chevron">▾</span>
+            </button>
           </div>
 
           <div id="meteo-override-panel" class="meteo-override-panel hidden">
@@ -591,25 +589,33 @@
         </div>
       </div>
 
-      <!-- TARJETAS DE RESUMEN (KPIs) -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label" data-i18n="kpiTotal">Registros totales</span>
-          <strong class="kpi-value" id="kpi-total">0</strong>
+      <!-- 0. DATOS DE AVISTAMIENTOS (KPIs) -->
+      <details class="admin-acc" id="acc-kpis">
+        <summary class="admin-acc-btn">
+          <span data-i18n="accKpis">📈 Datos de avistamientos</span>
+          <span class="admin-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="admin-acc-body">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiTotal">Registros totales</span>
+              <strong class="kpi-value" id="kpi-total">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiSpecimens">Ejemplares estimados</span>
+              <strong class="kpi-value" id="kpi-specimens">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiReleased">Devueltos / Vivos</span>
+              <strong class="kpi-value" id="kpi-released">0%</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiMeteo">Cobertura Meteo y Mar</span>
+              <strong class="kpi-value" id="kpi-meteo">0%</strong>
+            </div>
+          </div>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-label" data-i18n="kpiSpecimens">Ejemplares estimados</span>
-          <strong class="kpi-value" id="kpi-specimens">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label" data-i18n="kpiReleased">Devueltos / Vivos</span>
-          <strong class="kpi-value" id="kpi-released">0%</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label" data-i18n="kpiMeteo">Cobertura Meteo y Mar</span>
-          <strong class="kpi-value" id="kpi-meteo">0%</strong>
-        </div>
-      </div>
+      </details>
 
       <!-- 1. ARCHIVOS (SUBIR EXCEL + AUTO-RELLENAR METEO/MAR) -->
       <details class="admin-acc" id="acc-files">
@@ -715,13 +721,13 @@
         </div>
       </details>
 
-      <!-- FILTROS (APLICAN A MAPA, GRÁFICOS Y REGISTROS) -->
-      <details class="admin-acc" id="acc-filters">
+      <!-- 3. MAPA DE AVISTAMIENTOS (CON FILTROS DENTRO) -->
+      <details class="admin-acc" id="acc-map">
         <summary class="admin-acc-btn">
-          <span data-i18n="accFilters">🔎 Filtros (Mapa · Gráficos · Registros)</span>
+          <span data-i18n="accMap">🗺️ Mapa de avistamientos</span>
           <span class="admin-acc-chev" aria-hidden="true">▾</span>
         </summary>
-        <div class="admin-acc-body admin-acc-filters-body">
+        <div class="admin-acc-body">
           <div class="filter-bar">
             <input type="search" id="filter-search" data-i18n-placeholder="phAdminSearch" placeholder="Buscar playa, localidad, cebo, comentarios..." />
             <select id="filter-provincia">
@@ -743,16 +749,6 @@
             </select>
             <button type="button" id="btn-clear-filters" class="btn btn-ghost btn-sm" data-i18n="btnClearFilters">Limpiar</button>
           </div>
-        </div>
-      </details>
-
-      <!-- 3. MAPA DE AVISTAMIENTOS -->
-      <details class="admin-acc" id="acc-map">
-        <summary class="admin-acc-btn">
-          <span data-i18n="accMap">🗺️ Mapa de avistamientos</span>
-          <span class="admin-acc-chev" aria-hidden="true">▾</span>
-        </summary>
-        <div class="admin-acc-body">
           <div class="map-card">
             <div class="map-card-head">
               <h3 data-i18n="adminMapTitle">Mapa de avistamientos — Cádiz, Huelva y Portugal</h3>
@@ -1071,6 +1067,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=82"></script>
+  <script type="module" src="./js/app.js?v=83"></script>
 </body>
 </html>

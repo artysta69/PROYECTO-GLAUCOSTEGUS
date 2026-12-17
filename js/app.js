@@ -4,11 +4,11 @@ import { initPublicForm } from './form.js?v=81';
 import { initAdminDashboard } from './admin.js?v=81';
 import { loadReports, syncReportsFromSupabase } from './storage.js?v=81';
 import { normalizeText, LOCALIDADES } from './data.js?v=70';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=82';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=83';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
 import { initGallery } from './gallery.js?v=79';
 
-const CURRENT_APP_VERSION = 82;
+const CURRENT_APP_VERSION = 83;
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
 const ADMIN_SESSION_KEY = 'glaucostegus_admin_auth_v1';
