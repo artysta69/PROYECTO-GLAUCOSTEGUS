@@ -8,6 +8,7 @@ import { applyTranslations, getLang, setLang } from './i18n.js?v=73';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
 import { initGallery } from './gallery.js?v=75';
 
+const CURRENT_APP_VERSION = 76;
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
 const ADMIN_SESSION_KEY = 'glaucostegus_admin_auth_v1';
@@ -186,6 +187,34 @@ document.addEventListener('DOMContentLoaded', () => {
       admin.refreshFromStorage();
       updateMissionStrip();
     }
+  });
+
+  // Auto-actualización para accesos directos en pantalla de inicio (iPhone / Android PWA):
+  // Safari en modo pantalla de inicio cachea agresivamente index.html; comprobamos si hay una versión más nueva.
+  let checkingUpdate = false;
+  async function checkForAppUpdate() {
+    if (checkingUpdate || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
+    checkingUpdate = true;
+    try {
+      const resp = await fetch(`./index.html?nocache=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const html = await resp.text();
+      const match = html.match(/app\.js\?v=(\d+)/);
+      const remoteVer = match ? Number(match[1]) : 0;
+      if (remoteVer > CURRENT_APP_VERSION && sessionStorage.getItem('glc_reloaded_v') !== String(remoteVer)) {
+        sessionStorage.setItem('glc_reloaded_v', String(remoteVer));
+        const nextUrl = `${window.location.origin}${window.location.pathname}?v=${remoteVer}${window.location.hash || ''}`;
+        window.location.replace(nextUrl);
+      }
+    } catch {
+      // Sin conexión: seguir usando la versión local normalmente
+    } finally {
+      checkingUpdate = false;
+    }
+  }
+  setTimeout(checkForAppUpdate, 1500);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkForAppUpdate();
   });
 
   // Permitir abrir directamente el panel con #admin
