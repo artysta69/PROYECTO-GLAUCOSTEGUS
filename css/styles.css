@@ -2467,6 +2467,46 @@ textarea:focus {
   gap: 12px;
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.password-eye-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(215, 236, 245, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.password-eye-btn:hover,
+.password-eye-btn:focus-visible {
+  color: #f6d89c;
+  background: rgba(215, 166, 76, 0.14);
+  outline: none;
+}
+
+.password-eye-btn[aria-pressed="true"] {
+  color: #f6d89c;
+}
+
 .admin-header-actions {
   display: flex;
   align-items: center;

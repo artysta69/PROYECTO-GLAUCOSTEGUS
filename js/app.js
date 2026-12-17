@@ -8,7 +8,7 @@ import { applyTranslations, getLang, setLang } from './i18n.js?v=83';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
 import { initGallery } from './gallery.js?v=79';
 
-const CURRENT_APP_VERSION = 83;
+const CURRENT_APP_VERSION = 84;
 const ADMIN_USER = 'admin';
 const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
 const ADMIN_SESSION_KEY = 'glaucostegus_admin_auth_v1';
@@ -59,6 +59,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('admin-login-form');
   const loginError = document.getElementById('admin-login-error');
   const logoutBtn = document.getElementById('btn-admin-logout');
+  const adminPassInput = document.getElementById('admin-pass');
+  const togglePassBtn = document.getElementById('btn-toggle-admin-pass');
+
+  function setPasswordVisible(visible) {
+    if (!adminPassInput || !togglePassBtn) return;
+    adminPassInput.type = visible ? 'text' : 'password';
+    togglePassBtn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    togglePassBtn.querySelector('.eye-open')?.classList.toggle('hidden', visible);
+    togglePassBtn.querySelector('.eye-closed')?.classList.toggle('hidden', !visible);
+  }
+
+  togglePassBtn?.addEventListener('click', () => {
+    const isCurrentlyHidden = adminPassInput?.type !== 'text';
+    setPasswordVisible(isCurrentlyHidden);
+    adminPassInput?.focus();
+  });
 
   const admin = initAdminDashboard({
     onCountChange: (count) => {
@@ -96,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userVal === ADMIN_USER && passOk) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
       loginForm.reset();
+      setPasswordVisible(false);
       applyAuthUi();
     } else {
       loginError?.classList.remove('hidden');

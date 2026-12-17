@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=83" />
+  <link rel="stylesheet" href="./css/styles.css?v=84" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -562,7 +562,28 @@
           </div>
           <div class="field">
             <label for="admin-pass" data-i18n="lblAdminPass">Contraseña</label>
-            <input type="password" id="admin-pass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+            <div class="password-input-wrap">
+              <input type="password" id="admin-pass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+              <button
+                type="button"
+                id="btn-toggle-admin-pass"
+                class="password-eye-btn"
+                aria-label="Mostrar u ocultar contraseña"
+                aria-pressed="false"
+                title="Mostrar / ocultar contraseña"
+              >
+                <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.26"/>
+                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <div id="admin-login-error" class="form-error hidden">Usuario o contraseña incorrectos.</div>
           <button type="submit" class="btn btn-lg" data-i18n="btnAdminEnter">Entrar al Panel Científico</button>
@@ -1067,6 +1088,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=83"></script>
+  <script type="module" src="./js/app.js?v=84"></script>
 </body>
 </html>
