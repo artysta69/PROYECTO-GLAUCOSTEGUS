@@ -3893,3 +3893,23 @@ textarea:focus {
     height: 380px;
   }
 }
+
+
+/* ===== PROTECCIÓN DE FOTOS SUBIDAS ===== */
+.protected-photo {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.photo-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.gallery-photo-cap, .video-play-badge { z-index: 3; }
+.lightbox-shield { z-index: 2; }
+.lightbox-caption { position: relative; z-index: 3; }

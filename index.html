@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=84" />
+  <link rel="stylesheet" href="./css/styles.css?v=85" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -907,7 +907,8 @@
     <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Cerrar">✕</button>
     <button type="button" id="lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Anterior">‹</button>
     <div class="lightbox-stage">
-      <img id="lightbox-img" src="" alt="" />
+      <img id="lightbox-img" src="" alt="" draggable="false" class="protected-photo" />
+      <div id="lightbox-shield" class="photo-shield lightbox-shield" aria-hidden="true"></div>
       <div id="lightbox-video-wrap" class="lightbox-video-wrap hidden"></div>
       <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
@@ -1088,6 +1089,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=84"></script>
+  <script type="module" src="./js/app.js?v=85"></script>
 </body>
 </html>

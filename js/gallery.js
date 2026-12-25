@@ -315,6 +315,20 @@ export function initGallery() {
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightboxPrev = document.getElementById('lightbox-prev');
   const lightboxNext = document.getElementById('lightbox-next');
+  const lightboxShield = document.getElementById('lightbox-shield');
+
+  // Protección de fotos subidas: sin clic derecho, sin arrastrar, sin guardar
+  // con pulsación larga en móvil. (Disuasorio: una foto visible siempre se
+  // puede capturar con captura de pantalla.)
+  [modalGrid, lightbox].forEach((el) => {
+    if (!el) return;
+    el.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.gallery-photo-tile, .lightbox-stage')) e.preventDefault();
+    });
+    el.addEventListener('dragstart', (e) => {
+      if (e.target.closest('.gallery-photo-tile, .lightbox-stage')) e.preventDefault();
+    });
+  });
 
   // Elementos Admin
   const adminTabsEl = document.getElementById('admin-gallery-tabs');
@@ -464,11 +478,12 @@ export function initGallery() {
       .map((item, idx) => {
         const isVid = item.kind === 'video' || Boolean(item.videoUrl);
         const thumbHtml = item.url
-          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || cat.es)}" loading="lazy" />`
+          ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || cat.es)}" loading="lazy" draggable="false" class="protected-photo" />`
           : `<div class="gallery-video-placeholder">🎬</div>`;
         return `
         <button type="button" class="gallery-photo-tile${isVid ? ' is-video-tile' : ''}" data-lb-idx="${idx}">
           ${thumbHtml}
+          <span class="photo-shield" aria-hidden="true"></span>
           ${isVid ? '<span class="video-play-badge" aria-hidden="true">▶</span>' : ''}
           ${item.caption ? `<span class="gallery-photo-cap">${escapeHtml(item.caption)}</span>` : ''}
         </button>
@@ -512,9 +527,10 @@ export function initGallery() {
 
     if (isVid && lightboxVideoWrap) {
       lightboxImg?.classList.add('hidden');
+      lightboxShield?.classList.add('hidden');
       lightboxVideoWrap.classList.remove('hidden');
       if (item.provider === 'direct') {
-        lightboxVideoWrap.innerHTML = `<video src="${escapeHtml(item.embedUrl)}" controls autoplay playsinline class="lightbox-video-player"></video>`;
+        lightboxVideoWrap.innerHTML = `<video src="${escapeHtml(item.embedUrl)}" controls controlslist="nodownload" disablepictureinpicture autoplay playsinline class="lightbox-video-player protected-photo"></video>`;
       } else if (item.embedUrl) {
         lightboxVideoWrap.innerHTML = `<iframe src="${escapeHtml(item.embedUrl)}" class="lightbox-video-iframe" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
       } else {
@@ -525,6 +541,7 @@ export function initGallery() {
         lightboxVideoWrap.innerHTML = '';
         lightboxVideoWrap.classList.add('hidden');
       }
+      lightboxShield?.classList.remove('hidden');
       if (lightboxImg) {
         lightboxImg.classList.remove('hidden');
         lightboxImg.src = item.url;
