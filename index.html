@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./css/styles.css?v=87" />
+  <link rel="stylesheet" href="./css/styles.css?v=88" />
 </head>
 <body>
   <!-- Cabecera principal -->
@@ -618,7 +618,10 @@
           <div class="storage-meter" aria-hidden="true"><div id="storage-meter-fill"></div></div>
           <span id="storage-usage-info" class="muted">Calculando espacio usado…</span>
         </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
         <button type="button" id="btn-download-backup" class="btn btn-teal btn-sm">⬇️ Descargar copia completa</button>
+        <button type="button" id="btn-export-dwc" class="btn btn-outline btn-sm">🌍 Exportar Darwin Core (CSV)</button>
+      </div>
       </div>
 
       <!-- 0. DATOS DE AVISTAMIENTOS (KPIs) -->
@@ -1100,6 +1103,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=87"></script>
+  <script type="module" src="./js/app.js?v=88"></script>
 </body>
 </html>

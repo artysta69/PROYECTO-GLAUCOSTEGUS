@@ -29,13 +29,13 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=87';
+} from './storage.js?v=88';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
-import { t, getLang } from './i18n.js?v=87';
-import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=87';
+import { t, getLang } from './i18n.js?v=88';
+import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=88';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -190,6 +190,67 @@ export function initAdminDashboard({ onCountChange }) {
     }
   }
   measureStorageUsage();
+
+  // ===== Exportación Darwin Core (GBIF / iNaturalist) =====
+  const dwcBtn = document.getElementById('btn-export-dwc');
+  async function exportDarwinCore() {
+    if (!isSupabaseConfigured()) { alert('Supabase no está configurado.'); return; }
+    dwcBtn.disabled = true;
+    dwcBtn.textContent = '⏳ Preparando CSV…';
+    try {
+      const rows = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const resp = await fetch(
+          `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=fecha&limit=${pageSize}&offset=${offset}`,
+          { headers: getSupabaseHeaders(), cache: 'no-store' }
+        );
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const page = await resp.json();
+        rows.push(...page);
+        if (page.length < pageSize) break;
+      }
+      const sightings = rows.filter((r) => r.source !== 'system_gallery' && !String(r.id || '').startsWith('__'));
+      const cols = ['occurrenceID','basisOfRecord','scientificName','kingdom','phylum','class','order','family','genus','specificEpithet',
+        'eventDate','eventTime','year','month','day','country','countryCode','stateProvince','locality','decimalLatitude','decimalLongitude',
+        'geodeticDatum','individualCount','sex','lifeStage','occurrenceStatus','occurrenceRemarks','recordedBy','associatedMedia','datasetName'];
+      const esc = (v) => {
+        const str = v === undefined || v === null ? '' : String(v);
+        return /[",\n]/.test(str) ? `"${str.replaceAll('"', '""')}"` : str;
+      };
+      const lines = [cols.join(',')];
+      for (const r of sightings) {
+        const fecha = r.fecha ? String(r.fecha).slice(0, 10) : '';
+        const [y, m, d] = fecha.split('-');
+        const media = Array.isArray(r.media_urls) ? r.media_urls.join(' | ') : '';
+        const remarks = [r.comentarios, r.devuelto ? `Devuelto al medio: ${r.devuelto}` : '', r.tamano ? `Tamaño aprox.: ${r.tamano}` : '',
+          r.tecnica ? `Técnica: ${r.tecnica}` : '', r.marca_visual ? `Marca visual: ${r.marca_visual}` : ''].filter(Boolean).join('; ');
+        const count = parseInt(String(r.ejemplares || '').replace(/[^0-9]/g, ''), 10);
+        lines.push([
+          r.id, 'HumanObservation', 'Glaucostegus cemiculus', 'Animalia', 'Chordata', 'Chondrichthyes',
+          'Rhinopristiformes', 'Glaucostegidae', 'Glaucostegus', 'cemiculus',
+          fecha, r.hora || '', y || '', m ? Number(m) : '', d ? Number(d) : '',
+          'Spain', 'ES', r.provincia || '', [r.localidad, r.playa].filter(Boolean).join(' - '),
+          r.latitud ?? '', r.longitud ?? '', (r.latitud != null && r.longitud != null) ? 'WGS84' : '',
+          Number.isFinite(count) && count > 0 ? count : '', r.sexo || '', '', 'present', remarks,
+          r.nombre || '', media, 'Proyecto Glaucostegus',
+        ].map(esc).join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `glaucostegus-darwin-core-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (err) {
+      alert(`No se pudo exportar: ${err.message || err}`);
+    } finally {
+      dwcBtn.disabled = false;
+      dwcBtn.textContent = '🌍 Exportar Darwin Core (CSV)';
+    }
+  }
+  dwcBtn?.addEventListener('click', exportDarwinCore);
+
 
 
   // Inicializar filtros
