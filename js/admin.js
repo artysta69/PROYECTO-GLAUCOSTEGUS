@@ -29,13 +29,13 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=89';
+} from './storage.js?v=90';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
-import { t, getLang } from './i18n.js?v=89';
-import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=89';
+import { t, getLang } from './i18n.js?v=90';
+import { SUPABASE_CONFIG, getPublicHeaders, isSupabaseConfigured } from './supabase-config.js?v=90';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -118,7 +118,7 @@ export function initAdminDashboard({ onCountChange }) {
       for (let offset = 0; ; offset += pageSize) {
         const resp = await fetch(
           `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=id&limit=${pageSize}&offset=${offset}`,
-          { headers: getSupabaseHeaders(), cache: 'no-store' }
+          { headers: getPublicHeaders(), cache: 'no-store' }
         );
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const page = await resp.json();
@@ -161,7 +161,7 @@ export function initAdminDashboard({ onCountChange }) {
         for (let offset = 0; ; offset += 1000) {
           const resp = await fetch(`${SUPABASE_CONFIG.url}/storage/v1/object/list/${SUPABASE_CONFIG.storageBucket}`, {
             method: 'POST',
-            headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+            headers: getPublicHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ prefix, limit: 1000, offset }),
           });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -203,7 +203,7 @@ export function initAdminDashboard({ onCountChange }) {
       for (let offset = 0; ; offset += pageSize) {
         const resp = await fetch(
           `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=fecha&limit=${pageSize}&offset=${offset}`,
-          { headers: getSupabaseHeaders(), cache: 'no-store' }
+          { headers: getPublicHeaders(), cache: 'no-store' }
         );
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const page = await resp.json();

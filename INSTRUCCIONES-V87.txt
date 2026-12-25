@@ -42,3 +42,12 @@ envío de correo; gratuito hasta 3.000 correos/mes).
 
 Si el correo no llega, revisa en Supabase > Edge Functions
 > notify-new-sighting > Logs: ahí sale el error exacto.
+
+C) EXPORTAR DARWIN CORE (v88)
+-----------------------------
+En la misma tarjeta del panel: "Exportar Darwin Core
+(CSV)". Genera el archivo en el formato estándar que
+aceptan GBIF e iNaturalist, con la especie, fecha, lugar,
+coordenadas (si las hay) y enlaces a las fotos.
+Nota: el CSV incluye el nombre del observador
+(recordedBy) pero NO teléfono ni email.

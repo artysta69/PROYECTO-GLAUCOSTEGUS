@@ -1,7 +1,7 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
 import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=58';
-import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=89';
+import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders, getPublicHeaders } from './supabase-config.js?v=90';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
 const NOT_DUP_STORAGE_KEY = 'glaucostegus_not_dups_v1';
@@ -223,7 +223,7 @@ export async function syncReportsFromSupabase() {
   try {
     const url = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=fecha.desc.nullslast,created_at.desc`;
     const resp = await fetch(url, {
-      headers: getSupabaseHeaders(),
+      headers: getPublicHeaders(),
     });
     if (!resp.ok) throw new Error(`Supabase GET HTTP ${resp.status}`);
     const rows = await resp.json();

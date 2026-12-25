@@ -37,6 +37,18 @@ export function isAdminSessionValid() {
   return Boolean(s?.access_token && s.expires_at && Date.now() / 1000 < s.expires_at - 30);
 }
 
+// Cabeceras de LECTURA pública (anónimo). La política de lectura de
+// sightings es "to anon": si se lee con el token admin (authenticated)
+// y no hay política select para ese rol, Supabase devuelve 0 filas
+// sin error. Para leer, siempre anónimo; para editar/borrar, admin.
+export function getPublicHeaders(extra = {}) {
+  const headers = { apikey: SUPABASE_CONFIG.anonKey, ...extra };
+  if (SUPABASE_CONFIG.anonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${SUPABASE_CONFIG.anonKey}`;
+  }
+  return headers;
+}
+
 export function getSupabaseHeaders(extra = {}) {
   const headers = {
     apikey: SUPABASE_CONFIG.anonKey,

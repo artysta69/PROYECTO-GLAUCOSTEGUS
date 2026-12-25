@@ -64,6 +64,12 @@ create policy "Permitir insertar avistamientos públicos"
   with check (true);
 
 -- Solo el admin autenticado (Supabase Auth) actualiza y borra.
+create policy "Admin autenticado lee avistamientos"
+  on public.sightings
+  for select
+  to authenticated
+  using (true);
+
 create policy "Admin autenticado inserta avistamientos"
   on public.sightings
   for insert

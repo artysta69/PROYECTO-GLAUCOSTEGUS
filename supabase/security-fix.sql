@@ -15,6 +15,13 @@ drop policy if exists "Permitir eliminar avistamientos" on public.sightings;
 drop policy if exists "Admin autenticado actualiza avistamientos" on public.sightings;
 drop policy if exists "Admin autenticado elimina avistamientos" on public.sightings;
 drop policy if exists "Admin autenticado inserta avistamientos" on public.sightings;
+drop policy if exists "Admin autenticado lee avistamientos" on public.sightings;
+
+create policy "Admin autenticado lee avistamientos"
+  on public.sightings
+  for select
+  to authenticated
+  using (true);
 
 create policy "Admin autenticado inserta avistamientos"
   on public.sightings
