@@ -12,14 +12,43 @@ export function isSupabaseConfigured() {
   return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
 }
 
+const ADMIN_SESSION_KEY = 'glaucostegus_admin_session_v2';
+
+export function getAdminSession() {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminSession(session) {
+  try {
+    if (session) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function isAdminSessionValid() {
+  const s = getAdminSession();
+  return Boolean(s?.access_token && s.expires_at && Date.now() / 1000 < s.expires_at - 30);
+}
+
 export function getSupabaseHeaders(extra = {}) {
   const headers = {
     apikey: SUPABASE_CONFIG.anonKey,
     ...extra,
   };
-  // Solo enviar Authorization Bearer si es una clave JWT clásica (eyJ...);
-  // las nuevas claves sb_publishable_ se autentican directamente con el header apikey.
-  if (SUPABASE_CONFIG.anonKey.startsWith('eyJ')) {
+  // Con sesión admin válida, el token del usuario manda: Supabase aplica
+  // las políticas de "authenticated" (editar/borrar). Sin sesión, anónimo:
+  // solo leer e insertar avistamientos públicos.
+  const session = getAdminSession();
+  if (session?.access_token && isAdminSessionValid()) {
+    headers.Authorization = `Bearer ${session.access_token}`;
+  } else if (SUPABASE_CONFIG.anonKey.startsWith('eyJ')) {
     headers.Authorization = `Bearer ${SUPABASE_CONFIG.anonKey}`;
   }
   return headers;

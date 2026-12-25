@@ -1,28 +1,40 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=81';
-import { initAdminDashboard } from './admin.js?v=81';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=81';
+import { initPublicForm } from './form.js?v=86';
+import { initAdminDashboard } from './admin.js?v=86';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=86';
 import { normalizeText, LOCALIDADES } from './data.js?v=70';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=83';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=86';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
-import { initGallery } from './gallery.js?v=85';
+import { initGallery } from './gallery.js?v=86';
+import { SUPABASE_CONFIG, getAdminSession, setAdminSession, isAdminSessionValid } from './supabase-config.js?v=86';
 
-const CURRENT_APP_VERSION = 85;
-const ADMIN_USER = 'admin';
-const ADMIN_PASS_SHA256 = '7185627537490203f65af3d3dc04c712efd1dc669d8454183e0bfe033c5e7c8a';
-const ADMIN_SESSION_KEY = 'glaucostegus_admin_auth_v1';
-
-async function sha256Hex(text) {
-  const bytes = new TextEncoder().encode(text);
-  const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(hashBuf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
+const CURRENT_APP_VERSION = 86;
 
 function isAdminAuthenticated() {
-  return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+  return isAdminSessionValid();
+}
+
+async function supabaseAuthRequest(path, body) {
+  const resp = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_CONFIG.anonKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error_description || data.msg || `Auth HTTP ${resp.status}`);
+  return data;
+}
+
+async function refreshAdminSessionIfNeeded() {
+  const s = getAdminSession();
+  if (!s?.refresh_token || isAdminSessionValid()) return;
+  try {
+    const data = await supabaseAuthRequest('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+    setAdminSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at });
+  } catch {
+    setAdminSession(null);
+  }
 }
 
 function updateMissionStrip() {
@@ -98,29 +110,28 @@ document.addEventListener('DOMContentLoaded', () => {
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     loginError?.classList.add('hidden');
-    const userVal = (document.getElementById('admin-user')?.value || '').trim().toLowerCase();
+    const emailVal = (document.getElementById('admin-user')?.value || '').trim().toLowerCase();
     const passVal = document.getElementById('admin-pass')?.value || '';
-
-    let passOk = false;
     try {
-      const digest = await sha256Hex(passVal);
-      passOk = digest === ADMIN_PASS_SHA256;
-    } catch {
-      passOk = false;
-    }
-
-    if (userVal === ADMIN_USER && passOk) {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      const data = await supabaseAuthRequest('token?grant_type=password', { email: emailVal, password: passVal });
+      setAdminSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at });
       loginForm.reset();
       setPasswordVisible(false);
       applyAuthUi();
-    } else {
+    } catch {
       loginError?.classList.remove('hidden');
     }
   });
 
   logoutBtn?.addEventListener('click', () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    const s = getAdminSession();
+    setAdminSession(null);
+    if (s?.access_token) {
+      fetch(`${SUPABASE_CONFIG.url}/auth/v1/logout`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_CONFIG.anonKey, Authorization: `Bearer ${s.access_token}` },
+      }).catch(() => {});
+    }
     applyAuthUi();
     switchView('form');
   });
@@ -140,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  applyAuthUi();
+  refreshAdminSessionIfNeeded().then(applyAuthUi);
 
   navTabs.forEach((tab) => {
     tab.addEventListener('click', () => switchView(tab.dataset.view));

@@ -63,17 +63,24 @@ create policy "Permitir insertar avistamientos públicos"
   to anon
   with check (true);
 
-create policy "Permitir actualizar avistamientos"
+-- Solo el admin autenticado (Supabase Auth) actualiza y borra.
+create policy "Admin autenticado inserta avistamientos"
+  on public.sightings
+  for insert
+  to authenticated
+  with check (true);
+
+create policy "Admin autenticado actualiza avistamientos"
   on public.sightings
   for update
-  to anon
+  to authenticated
   using (true)
   with check (true);
 
-create policy "Permitir eliminar avistamientos"
+create policy "Admin autenticado elimina avistamientos"
   on public.sightings
   for delete
-  to anon
+  to authenticated
   using (true);
 
 -- Bucket de Storage para fotos y vídeos:

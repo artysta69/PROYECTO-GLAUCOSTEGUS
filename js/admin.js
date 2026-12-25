@@ -29,12 +29,12 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=81';
+} from './storage.js?v=86';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
-import { t, getLang } from './i18n.js?v=70';
+import { t, getLang } from './i18n.js?v=86';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
