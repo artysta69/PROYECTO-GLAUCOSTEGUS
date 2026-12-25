@@ -29,12 +29,13 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=86';
+} from './storage.js?v=87';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
-import { t, getLang } from './i18n.js?v=86';
+import { t, getLang } from './i18n.js?v=87';
+import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=87';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -87,6 +88,109 @@ export function initAdminDashboard({ onCountChange }) {
   let isModalEditing = false;
 
   let allReports = loadReports();
+
+  // ===== Copia de seguridad + medidor de almacenamiento =====
+  const backupBtn = document.getElementById('btn-download-backup');
+  const backupInfoEl = document.getElementById('backup-last-info');
+  const storageInfoEl = document.getElementById('storage-usage-info');
+  const storageFillEl = document.getElementById('storage-meter-fill');
+  const BACKUP_KEY = 'glaucostegus_last_backup';
+  const STORAGE_LIMIT = 1024 * 1024 * 1024; // 1 GB plan gratuito
+
+  function refreshBackupInfo() {
+    if (!backupInfoEl) return;
+    const last = localStorage.getItem(BACKUP_KEY);
+    if (!last) { backupInfoEl.textContent = '⚠️ Nunca se ha descargado una copia desde este navegador.'; return; }
+    const days = Math.floor((Date.now() - Number(last)) / 86400000);
+    const fecha = new Date(Number(last)).toLocaleDateString('es-ES');
+    backupInfoEl.textContent = days >= 30
+      ? `⚠️ Última copia: ${fecha} (hace ${days} días). Toca hacer otra.`
+      : `Última copia: ${fecha}${days === 0 ? ' (hoy)' : ` (hace ${days} día${days === 1 ? '' : 's'})`}.`;
+  }
+
+  async function downloadFullBackup() {
+    if (!isSupabaseConfigured()) { alert('Supabase no está configurado.'); return; }
+    backupBtn.disabled = true;
+    backupBtn.textContent = '⏳ Preparando copia…';
+    try {
+      const rows = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const resp = await fetch(
+          `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?select=*&order=id&limit=${pageSize}&offset=${offset}`,
+          { headers: getSupabaseHeaders(), cache: 'no-store' }
+        );
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const page = await resp.json();
+        rows.push(...page);
+        if (page.length < pageSize) break;
+      }
+      const backup = {
+        proyecto: 'Proyecto Glaucostegus',
+        fecha: new Date().toISOString(),
+        tabla: SUPABASE_CONFIG.tableName,
+        total_registros: rows.length,
+        registros: rows,
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `copia-glaucostegus-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      localStorage.setItem(BACKUP_KEY, String(Date.now()));
+      refreshBackupInfo();
+    } catch (err) {
+      alert(`No se pudo descargar la copia: ${err.message || err}`);
+    } finally {
+      backupBtn.disabled = false;
+      backupBtn.textContent = '⬇️ Descargar copia completa';
+    }
+  }
+  backupBtn?.addEventListener('click', downloadFullBackup);
+  refreshBackupInfo();
+
+  async function measureStorageUsage() {
+    if (!storageInfoEl || !isSupabaseConfigured()) return;
+    try {
+      let totalBytes = 0;
+      let fileCount = 0;
+      const queue = [''];
+      while (queue.length) {
+        const prefix = queue.shift();
+        for (let offset = 0; ; offset += 1000) {
+          const resp = await fetch(`${SUPABASE_CONFIG.url}/storage/v1/object/list/${SUPABASE_CONFIG.storageBucket}`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ prefix, limit: 1000, offset }),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const items = await resp.json();
+          if (!Array.isArray(items) || !items.length) break;
+          for (const it of items) {
+            if (!it?.name) continue;
+            if (it.id === null || it.metadata == null) queue.push(prefix ? `${prefix}/${it.name}` : it.name);
+            else { fileCount += 1; totalBytes += Number(it.metadata.size || 0); }
+          }
+          if (items.length < 1000) break;
+        }
+      }
+      const mb = totalBytes / (1024 * 1024);
+      const pct = Math.min(100, (totalBytes / STORAGE_LIMIT) * 100);
+      if (storageFillEl) {
+        storageFillEl.style.width = `${Math.max(1, pct)}%`;
+        storageFillEl.className = pct >= 90 ? 'danger' : pct >= 80 ? 'warn' : '';
+        storageFillEl.id = 'storage-meter-fill';
+      }
+      storageInfoEl.textContent =
+        `Fotos y vídeos: ${mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(0)} MB`} de 1 GB (${pct.toFixed(0)}%) · ${fileCount} archivos` +
+        (pct >= 80 ? ' ⚠️ Queda poco espacio.' : '');
+    } catch {
+      storageInfoEl.textContent = 'No se pudo calcular el espacio usado.';
+    }
+  }
+  measureStorageUsage();
+
 
   // Inicializar filtros
   LOCALIDADES.forEach((loc) => {

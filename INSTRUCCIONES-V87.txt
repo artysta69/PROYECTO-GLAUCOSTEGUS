@@ -1,0 +1,44 @@
+PROYECTO GLAUCOSTEGUS v87 — COPIA, ALMACENAMIENTO Y AVISOS
+============================================================
+
+A) SUBIR LA WEB (copia de seguridad + medidor)
+----------------------------------------------
+Descomprime el zip en tu carpeta PROYECTO-GLAUCOSTEGUS,
+commit + push con GitHub Desktop. En el panel de admin,
+arriba, aparecerá la tarjeta "Copia de seguridad y
+almacenamiento" con:
+- Botón para descargar la copia completa (archivo .json
+  con todos los registros). Guárdala donde guardes las
+  cosas importantes. Avisa si lleva 30 días sin hacerse.
+- Medidor de fotos/vídeos usados de 1 GB, con aviso al
+  pasar del 80%.
+
+B) AVISO POR CORREO DE NUEVO AVISTAMIENTO
+----------------------------------------
+Como el aviso de Google Forms, pero desde la app.
+Necesita una cuenta gratuita en resend.com (servicio de
+envío de correo; gratuito hasta 3.000 correos/mes).
+
+1. Crea la cuenta en resend.com CON EL CORREO QUE RECIBIRÁ
+   LOS AVISOS (importante: sin dominio propio, Resend solo
+   deja enviar a la dirección de la cuenta).
+2. En Resend: API Keys > Create API Key. Copia la clave.
+3. En Supabase: Edge Functions > Deploy a new function >
+   nombre: notify-new-sighting. Pega el contenido de
+   supabase/functions/notify-new-sighting/index.ts y
+   despliega. Desactiva "Verify JWT" para esta función
+   (la llama el webhook de la base de datos).
+4. En Supabase: Edge Functions > Secrets, añade:
+   RESEND_API_KEY = la clave de Resend
+   NOTIFY_EMAIL   = el correo que recibirá los avisos
+5. En Supabase: Database > Webhooks > Create webhook:
+   - Tabla: sightings
+   - Evento: Insert
+   - Tipo: Supabase Edge Function > notify-new-sighting
+   Guarda.
+6. Prueba: envía un avistamiento de prueba desde la web.
+   Debe llegar el correo en menos de un minuto. Borra el
+   avistamiento de prueba desde el panel.
+
+Si el correo no llega, revisa en Supabase > Edge Functions
+> notify-new-sighting > Logs: ahí sale el error exacto.

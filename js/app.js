@@ -1,15 +1,15 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=86';
-import { initAdminDashboard } from './admin.js?v=86';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=86';
+import { initPublicForm } from './form.js?v=87';
+import { initAdminDashboard } from './admin.js?v=87';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=87';
 import { normalizeText, LOCALIDADES } from './data.js?v=70';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=86';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=87';
 import { initTopbarMarineLife } from './marine-life.js?v=64';
-import { initGallery } from './gallery.js?v=86';
-import { SUPABASE_CONFIG, getAdminSession, setAdminSession, isAdminSessionValid } from './supabase-config.js?v=86';
+import { initGallery } from './gallery.js?v=87';
+import { SUPABASE_CONFIG, getAdminSession, setAdminSession, isAdminSessionValid } from './supabase-config.js?v=87';
 
-const CURRENT_APP_VERSION = 86;
+const CURRENT_APP_VERSION = 87;
 
 function isAdminAuthenticated() {
   return isAdminSessionValid();

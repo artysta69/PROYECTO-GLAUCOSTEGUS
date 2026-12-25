@@ -3913,3 +3913,10 @@ textarea:focus {
 .gallery-photo-cap, .video-play-badge { z-index: 3; }
 .lightbox-shield { z-index: 2; }
 .lightbox-caption { position: relative; z-index: 3; }
+
+.admin-backup-card{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid rgba(130,206,224,.28);border-radius:12px;padding:14px 16px;margin:14px 0;background:rgba(11,28,41,.55)}
+.admin-backup-info{display:flex;flex-direction:column;gap:6px;min-width:260px;flex:1}
+.storage-meter{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+#storage-meter-fill{height:100%;width:0%;background:#2fbfa5;border-radius:999px;transition:width .4s}
+#storage-meter-fill.warn{background:#e0a63c}
+#storage-meter-fill.danger{background:#d9534f}
