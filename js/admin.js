@@ -29,13 +29,13 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=88';
+} from './storage.js?v=89';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=77';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=58';
 import { SightingsMap } from './map.js?v=58';
 import { initChartsPanel } from './charts.js?v=70';
-import { t, getLang } from './i18n.js?v=88';
-import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=88';
+import { t, getLang } from './i18n.js?v=89';
+import { SUPABASE_CONFIG, getSupabaseHeaders, isSupabaseConfigured } from './supabase-config.js?v=89';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');

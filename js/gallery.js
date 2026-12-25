@@ -2,9 +2,9 @@
 // Almacena las fotos en el bucket público de Supabase Storage (sightings-media/gallery/<categoria>/)
 // con manifiesto JSON + respaldo automático por listado de carpeta y caché local.
 
-import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=88';
-import { prepareMediaFile } from './storage.js?v=88';
-import { getLang } from './i18n.js?v=88';
+import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders } from './supabase-config.js?v=89';
+import { prepareMediaFile } from './storage.js?v=89';
+import { getLang } from './i18n.js?v=89';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_ROW_ID = '__gallery_manifest__';
