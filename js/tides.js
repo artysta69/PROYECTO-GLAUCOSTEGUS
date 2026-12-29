@@ -4,32 +4,69 @@
 
 const DEG2RAD = Math.PI / 180;
 
-// Constituyentes armónicos principales para Cádiz (amplitud en metros, fase de Greenwich g en grados,
-// velocidad angular en grados/hora)
+// Constituyentes armónicos de Cádiz de TICON-4 (Hart-Davis, Dettmering y Seitz,
+// 2025, CC BY 4.0): amplitud en metros y fase de Greenwich g en grados.
+// Incluye las semidiurnas menores y las diurnas principales; con solo M2/S2/N2/K2
+// la curva salía desplazada y con las pleamares de mañana/tarde invertidas en altura.
 const CADIZ_CONSTITUENTS = [
-  { name: 'M2', amp: 1.005, phase: 57.5, speed: 28.9841042 },
-  { name: 'S2', amp: 0.352, phase: 83.2, speed: 30.0000000 },
-  { name: 'N2', amp: 0.208, phase: 40.1, speed: 28.4397295 },
-  { name: 'K2', amp: 0.098, phase: 81.0, speed: 30.0821373 },
-  { name: 'K1', amp: 0.062, phase: 48.0, speed: 15.0410686 },
-  { name: 'O1', amp: 0.054, phase: 312.0, speed: 13.9430356 },
+  { name: 'M2', amp: 1.0310, phase: 57.55 },
+  { name: 'S2', amp: 0.3725, phase: 83.72 },
+  { name: 'N2', amp: 0.2182, phase: 41.23 },
+  { name: 'K2', amp: 0.1055, phase: 80.83 },
+  { name: 'NU2', amp: 0.0415, phase: 43.69 },
+  { name: 'MU2', amp: 0.0377, phase: 18.44 },
+  { name: '2N2', amp: 0.0318, phase: 24.62 },
+  { name: 'L2', amp: 0.0226, phase: 66.04 },
+  { name: 'T2', amp: 0.0209, phase: 68.65 },
+  { name: 'LAMBDA2', amp: 0.0060, phase: 44.03 },
+  { name: 'K1', amp: 0.0671, phase: 42.90 },
+  { name: 'O1', amp: 0.0688, phase: 301.25 },
 ];
 
-const MEAN_SEA_LEVEL = 1.85; // metros sobre el cero hidrográfico de Cádiz
+// Nivel medio calibrado contra tablas de Cádiz/Huelva: con 1,85 m las pleamares
+// salían bajas y con el MSL teórico de 1,945 m salían altas unos 5 cm.
+const MEAN_SEA_LEVEL = 1.90; // metros sobre un cero próximo al hidrográfico
+
+// El coeficiente de marea (20-120) no se calcula con la amplitud local de Cádiz/Huelva:
+// por definición es el coeficiente semidiurno de Brest (escala SHOM). Usamos las
+// constantes semidiurnas de Brest de TICON-4 (Hart-Davis, Dettmering y Seitz, 2025,
+// CC BY 4.0) y elegimos el ciclo de pleamar de Brest más cercano a la fecha/hora
+// del avistamiento. Así, una misma tarde no hereda el coeficiente de la mañana.
+const BREST_SEMIDIURNAL_CONSTITUENTS = [
+  { name: 'M2', amp: 2.0509, phase: 108.92 },
+  { name: 'S2', amp: 0.7488, phase: 148.20 },
+  { name: 'N2', amp: 0.4169, phase: 90.56 },
+  { name: 'K2', amp: 0.2136, phase: 145.80 },
+  { name: 'MU2', amp: 0.0857, phase: 104.94 },
+  { name: 'NU2', amp: 0.0778, phase: 86.54 },
+  { name: 'L2', amp: 0.0639, phase: 102.88 },
+  { name: '2N2', amp: 0.0569, phase: 72.68 },
+  { name: 'T2', amp: 0.0418, phase: 138.43 },
+  { name: 'LAMBDA2', amp: 0.0263, phase: 75.69 },
+];
+
+// En la escala SHOM, coeficiente 100 equivale a una semiamplitud semidiurna de
+// 3,05 m en Brest (amplitud total de 6,10 m en la marea viva media de equinoccio).
+const BREST_COEF_REFERENCE_HALF_RANGE = 3.05;
 
 /**
- * Convierte una fecha/hora local de España (Europe/Madrid) a timestamp UTC aproximado
- * teniendo en cuenta el horario de verano europeo (último domingo de marzo a último domingo de octubre).
+ * Convierte una fecha/hora local a UTC. La app cubre España (Europe/Madrid,
+ * UTC+1/+2) y Portugal (Europe/Lisbon, UTC+0/+1): tratar una hora portuguesa
+ * como si fuera española desplazaba la marea y el viento una hora entera.
  */
-export function spanishLocalToUtcDate(fechaStr, horaStr = '12:00') {
+export function localToUtcDate(fechaStr, horaStr = '12:00', timezone = 'Europe/Madrid') {
   const [year, month, day] = fechaStr.split('-').map(Number);
   const [hour, minute] = (horaStr || '12:00').split(':').map((v) => Number(v) || 0);
 
-  // Determinar si es horario de verano (CEST = UTC+2) o invierno (CET = UTC+1)
-  const isDst = isEuropeMadridDst(year, month, day, hour);
-  const offsetHours = isDst ? 2 : 1;
+  const isDst = isEuropeDst(year, month, day, hour);
+  const baseOffsetHours = timezone === 'Europe/Lisbon' ? 0 : 1;
+  const offsetHours = baseOffsetHours + (isDst ? 1 : 0);
 
   return new Date(Date.UTC(year, month - 1, day, hour - offsetHours, minute, 0));
+}
+
+export function spanishLocalToUtcDate(fechaStr, horaStr = '12:00') {
+  return localToUtcDate(fechaStr, horaStr, 'Europe/Madrid');
 }
 
 function lastSundayOfMonth(year, month1Based) {
@@ -38,7 +75,7 @@ function lastSundayOfMonth(year, month1Based) {
   return lastDay.getUTCDate() - dayOfWeek;
 }
 
-function isEuropeMadridDst(year, month, day, hour) {
+function isEuropeDst(year, month, day, hour) {
   if (month < 3 || month > 10) return false;
   if (month > 3 && month < 10) return true;
   if (month === 3) {
@@ -74,6 +111,9 @@ function equilibriumArgumentsDeg(utcDate) {
   // Longitud media del perigeo lunar (p)
   const p = mod360(83.3532465 + 4069.0137287 * T);
 
+  // Longitud media del nodo ascendente lunar, para las correcciones nodales f/u.
+  const nodeLongitude = mod360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
+
   // Ángulo horario lunar medio (tau = tau0 + h - s)
   const tau = mod360(tau0 + h - s);
 
@@ -82,8 +122,18 @@ function equilibriumArgumentsDeg(utcDate) {
     S2: mod360(2 * tau0),
     N2: mod360(2 * tau - (s - p)),
     K2: mod360(2 * tau + 2 * s),
-    K1: mod360(tau + s - 90),
-    O1: mod360(tau - s + 90),
+    MU2: mod360(2 * tau - 2 * s + 2 * h),
+    NU2: mod360(2 * tau - s + 2 * h - p),
+    // L2 y LAMBDA2 llevan +180° en el argumento extendido de Doodson, y las
+    // diurnas K1/O1 van con el signo contrario al que tenía la app: sin esto,
+    // su contribución entraba invertida y deformaba la curva local.
+    L2: mod360(2 * tau + s - p + 180),
+    '2N2': mod360(2 * tau - 2 * s + 2 * p),
+    T2: mod360(2 * tau + 2 * s - 3 * h),
+    LAMBDA2: mod360(2 * tau + s - 2 * h + p + 180),
+    K1: mod360(tau + s + 90),
+    O1: mod360(tau - s - 90),
+    nodeLongitude,
   };
 }
 
@@ -92,33 +142,146 @@ function mod360(deg) {
 }
 
 /**
- * Altura de la marea en metros para una fecha UTC y un desfase local en minutos respecto a Cádiz.
+ * Correcciones nodales (factor f y ángulo u) para las constituyentes semidiurnas.
+ * Sin ellas, el coeficiente calculado se desvía varios puntos según el año.
  */
-export function tideHeightAt(utcDate, tideOffsetMin = 0) {
-  const adjusted = new Date(utcDate.getTime() - tideOffsetMin * 60000);
-  const args = equilibriumArgumentsDeg(adjusted);
-  let height = MEAN_SEA_LEVEL;
-  for (const c of CADIZ_CONSTITUENTS) {
-    const angle = (args[c.name] - c.phase) * DEG2RAD;
-    height += c.amp * Math.cos(angle);
+function nodalCorrection(name, nodeLongitudeDeg) {
+  const n = nodeLongitudeDeg * DEG2RAD;
+
+  if (['M2', 'N2', 'MU2', 'NU2', 'L2', '2N2', 'LAMBDA2'].includes(name)) {
+    return {
+      factor: 1.0004 - 0.0373 * Math.cos(n) + 0.0002 * Math.cos(2 * n),
+      angle: -2.14 * Math.sin(n),
+    };
   }
+
+  if (name === 'K2') {
+    return {
+      factor:
+        1.0241 +
+        0.2863 * Math.cos(n) +
+        0.0083 * Math.cos(2 * n) -
+        0.0015 * Math.cos(3 * n),
+      angle: -17.74 * Math.sin(n) + 0.68 * Math.sin(2 * n) - 0.04 * Math.sin(3 * n),
+    };
+  }
+
+  if (name === 'K1') {
+    return {
+      factor:
+        1.0060 +
+        0.1150 * Math.cos(n) -
+        0.0088 * Math.cos(2 * n) +
+        0.0006 * Math.cos(3 * n),
+      angle: -8.86 * Math.sin(n) + 0.68 * Math.sin(2 * n) - 0.07 * Math.sin(3 * n),
+    };
+  }
+
+  if (name === 'O1') {
+    return {
+      factor:
+        1.0089 +
+        0.1871 * Math.cos(n) -
+        0.0147 * Math.cos(2 * n) +
+        0.0014 * Math.cos(3 * n),
+      angle: 10.80 * Math.sin(n) - 1.34 * Math.sin(2 * n) + 0.19 * Math.sin(3 * n),
+    };
+  }
+
+  // S2 y T2 son solares: no llevan corrección nodal apreciable.
+  return { factor: 1, angle: 0 };
+}
+
+/**
+ * Altura semidiurna de Brest sobre su nivel medio. Solo se usa para el coeficiente;
+ * la curva y las pleamares/bajamares que ve el usuario siguen siendo las locales.
+ */
+function brestSemidiurnalHeightAt(utcDate) {
+  const args = equilibriumArgumentsDeg(utcDate);
+  let height = 0;
+
+  for (const c of BREST_SEMIDIURNAL_CONSTITUENTS) {
+    const nodal = nodalCorrection(c.name, args.nodeLongitude);
+    const angle = (args[c.name] + nodal.angle - c.phase) * DEG2RAD;
+    height += nodal.factor * c.amp * Math.cos(angle);
+  }
+
   return height;
 }
 
 /**
- * Calcula la curva de marea de un día completo (cada 10 minutos),
- * las pleamares y bajamares del día, el coeficiente SHOM (20-120)
- * y el momento exacto de la marea para la hora indicada.
+ * Coeficiente de marea 20-120 en la escala de Brest/SHOM para el ciclo más
+ * cercano a una fecha/hora UTC. El SHOM publica un coeficiente por pleamar,
+ * no uno único para todo el día: por eso la hora del avistamiento importa.
  */
-export function calculateTideInfo(fechaStr, horaStr, tideOffsetMin = 0) {
+export function calculateTideCoefficient(targetUtc) {
+  const stepMin = 5;
+  const windowMin = 18 * 60;
+  const samples = [];
+
+  for (let m = -windowMin; m <= windowMin; m += stepMin) {
+    const t = new Date(targetUtc.getTime() + m * 60000);
+    samples.push({ minuteOffset: m, height: brestSemidiurnalHeightAt(t) });
+  }
+
+  let nearestMaximum = null;
+  for (let i = 1; i < samples.length - 1; i++) {
+    const prev = samples[i - 1].height;
+    const curr = samples[i].height;
+    const next = samples[i + 1].height;
+    if (curr < prev || curr <= next) continue;
+
+    if (
+      !nearestMaximum ||
+      Math.abs(samples[i].minuteOffset) < Math.abs(nearestMaximum.minuteOffset)
+    ) {
+      nearestMaximum = samples[i];
+    }
+  }
+
+  if (!nearestMaximum) return 70;
+
+  const rawCoef = Math.round(
+    (nearestMaximum.height / BREST_COEF_REFERENCE_HALF_RANGE) * 100
+  );
+  return Math.max(20, Math.min(120, rawCoef));
+}
+
+/**
+ * Altura de la marea en metros para una fecha UTC y un desfase local en minutos respecto a Cádiz.
+ */
+export function tideHeightAt(utcDate, tideOffsetMin = 0, heightScale = 1, meanLevel = MEAN_SEA_LEVEL) {
+  const adjusted = new Date(utcDate.getTime() - tideOffsetMin * 60000);
+  const args = equilibriumArgumentsDeg(adjusted);
+  let anomaly = 0;
+  for (const c of CADIZ_CONSTITUENTS) {
+    const nodal = nodalCorrection(c.name, args.nodeLongitude);
+    const angle = (args[c.name] + nodal.angle - c.phase) * DEG2RAD;
+    anomaly += nodal.factor * c.amp * Math.cos(angle);
+  }
+  // heightScale adapta la carrera al lugar: en el Estrecho la marea es unas
+  // tres veces menor que en Cádiz y sin escalar salían pleamares de 3 m en Algeciras.
+  return meanLevel + heightScale * anomaly;
+}
+
+/**
+ * Calcula la curva local de marea de un día completo (cada 10 minutos),
+ * las pleamares y bajamares del día, el coeficiente de Brest/SHOM (20-120)
+ * del ciclo más cercano y el momento exacto de la marea para la hora indicada.
+ */
+export function calculateTideInfo(fechaStr, horaStr, tideOffsetMin = 0, options = {}) {
   if (!fechaStr) return null;
 
+  const timezone = options.timezone || 'Europe/Madrid';
+  const heightScale = options.heightScale || 1;
+  const meanLevel = options.meanLevel || MEAN_SEA_LEVEL;
   const hasTime = Boolean(horaStr && horaStr.includes(':'));
-  const targetUtc = spanishLocalToUtcDate(fechaStr, hasTime ? horaStr : '12:00');
-  const dayStartUtc = spanishLocalToUtcDate(fechaStr, '00:00');
+  const targetUtc = localToUtcDate(fechaStr, hasTime ? horaStr : '12:00', timezone);
+  const dayStartUtc = localToUtcDate(fechaStr, '00:00', timezone);
 
-  // Muestreamos desde -4h hasta +28h del día para detectar bien los extremos cercanos a medianoche
-  const stepMin = 10;
+  // Muestreamos desde -4h hasta +28h del día para detectar bien los extremos cercanos a medianoche.
+  // Cada 5 minutos: con 10, las horas de pleamar/bajamar salían redondeadas a la decena.
+  const stepMin = 5;
   const startOffsetMin = -240;
   const endOffsetMin = 28 * 60;
   const samples = [];
@@ -128,7 +291,7 @@ export function calculateTideInfo(fechaStr, horaStr, tideOffsetMin = 0) {
     samples.push({
       minuteOfDay: m,
       utc: t,
-      height: tideHeightAt(t, tideOffsetMin),
+      height: tideHeightAt(t, tideOffsetMin, heightScale, meanLevel),
     });
   }
 
@@ -154,15 +317,12 @@ export function calculateTideInfo(fechaStr, horaStr, tideOffsetMin = 0) {
       height: Number(e.height.toFixed(2)),
     }));
 
-  // Calcular coeficiente de marea (escala 20-120 estándar SHOM / España)
-  // Basado en la semiamplitud semidiurna del día (rango máximo / 2) respecto a la unidad de altura U (~1.42m en Cádiz)
   const daySamples = samples.filter((s) => s.minuteOfDay >= 0 && s.minuteOfDay <= 1440);
-  const maxH = Math.max(...daySamples.map((s) => s.height));
-  const minH = Math.min(...daySamples.map((s) => s.height));
-  const halfRange = (maxH - minH) / 2;
-  // En Cádiz: marea muerta extrema ~0.55m semiamplitud (coef ~28), media ~1.00m (coef ~70), viva ~1.55m (coef ~110)
-  const rawCoef = Math.round((halfRange / 1.41) * 100);
-  const coeficiente = Math.max(20, Math.min(120, rawCoef));
+
+  // Coeficiente en la escala de Brest/SHOM. No depende de la localidad ni de su
+  // desfase: depende del ciclo. Si no hay hora, se usa el ciclo más cercano al
+  // mediodía, igual que el resto del cálculo usa las 12:00 como referencia.
+  const coeficiente = calculateTideCoefficient(targetUtc);
 
   // Determinar el momento exacto de la marea si tenemos hora
   let momentoMarea = '';
@@ -172,7 +332,7 @@ export function calculateTideInfo(fechaStr, horaStr, tideOffsetMin = 0) {
   if (hasTime) {
     const [hh, mm] = horaStr.split(':').map((v) => Number(v) || 0);
     targetMinuteOfDay = hh * 60 + mm;
-    currentHeight = Number(tideHeightAt(targetUtc, tideOffsetMin).toFixed(2));
+    currentHeight = Number(tideHeightAt(targetUtc, tideOffsetMin, heightScale, meanLevel).toFixed(2));
     momentoMarea = classifyTideState(targetMinuteOfDay, extrema);
   }
 

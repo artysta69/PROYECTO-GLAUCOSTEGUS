@@ -2,7 +2,7 @@
 // Posiciona los registros en coordenadas costeras reales de cada playa (nunca tierra adentro)
 // y agrupa múltiples avistamientos de la misma playa en burbujas numeradas de "punto caliente".
 
-import { findLocalidad, normalizeText } from './data.js?v=58';
+import { findLocalidad, normalizeText } from './data.js?v=91';
 
 // Coordenadas exactas a pie de playa / orilla de las principales playas de Cádiz y Huelva
 const BEACH_COORDS = [

@@ -15,10 +15,10 @@ import {
   DEVUELTO_AL_MEDIO,
   findLocalidad,
   findNearestLocalidad,
-} from './data.js?v=70';
-import { fetchMeteoAndTide } from './meteo.js?v=58';
-import { addReport, saveMediaFiles } from './storage.js?v=90';
-import { t, getLang } from './i18n.js?v=90';
+} from './data.js?v=91';
+import { fetchMeteoAndTide } from './meteo.js?v=91';
+import { addReport, saveMediaFiles } from './storage.js?v=91';
+import { t, getLang } from './i18n.js?v=91';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
 const MEDIA_CONSENT_STORAGE_KEY = 'glaucostegus_media_consent_v1';
@@ -587,14 +587,14 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
         if (geoResp.ok) {
           const geo = await geoResp.json();
           const addr = geo.address || {};
+          // Solo aceptar nombres que de verdad parezcan playa. Antes, si Nominatim
+          // devolvía la carretera (p. ej. "Carretera de El Rompido a Punta Umbría"),
+          // eso acababa escrito como si fuera el nombre de la playa.
           detectedBeach =
             addr.beach ||
             addr.natural ||
             addr.leisure ||
-            addr.neighbourhood ||
-            addr.suburb ||
-            addr.hamlet ||
-            (geo.name && geo.name !== addr.town && geo.name !== addr.city ? geo.name : '') ||
+            (geo.name && /playa|praia|beach/i.test(geo.name) ? geo.name : '') ||
             '';
           if (detectedBeach && !playaEl.value.trim()) {
             const loc = findLocalidad(localidadEl.value);
@@ -687,9 +687,17 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       syncTelemetryConsoleFromFields(res.meta);
       updateProtocolProgress();
 
+      const windModels = res.meta.windModels?.length
+        ? `mediana ${res.meta.windModels.join('/')}`
+        : 'modelo Open-Meteo';
+      const windUncertainty =
+        res.meta.windDirectionSpreadDeg !== null &&
+        res.meta.windDirectionSpreadDeg > 67
+          ? ` · modelos discrepan en dirección (${res.meta.windDirectionSpreadDeg}°), revísalo`
+          : '';
       const windSummary =
         res.meta.windKmh !== null
-          ? `Estación Open-Meteo${res.meta.usedExactGps ? ' (GPS exacto)' : ''}: ${res.meta.windKmh.toFixed(1)} km/h (${res.meta.windDeg}°)`
+          ? `Viento estimado (${windModels}${res.meta.usedExactGps ? ', GPS exacto' : ''}): ${res.meta.windKmh.toFixed(1)} km/h (${res.meta.windDeg}°)${windUncertainty}`
           : `Marea calculada (viento no disponible: ${res.meta.weatherError || 'sin datos'})`;
 
       showMeteoStatus(
@@ -727,7 +735,15 @@ export function initPublicForm({ onReportSaved, onOpenAdmin }) {
       const c = Number(coefEl.value);
       teleCoefEl.textContent = coefEl.value || '—';
       if (!Number.isNaN(c) && c > 0) {
-        teleCoefSubEl.textContent = c >= 85 ? 'Marea viva' : c <= 45 ? 'Marea muerta' : 'Marea media';
+        // Mismos tramos que las gráficas de Admin: viva desde 90, no desde 85.
+        teleCoefSubEl.textContent =
+          c >= 90
+            ? 'Marea viva'
+            : c >= 70
+              ? 'Marea alta'
+              : c >= 45
+                ? 'Marea media'
+                : 'Marea muerta';
       } else {
         teleCoefSubEl.textContent = 'Escala 20–120';
       }

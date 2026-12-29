@@ -10,8 +10,9 @@ export const PROJECT_CONTACT = {
 
 export const PROVINCIAS = ['CÁDIZ', 'HUELVA'];
 
-// 25 localidades costeras de Cádiz (16) y Huelva (9) con coordenadas costeras de referencia
-// y desfase de marea en minutos respecto a la estación de referencia de Cádiz.
+// Localidades costeras de Cádiz, Huelva y Portugal con coordenadas de referencia,
+// desfase de marea en minutos (en tiempo absoluto) respecto a Cádiz y escala de
+// carrera de marea respecto a Cádiz. Portugal usa hora Europe/Lisbon en meteo.js.
 export const LOCALIDADES = [
   // CÁDIZ
   {
@@ -19,7 +20,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.1830,
     lon: -5.3830,
-    tideOffsetMin: -12,
+    tideOffsetMin: -25,
+    tideHeightScale: 0.32,
+    tideMeanLevel: 0.61,
     beaches: ['Guadarranque', 'Puente Mayorga', 'Campamento', 'La Alcaidesa', 'Torreguadiaro', 'Sotogrande', 'Cala Sardina'],
   },
   {
@@ -27,7 +30,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.1681,
     lon: -5.3486,
-    tideOffsetMin: -15,
+    tideOffsetMin: -25,
+    tideHeightScale: 0.32,
+    tideMeanLevel: 0.61,
     beaches: ['Levante', 'Poniente', 'Santa Bárbara', 'Sobrevela', 'Torrenueva', 'La Atunara', 'La Alcaidesa'],
   },
   {
@@ -35,7 +40,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.1780,
     lon: -5.4370,
-    tideOffsetMin: -12,
+    tideOffsetMin: -25,
+    tideHeightScale: 0.32,
+    tideMeanLevel: 0.61,
     beaches: ['Palmones', 'Guadacorte'],
   },
   {
@@ -43,7 +50,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.1310,
     lon: -5.4470,
-    tideOffsetMin: -10,
+    tideOffsetMin: -25,
+    tideHeightScale: 0.32,
+    tideMeanLevel: 0.61,
     beaches: ['El Rinconcillo', 'Getares', 'San García', 'La Concha', 'Cala Arenas'],
   },
   {
@@ -51,7 +60,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.0139,
     lon: -5.6069,
-    tideOffsetMin: -8,
+    tideOffsetMin: -25,
+    tideHeightScale: 0.42,
+    tideMeanLevel: 0.83,
     beaches: ['Playa Chica', 'Los Lances Sur', 'Los Lances Norte', 'Valdevaqueros', 'Punta Paloma', 'Bolonia', 'El Cañuelo', 'Atlanterra', 'Los Alemanes'],
   },
   {
@@ -59,7 +70,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.1924,
     lon: -5.9219,
-    tideOffsetMin: -4,
+    tideOffsetMin: -15,
+    tideHeightScale: 0.68,
+    tideMeanLevel: 1.34,
     beaches: ['El Carmen', 'Hierbabuena', 'Zahara de los Atunes', 'Pajares', 'Los Caños de Meca', 'Faro de Trafalgar', 'Zahora'],
   },
   {
@@ -67,7 +80,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.2380,
     lon: -6.0580,
-    tideOffsetMin: -2,
+    tideOffsetMin: -12,
+    tideHeightScale: 0.78,
+    tideMeanLevel: 1.8,
     beaches: ['El Palmar', 'Torre Nueva (El Palmar)'],
   },
   {
@@ -75,7 +90,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.2770,
     lon: -6.0885,
-    tideOffsetMin: -1,
+    tideOffsetMin: -10,
+    tideHeightScale: 0.88,
+    tideMeanLevel: 1.72,
     beaches: ['Castilnovo', 'Los Bateles', 'La Fontanilla', 'El Roqueo', 'Fuente del Gallo', 'Cala del Aceite', 'Calas de Roche', 'Roche'],
   },
   {
@@ -83,7 +100,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.3730,
     lon: -6.1780,
-    tideOffsetMin: 0,
+    tideOffsetMin: -5,
+    tideHeightScale: 0.97,
+    tideMeanLevel: 1.9,
     beaches: ['La Barrosa', 'Novo Sancti Petri', 'Sancti Petri', 'La Loma del Puerco', 'Lavaculos'],
   },
   {
@@ -91,7 +110,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.4530,
     lon: -6.2250,
-    tideOffsetMin: 0,
+    tideOffsetMin: -2,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Camposoto', 'Punta del Boquerón', 'La Casería', 'El Castillo'],
   },
   {
@@ -100,6 +121,8 @@ export const LOCALIDADES = [
     lat: 36.5170,
     lon: -6.2830,
     tideOffsetMin: 0,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Cortadura', 'La Victoria', 'Santa María del Mar', 'La Caleta'],
   },
   {
@@ -107,7 +130,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.5280,
     lon: -6.1910,
-    tideOffsetMin: 6,
+    tideOffsetMin: 5,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['La Cachucha', 'Río San Pedro', 'La Ministra', 'El Conchal'],
   },
   {
@@ -116,6 +141,8 @@ export const LOCALIDADES = [
     lat: 36.5940,
     lon: -6.2370,
     tideOffsetMin: 3,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Valdelagrana', 'Levante (Los Toruños)', 'La Puntilla', 'La Calita', 'La Muralla', 'Puerto Sherry', 'Las Redes', 'El Ancla', 'Santa Catalina', 'Fuentebravía'],
   },
   {
@@ -124,6 +151,8 @@ export const LOCALIDADES = [
     lat: 36.6230,
     lon: -6.3600,
     tideOffsetMin: 4,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['El Chorrillo', 'La Costilla', 'Punta Candor', 'Piedras Gordas', 'Los Corrales', 'Aguadulce', 'Costa Ballena'],
   },
   {
@@ -132,6 +161,8 @@ export const LOCALIDADES = [
     lat: 36.7360,
     lon: -6.4370,
     tideOffsetMin: 8,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Las Tres Piedras', 'Camarón - La Laguna', 'Regla', 'Cruz del Mar', 'Las Canteras', 'Micaela', 'Montijo'],
   },
   {
@@ -139,7 +170,9 @@ export const LOCALIDADES = [
     provincia: 'CÁDIZ',
     lat: 36.7780,
     lon: -6.3570,
-    tideOffsetMin: 12,
+    tideOffsetMin: 18,
+    tideHeightScale: 0.95,
+    tideMeanLevel: 1.9,
     beaches: ['La Jara', 'Las Piletas', 'La Calzada', 'Bajo de Guía', 'Bonanza'],
   },
 
@@ -149,7 +182,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.0070,
     lon: -6.5610,
-    tideOffsetMin: 15,
+    tideOffsetMin: 8,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Matalascañas', 'Torre de la Higuera', 'Caño Guerrero', 'Playa de Castilla', 'Cuesta Maneli', 'Doñana'],
   },
   {
@@ -157,7 +192,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.1360,
     lon: -6.8320,
-    tideOffsetMin: 18,
+    tideOffsetMin: 5,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Mazagón', 'El Parador', 'Rompeculos', 'Torre del Loro', 'Arenas Gordas'],
   },
   {
@@ -165,7 +202,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.1330,
     lon: -6.8340,
-    tideOffsetMin: 18,
+    tideOffsetMin: 5,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Mazagón', 'Las Dunas', 'Ciparsa', 'El Vigía', 'Chicago', 'Remo'],
   },
   {
@@ -173,7 +212,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.2130,
     lon: -6.9530,
-    tideOffsetMin: 20,
+    tideOffsetMin: 5,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Espigón Juan Carlos I', 'Isla Saltés', 'Punta del Sebo'],
   },
   {
@@ -181,7 +222,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.1810,
     lon: -6.9660,
-    tideOffsetMin: 20,
+    tideOffsetMin: 5,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['La Canaleta', 'Playa Urbana / Altair', 'La Ría', 'Los Enebrales', 'La Bota', 'Mata Negra', 'El Portil'],
   },
   {
@@ -189,7 +232,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.2120,
     lon: -7.1290,
-    tideOffsetMin: 22,
+    tideOffsetMin: 7,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Nuevo Portil', 'San Miguel', 'El Rompido', 'La Flecha del Rompido', 'Caño de la Culata'],
   },
   {
@@ -197,7 +242,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.2060,
     lon: -7.2050,
-    tideOffsetMin: 24,
+    tideOffsetMin: 8,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Nueva Umbría', 'Santa Pura', 'La Antilla', 'Islantilla'],
   },
   {
@@ -205,7 +252,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.1990,
     lon: -7.3260,
-    tideOffsetMin: 26,
+    tideOffsetMin: 8,
+    tideHeightScale: 1.0,
+    tideMeanLevel: 1.9,
     beaches: ['Islantilla', 'Urbasur', 'La Redondela', 'El Hoyo', 'La Casita Azul', 'Playa Central', 'Santana', 'Punta del Caimán', 'Isla de la Gaviota'],
   },
   {
@@ -213,7 +262,9 @@ export const LOCALIDADES = [
     provincia: 'HUELVA',
     lat: 37.1770,
     lon: -7.3860,
-    tideOffsetMin: 28,
+    tideOffsetMin: 15,
+    tideHeightScale: 0.92,
+    tideMeanLevel: 1.7,
     beaches: ['Punta del Moral', 'Los Haraganes', 'Isla Canela', 'San Bruno'],
   },
 
@@ -223,7 +274,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.1765,
     lon: -7.4525,
-    tideOffsetMin: 30,
+    tideOffsetMin: 12,
+    tideHeightScale: 0.92,
+    tideMeanLevel: 1.7,
     beaches: ['Praia de Santo António', 'Monte Gordo', 'Praia da Lota', 'Manta Rota', 'Cacela Velha'],
   },
   {
@@ -231,7 +284,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.1105,
     lon: -7.6245,
-    tideOffsetMin: 32,
+    tideOffsetMin: 5,
+    tideHeightScale: 0.95,
+    tideMeanLevel: 1.85,
     beaches: ['Praia de Cabanas', 'Ilha de Tavira', 'Praia do Barril', 'Terra Estreita', 'Santa Luzia'],
   },
   {
@@ -239,7 +294,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.0185,
     lon: -7.8085,
-    tideOffsetMin: 34,
+    tideOffsetMin: 2,
+    tideHeightScale: 0.97,
+    tideMeanLevel: 1.9,
     beaches: ['Praia da Fuseta', 'Ilha da Armona', 'Ilha da Culatra'],
   },
   {
@@ -247,7 +304,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 36.9985,
     lon: -7.9915,
-    tideOffsetMin: 35,
+    tideOffsetMin: 0,
+    tideHeightScale: 0.98,
+    tideMeanLevel: 1.94,
     beaches: ['Praia de Faro', 'Ilha do Farol', 'Ilha Deserta / Barreta', 'Ria Formosa'],
   },
   {
@@ -255,7 +314,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.0655,
     lon: -8.1005,
-    tideOffsetMin: 36,
+    tideOffsetMin: -5,
+    tideHeightScale: 0.97,
+    tideMeanLevel: 1.94,
     beaches: ['Quarteira', 'Vilamoura', 'Vale do Lobo', 'Quinta do Lago', 'Praia do Trafal', 'Praia do Almargem'],
   },
   {
@@ -263,7 +324,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.0845,
     lon: -8.2505,
-    tideOffsetMin: 38,
+    tideOffsetMin: -15,
+    tideHeightScale: 0.95,
+    tideMeanLevel: 1.94,
     beaches: ['Praia da Falésia', 'Olhos de Água', 'Praia dos Pescadores', 'Praia da Galé', 'Praia de São Rafael', 'Salgados'],
   },
   {
@@ -271,7 +334,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.0945,
     lon: -8.4685,
-    tideOffsetMin: 40,
+    tideOffsetMin: -30,
+    tideHeightScale: 0.9,
+    tideMeanLevel: 1.92,
     beaches: ['Armação de Pêra', 'Praia Grande de Pêra', 'Benagil', 'Carvoeiro', 'Praia da Marinha', 'Ferragudo'],
   },
   {
@@ -279,7 +344,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.1165,
     lon: -8.5365,
-    tideOffsetMin: 41,
+    tideOffsetMin: -35,
+    tideHeightScale: 0.88,
+    tideMeanLevel: 1.92,
     beaches: ['Praia da Rocha', 'Praia do Vau', 'Alvor', 'Praia dos Três Irmãos'],
   },
   {
@@ -287,7 +354,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.1135,
     lon: -8.6535,
-    tideOffsetMin: 42,
+    tideOffsetMin: -45,
+    tideHeightScale: 0.88,
+    tideMeanLevel: 1.91,
     beaches: ['Meia Praia', 'Praia de Porto de Mós', 'Praia da Luz', 'Dona Ana'],
   },
   {
@@ -295,7 +364,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.0075,
     lon: -8.9385,
-    tideOffsetMin: 45,
+    tideOffsetMin: -40,
+    tideHeightScale: 0.9,
+    tideMeanLevel: 1.92,
     beaches: ['Salema', 'Burgau', 'Praia da Mareta', 'Tonel', 'Beliche', 'Praia do Amado', 'Carrapateira'],
   },
   {
@@ -303,7 +374,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.3185,
     lon: -8.8675,
-    tideOffsetMin: 48,
+    tideOffsetMin: -30,
+    tideHeightScale: 0.92,
+    tideMeanLevel: 1.92,
     beaches: ['Arrifana', 'Monte Clérigo', 'Amoreira', 'Odeceixe'],
   },
   {
@@ -311,7 +384,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 37.7235,
     lon: -8.7865,
-    tideOffsetMin: 50,
+    tideOffsetMin: -20,
+    tideHeightScale: 0.95,
+    tideMeanLevel: 1.92,
     beaches: ['Zambujeira do Mar', 'Almograve', 'Vila Nova de Milfontes'],
   },
   {
@@ -319,7 +394,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 38.3785,
     lon: -8.8045,
-    tideOffsetMin: 54,
+    tideOffsetMin: 0,
+    tideHeightScale: 0.97,
+    tideMeanLevel: 1.94,
     beaches: ['Porto Covo', 'São Torpes', 'Melides', 'Praia da Comporta', 'Tróia'],
   },
   {
@@ -327,7 +404,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 38.4425,
     lon: -9.1015,
-    tideOffsetMin: 56,
+    tideOffsetMin: 10,
+    tideHeightScale: 0.98,
+    tideMeanLevel: 1.94,
     beaches: ['Praia da Figueirinha', 'Galápos', 'Portinho da Arrábida', 'Sesimbra', 'Lagoa de Albufeira', 'Praia do Meco'],
   },
   {
@@ -335,7 +414,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 38.6365,
     lon: -9.2395,
-    tideOffsetMin: 58,
+    tideOffsetMin: 15,
+    tideHeightScale: 0.98,
+    tideMeanLevel: 1.94,
     beaches: ['Costa da Caparica', 'Fonte da Telha', 'Praia da Morena'],
   },
   {
@@ -343,7 +424,9 @@ export const LOCALIDADES = [
     provincia: 'PORTUGAL',
     lat: 38.6785,
     lon: -9.3365,
-    tideOffsetMin: 60,
+    tideOffsetMin: 15,
+    tideHeightScale: 0.98,
+    tideMeanLevel: 1.94,
     beaches: ['Carcavelos', 'Praia do Guincho', 'Praia Grande', 'Praia das Maçãs'],
   },
 ];
