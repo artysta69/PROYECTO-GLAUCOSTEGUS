@@ -518,7 +518,7 @@
             <span class="gallery-btn-count hidden">0</span>
           </button>
           <button type="button" class="gallery-cat-btn" data-gallery-cat="capturas">
-            <span class="gallery-cat-title" data-i18n="galCatCatches">Capturas</span>
+            <span class="gallery-cat-title" data-i18n="galCatCatches">Reportes</span>
             <span class="gallery-btn-count hidden">0</span>
           </button>
           <button type="button" class="gallery-cat-btn" data-gallery-cat="avistamientos">
@@ -720,7 +720,7 @@
                   <option value="la-especie">🐟 La especie</option>
                   <option value="campanas-marcaje">🏷️ Campañas de marcaje</option>
                   <option value="el-equipo">👥 El equipo</option>
-                  <option value="capturas">🎣 Capturas</option>
+                  <option value="capturas">📸 Reportes</option>
                   <option value="avistamientos">👀 Avistamientos</option>
                   <option value="videos">🎬 Vídeos (enlaces)</option>
                 </select>
@@ -853,6 +853,7 @@
           <div class="table-card">
             <div class="table-card-head">
               <div class="table-head-right">
+                <button type="button" id="btn-scan-photo-dups" class="btn btn-outline btn-sm" data-i18n="btnScanPhotoDups">🖼️ Buscar fotos duplicadas</button>
                 <button type="button" id="btn-review-dups" class="btn btn-teal btn-sm hidden"><span data-i18n="btnReviewDups">🔍 Revisar duplicados</span> (<span id="dup-groups-count">0</span>)</button>
                 <button type="button" id="btn-dedup-reports" class="btn btn-outline btn-sm hidden"><span data-i18n="btnDedup">🧹 Eliminar duplicados</span> (<span id="dup-count">0</span>)</button>
                 <button type="button" id="btn-clear-demo" class="btn btn-ghost btn-sm hidden" data-i18n="btnClearDemo">Quitar ejemplos demo</button>
@@ -1103,6 +1104,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script type="module" src="./js/app.js?v=91"></script>
+  <script type="module" src="./js/app.js?v=92"></script>
 </body>
 </html>

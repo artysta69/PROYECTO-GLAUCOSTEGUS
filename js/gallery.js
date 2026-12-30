@@ -3,8 +3,8 @@
 // con manifiesto JSON + respaldo automático por listado de carpeta y caché local.
 
 import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders, getPublicHeaders } from './supabase-config.js?v=91';
-import { prepareMediaFile } from './storage.js?v=91';
-import { getLang } from './i18n.js?v=91';
+import { prepareMediaFile, loadReports } from './storage.js?v=91';
+import { getLang } from './i18n.js?v=92';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_ROW_ID = '__gallery_manifest__';
@@ -14,7 +14,7 @@ export const GALLERY_CATEGORIES = [
   { id: 'la-especie', icon: '🐟', es: 'La especie', en: 'The species', defaultCover: './assets/banner-glaucostegus.jpg' },
   { id: 'campanas-marcaje', icon: '🏷️', es: 'Campañas de marcaje', en: 'Tagging campaigns', defaultCover: '' },
   { id: 'el-equipo', icon: '👥', es: 'El equipo', en: 'The team', defaultCover: './assets/gallery-equipo.jpg' },
-  { id: 'capturas', icon: '🎣', es: 'Capturas', en: 'Catches', defaultCover: '' },
+  { id: 'capturas', icon: '📸', es: 'Reportes', en: 'Reports', defaultCover: '' },
   { id: 'avistamientos', icon: '👀', es: 'Avistamientos', en: 'Sightings', defaultCover: '' },
   { id: 'videos', icon: '🎬', es: 'Vídeos', en: 'Videos', defaultCover: '', isVideo: true },
 ];
@@ -99,7 +99,7 @@ const BUILTIN_PHOTOS = {
 };
 
 function emptyCatalog() {
-  const out = { _covers: {}, _builtinCaptions: {} };
+  const out = { _covers: {}, _builtinCaptions: {}, _hiddenReportMedia: [] };
   for (const c of GALLERY_CATEGORIES) out[c.id] = [];
   return out;
 }
@@ -116,6 +116,7 @@ function loadCachedCatalog() {
           parsed._builtinCaptions && typeof parsed._builtinCaptions === 'object'
             ? { ...parsed._builtinCaptions }
             : {};
+        out._hiddenReportMedia = Array.isArray(parsed._hiddenReportMedia) ? [...parsed._hiddenReportMedia] : [];
         for (const c of GALLERY_CATEGORIES) {
           out[c.id] = Array.isArray(parsed[c.id]) ? parsed[c.id] : [];
         }
@@ -146,6 +147,7 @@ function normalizeCatalogObj(data) {
   out._covers = data._covers && typeof data._covers === 'object' ? { ...data._covers } : {};
   out._builtinCaptions =
     data._builtinCaptions && typeof data._builtinCaptions === 'object' ? { ...data._builtinCaptions } : {};
+  out._hiddenReportMedia = Array.isArray(data._hiddenReportMedia) ? [...data._hiddenReportMedia] : [];
   for (const c of GALLERY_CATEGORIES) {
     out[c.id] = Array.isArray(data[c.id]) ? data[c.id] : [];
   }
@@ -157,7 +159,8 @@ function catalogHasAnyData(cat) {
   const hasPhotos = GALLERY_CATEGORIES.some((c) => (cat[c.id] || []).length > 0);
   const hasCovers = cat._covers && Object.keys(cat._covers).length > 0;
   const hasCaps = cat._builtinCaptions && Object.keys(cat._builtinCaptions).length > 0;
-  return hasPhotos || hasCovers || hasCaps;
+  const hasHidden = Array.isArray(cat._hiddenReportMedia) && cat._hiddenReportMedia.length > 0;
+  return hasPhotos || hasCovers || hasCaps || hasHidden;
 }
 
 async function fetchManifestFromCloud() {
@@ -350,6 +353,73 @@ export function initGallery() {
     return getLang() === 'en' ? c.en : c.es;
   }
 
+  function buildReportCaption(report) {
+    const place = [report.playa, report.localidad].filter(Boolean).join(' · ');
+    const dateStr = report.fecha || '';
+    const author = (report.nombre || '').trim();
+    const head = [place, dateStr].filter(Boolean).join(' · ');
+    if (head && author) return `${head} — ${author}`;
+    return head || author || 'Reporte ciudadano';
+  }
+
+  function getReportGalleryItems(existingUrls) {
+    const hiddenSet = new Set(Array.isArray(catalog._hiddenReportMedia) ? catalog._hiddenReportMedia : []);
+    const seen = new Set(existingUrls || []);
+    const out = [];
+    const reports = loadReports();
+    const bucketMarker = `/${SUPABASE_CONFIG.storageBucket}/`;
+
+    for (const r of reports) {
+      if (!r || !Array.isArray(r.media) || !r.media.length) continue;
+      for (let i = 0; i < r.media.length; i++) {
+        const m = r.media[i];
+        const rawUrl = String(m?.remoteUrl || m?.originalUrl || '').trim();
+        if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) continue;
+        // Solo incluir archivos subidos desde la app nueva (bucket sightings-media, donde la cesión de permisos es obligatoria),
+        // excluyendo los enlaces históricos de Google Drive importados de Google Forms sin esa casilla de permiso.
+        const isConsentedWebUpload = rawUrl.includes(bucketMarker);
+        if (!isConsentedWebUpload) continue;
+        if (hiddenSet.has(rawUrl) || seen.has(rawUrl)) continue;
+        seen.add(rawUrl);
+
+        const itemId = `rep-media-${r.id}-${i}`;
+        const defaultCap = buildReportCaption(r);
+        const caption =
+          catalog._builtinCaptions && Object.prototype.hasOwnProperty.call(catalog._builtinCaptions, itemId)
+            ? catalog._builtinCaptions[itemId]
+            : defaultCap;
+        const isVid = m.kind === 'video' || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(rawUrl);
+
+        if (isVid) {
+          out.push({
+            id: itemId,
+            kind: 'video',
+            provider: 'direct',
+            videoUrl: rawUrl,
+            embedUrl: rawUrl,
+            url: '',
+            mediaKeyUrl: rawUrl,
+            caption,
+            fromReport: true,
+            reportId: r.id,
+            createdAt: r.createdAt || r.fecha || '',
+          });
+        } else {
+          out.push({
+            id: itemId,
+            url: rawUrl,
+            mediaKeyUrl: rawUrl,
+            caption,
+            fromReport: true,
+            reportId: r.id,
+            createdAt: r.createdAt || r.fecha || '',
+          });
+        }
+      }
+    }
+    return out;
+  }
+
   function getCategoryPhotos(catId) {
     const uploaded = catalog[catId] || [];
     const builtins = (BUILTIN_PHOTOS[catId] || []).map((b) => ({
@@ -359,22 +429,31 @@ export function initGallery() {
           ? catalog._builtinCaptions[b.id]
           : b.caption,
     }));
+    if (catId === 'capturas') {
+      const existingUrls = uploaded.map((x) => x.url || x.videoUrl).filter(Boolean);
+      const fromReports = getReportGalleryItems(existingUrls);
+      return [...fromReports, ...uploaded, ...builtins];
+    }
     return [...uploaded, ...builtins];
   }
 
   async function applyCaptionToIds(ids, newCaption) {
     const idSet = new Set(ids);
     const list = catalog[activeAdminCat] || [];
+    const matchedUploaded = new Set();
     for (const item of list) {
-      if (idSet.has(item.id)) item.caption = newCaption;
+      if (idSet.has(item.id)) {
+        item.caption = newCaption;
+        matchedUploaded.add(item.id);
+      }
     }
-    const builtins = BUILTIN_PHOTOS[activeAdminCat] || [];
-    for (const b of builtins) {
-      if (idSet.has(b.id)) {
+    // Fotos integradas o procedentes de reportes ciudadanos: guardar el pie personalizado en _builtinCaptions
+    for (const id of idSet) {
+      if (!matchedUploaded.has(id)) {
         if (!catalog._builtinCaptions || typeof catalog._builtinCaptions !== 'object') {
           catalog._builtinCaptions = {};
         }
-        catalog._builtinCaptions[b.id] = newCaption;
+        catalog._builtinCaptions[id] = newCaption;
       }
     }
     saveCachedCatalog(catalog);
@@ -784,8 +863,32 @@ export function initGallery() {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const targetId = btn.dataset.delGalId;
-        const msg = isEn ? 'Delete this photo from the public gallery?' : '¿Eliminar esta foto de la galería pública?';
+        const foundInAll = items.find((x) => x.id === targetId);
+        const msg = foundInAll?.fromReport
+          ? isEn
+            ? 'Remove this citizen photo from the public Reports album? (It will remain saved in the sighting record.)'
+            : '¿Quitar esta foto del álbum público de Reportes? (Seguirá guardada en el registro del avistamiento.)'
+          : isEn
+            ? 'Delete this photo from the public gallery?'
+            : '¿Eliminar esta foto de la galería pública?';
         if (!confirm(msg)) return;
+
+        if (foundInAll?.fromReport) {
+          const hideUrl = foundInAll.mediaKeyUrl || foundInAll.url || foundInAll.videoUrl;
+          if (!Array.isArray(catalog._hiddenReportMedia)) catalog._hiddenReportMedia = [];
+          if (hideUrl && !catalog._hiddenReportMedia.includes(hideUrl)) {
+            catalog._hiddenReportMedia.push(hideUrl);
+          }
+          if (foundInAll.url && catalog._covers?.[activeAdminCat] === foundInAll.url) {
+            delete catalog._covers[activeAdminCat];
+          }
+          saveCachedCatalog(catalog);
+          updatePublicCounts();
+          renderAdminGrid();
+          await saveManifestToCloud(catalog);
+          return;
+        }
+
         const list = catalog[activeAdminCat] || [];
         const found = list.find((x) => x.id === targetId);
         catalog[activeAdminCat] = list.filter((x) => x.id !== targetId);
@@ -1006,11 +1109,19 @@ export function initGallery() {
     }
   });
 
+  function refresh() {
+    updatePublicCounts();
+    renderAdminGrid();
+    if (modal && !modal.classList.contains('hidden')) {
+      renderPublicModal(activeModalCat);
+    }
+  }
+
   updatePublicCounts();
   renderAdminGrid();
   syncFromCloud();
 
-  return { syncFromCloud };
+  return { syncFromCloud, refresh };
 }
 
 function escapeHtml(str) {

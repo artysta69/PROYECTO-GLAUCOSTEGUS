@@ -26,6 +26,7 @@ import {
   saveMediaFiles,
   deduplicateReports,
   findDuplicateGroups,
+  loadNotDuplicatePairs,
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
@@ -34,7 +35,7 @@ import { parseExcelFile, exportReportsToExcel } from './excel.js?v=91';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=91';
 import { SightingsMap } from './map.js?v=91';
 import { initChartsPanel } from './charts.js?v=91';
-import { t, getLang } from './i18n.js?v=91';
+import { t, getLang } from './i18n.js?v=92';
 import { SUPABASE_CONFIG, getPublicHeaders, isSupabaseConfigured } from './supabase-config.js?v=91';
 
 export function initAdminDashboard({ onCountChange }) {
@@ -57,6 +58,7 @@ export function initAdminDashboard({ onCountChange }) {
   const exportBtn = document.getElementById('btn-export-excel');
   const syncCloudBtn = document.getElementById('btn-sync-cloud');
   const clearDemoBtn = document.getElementById('btn-clear-demo');
+  const scanPhotoDupsBtn = document.getElementById('btn-scan-photo-dups');
   const reviewDupsBtn = document.getElementById('btn-review-dups');
   const dupGroupsCountEl = document.getElementById('dup-groups-count');
   const dedupBtn = document.getElementById('btn-dedup-reports');
@@ -474,29 +476,247 @@ export function initAdminDashboard({ onCountChange }) {
     renderAll();
   });
 
+  let activeCustomDupGroups = null;
+
+  // Buscar reportes que compartan la misma foto (URL/ID idéntico, huella visual dHash o misma fecha/zona con foto)
+  function normalizePhotoKey(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    const driveMatch =
+      u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+      u.match(/drive\.google\.com\/(?:open|thumbnail|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+    if (driveMatch) return `drive:${driveMatch[1]}`;
+    return u.split('#')[0];
+  }
+
+  function computeImageSignature(url) {
+    return new Promise((resolve) => {
+      const tryLoad = (useCors) => {
+        const img = new Image();
+        if (useCors) img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve({ hash: null, w: 0, h: 0 }), 6500);
+        img.onload = () => {
+          clearTimeout(timer);
+          const w = img.naturalWidth || 0;
+          const h = img.naturalHeight || 0;
+          if (!useCors) {
+            resolve({ hash: null, w, h });
+            return;
+          }
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 9;
+            canvas.height = 8;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 9, 8);
+            const data = ctx.getImageData(0, 0, 9, 8).data;
+            let bits = 0n;
+            for (let y = 0; y < 8; y++) {
+              for (let x = 0; x < 8; x++) {
+                const i1 = (y * 9 + x) * 4;
+                const i2 = (y * 9 + x + 1) * 4;
+                const g1 = data[i1] * 0.299 + data[i1 + 1] * 0.587 + data[i1 + 2] * 0.114;
+                const g2 = data[i2] * 0.299 + data[i2 + 1] * 0.587 + data[i2 + 2] * 0.114;
+                bits = (bits << 1n) | (g1 > g2 ? 1n : 0n);
+              }
+            }
+            resolve({ hash: bits, w, h });
+          } catch {
+            resolve({ hash: null, w, h });
+          }
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          if (useCors) tryLoad(false);
+          else resolve({ hash: null, w: 0, h: 0 });
+        };
+        img.src = url;
+      };
+      tryLoad(true);
+    });
+  }
+
+  function hammingDistance64(a, b) {
+    let x = a ^ b;
+    let dist = 0;
+    while (x > 0n) {
+      dist += Number(x & 1n);
+      x >>= 1n;
+    }
+    return dist;
+  }
+
+  function daysBetweenDates(d1, d2) {
+    if (!d1 || !d2) return 9999;
+    const t1 = Date.parse(d1);
+    const t2 = Date.parse(d2);
+    if (Number.isNaN(t1) || Number.isNaN(t2)) return 9999;
+    return Math.abs(t1 - t2) / 86400000;
+  }
+
+  async function findPhotoDuplicateGroups(reports, onProgress) {
+    const notDupSet = new Set(loadNotDuplicatePairs());
+    const pairKeyLocal = (a, b) => (String(a) < String(b) ? `${a}||${b}` : `${b}||${a}`);
+
+    const entries = [];
+    for (const r of reports) {
+      const photos = (r.media || []).filter(
+        (m) => m && m.kind !== 'video' && (m.remoteUrl || m.originalUrl) && !/\.(mp4|mov|webm|m4v)(\?|$)/i.test(m.originalUrl || m.remoteUrl || '')
+      );
+      if (!photos.length) continue;
+      entries.push({
+        report: r,
+        photos: photos.map((m) => ({
+          url: m.remoteUrl || m.originalUrl,
+          key: normalizePhotoKey(m.originalUrl || m.remoteUrl),
+          sig: null,
+        })),
+      });
+    }
+
+    // Calcular firmas visuales (dHash + dimensiones) en lotes paralelos de 10
+    const allPhotoObjs = entries.flatMap((e) => e.photos);
+    const sigCache = new Map();
+    const uniqueUrls = Array.from(new Set(allPhotoObjs.map((p) => p.url)));
+    let done = 0;
+    const CONCURRENCY = 10;
+    for (let i = 0; i < uniqueUrls.length; i += CONCURRENCY) {
+      const slice = uniqueUrls.slice(i, i + CONCURRENCY);
+      const results = await Promise.all(slice.map((u) => computeImageSignature(u)));
+      slice.forEach((u, idx) => sigCache.set(u, results[idx]));
+      done += slice.length;
+      onProgress?.(done, uniqueUrls.length);
+    }
+    allPhotoObjs.forEach((p) => {
+      p.sig = sigCache.get(p.url) || { hash: null, w: 0, h: 0 };
+    });
+
+    // Union-Find para agrupar reportes que compartan foto
+    const parent = entries.map((_, i) => i);
+    const findRoot = (i) => (parent[i] === i ? i : (parent[i] = findRoot(parent[i])));
+    const union = (i, j) => {
+      const ri = findRoot(i);
+      const rj = findRoot(j);
+      if (ri !== rj) parent[ri] = rj;
+    };
+
+    for (let i = 0; i < entries.length; i++) {
+      for (let j = i + 1; j < entries.length; j++) {
+        const ra = entries[i].report;
+        const rb = entries[j].report;
+        if (notDupSet.has(pairKeyLocal(ra.id, rb.id))) continue;
+
+        let matched = false;
+        // 1. Mismo enlace o mismo ID de Google Drive
+        for (const pa of entries[i].photos) {
+          for (const pb of entries[j].photos) {
+            if (pa.key && pb.key && pa.key === pb.key) {
+              matched = true;
+              break;
+            }
+            // 2. Misma huella visual dHash (distancia <= 7 de 64 bits)
+            if (pa.sig?.hash !== null && pb.sig?.hash !== null && hammingDistance64(pa.sig.hash, pb.sig.hash) <= 7) {
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+
+        // 3. Respaldo para fotos sin CORS (Drive): misma fecha (±2 días) + misma localidad/playa o mismo autor
+        if (!matched) {
+          const dayDiff = daysBetweenDates(ra.fecha, rb.fecha);
+          const sameLoc = ra.localidad && rb.localidad && normalizeText(ra.localidad) === normalizeText(rb.localidad);
+          const samePlaya = ra.playa && rb.playa && normalizeText(ra.playa) === normalizeText(rb.playa);
+          const sameAuthor = ra.nombre && rb.nombre && normalizeText(ra.nombre) === normalizeText(rb.nombre);
+          if (dayDiff <= 2 && (sameLoc || samePlaya || sameAuthor)) {
+            matched = true;
+          }
+        }
+
+        if (matched) union(i, j);
+      }
+    }
+
+    const clusters = new Map();
+    for (let i = 0; i < entries.length; i++) {
+      const root = findRoot(i);
+      if (!clusters.has(root)) clusters.set(root, []);
+      clusters.get(root).push(entries[i].report);
+    }
+
+    return Array.from(clusters.values()).filter((g) => g.length > 1);
+  }
+
+  scanPhotoDupsBtn?.addEventListener('click', async () => {
+    const isEn = getLang() === 'en';
+    const origText = scanPhotoDupsBtn.textContent;
+    scanPhotoDupsBtn.disabled = true;
+    scanPhotoDupsBtn.textContent = isEn ? '⏳ Scanning photos...' : '⏳ Analizando fotos...';
+    try {
+      const groups = await findPhotoDuplicateGroups(allReports, (done, total) => {
+        scanPhotoDupsBtn.textContent = isEn
+          ? `⏳ Photos ${done}/${total}...`
+          : `⏳ Fotos ${done}/${total}...`;
+      });
+      activeCustomDupGroups = groups;
+      openDuplicateReviewModal(groups);
+    } finally {
+      scanPhotoDupsBtn.disabled = false;
+      scanPhotoDupsBtn.textContent = origText;
+    }
+  });
+
   // Revisar duplicados lado a lado
   reviewDupsBtn?.addEventListener('click', () => {
+    activeCustomDupGroups = null;
     openDuplicateReviewModal();
   });
 
   function closeDuplicateReviewModal() {
+    activeCustomDupGroups = null;
     dupModal?.classList.add('hidden');
   }
   document.getElementById('dup-modal-close')?.addEventListener('click', closeDuplicateReviewModal);
   document.getElementById('dup-modal-close-btn')?.addEventListener('click', closeDuplicateReviewModal);
   document.getElementById('dup-modal-backdrop')?.addEventListener('click', closeDuplicateReviewModal);
 
-  function openDuplicateReviewModal() {
+  function refreshActiveCustomDupGroups() {
+    if (!activeCustomDupGroups) return null;
+    const byId = new Map(allReports.map((r) => [r.id, r]));
+    const notDupSet = new Set(loadNotDuplicatePairs());
+    const pairKeyLocal = (a, b) => (String(a) < String(b) ? `${a}||${b}` : `${b}||${a}`);
+    activeCustomDupGroups = activeCustomDupGroups
+      .map((g) => g.map((r) => byId.get(r.id)).filter(Boolean))
+      .filter((g) => {
+        if (g.length < 2) return false;
+        // Descartar si todos los pares del grupo ya fueron marcados como no duplicados
+        for (let i = 0; i < g.length; i++) {
+          for (let j = i + 1; j < g.length; j++) {
+            if (!notDupSet.has(pairKeyLocal(g[i].id, g[j].id))) return true;
+          }
+        }
+        return false;
+      });
+    return activeCustomDupGroups;
+  }
+
+  function openDuplicateReviewModal(customGroups = null) {
     if (!dupModal || !dupModalBody) return;
     const isEn = getLang() === 'en';
-    const groups = findDuplicateGroups(allReports);
+    const isPhotoMode = Array.isArray(customGroups) || Array.isArray(activeCustomDupGroups);
+    const groups = Array.isArray(customGroups)
+      ? customGroups
+      : activeCustomDupGroups
+        ? refreshActiveCustomDupGroups()
+        : findDuplicateGroups(allReports);
 
     if (dupModalSub) {
       const totalExtra = groups.reduce((acc, g) => acc + (g.length - 1), 0);
       dupModalSub.textContent = groups.length
         ? isEn
-          ? `${groups.length} group(s) · ${totalExtra} extra duplicate(s) to review`
-          : `${groups.length} grupo(s) · ${totalExtra} posible(s) duplicado(s) para revisar`
+          ? `${isPhotoMode ? '🖼️ Photo scan · ' : ''}${groups.length} group(s) · ${totalExtra} extra duplicate(s) to review`
+          : `${isPhotoMode ? '🖼️ Escaneo de fotos · ' : ''}${groups.length} grupo(s) · ${totalExtra} posible(s) duplicado(s) para revisar`
         : isEn
           ? 'All clear'
           : 'Sin duplicados';
@@ -735,6 +955,7 @@ export function initAdminDashboard({ onCountChange }) {
           deleteReportById(o.id);
         }
         allReports = loadReports();
+        window.dispatchEvent(new Event('glaucostegus:reportschanged'));
         renderAll();
         openDuplicateReviewModal();
       });
@@ -748,6 +969,7 @@ export function initAdminDashboard({ onCountChange }) {
           : '¿Seguro que quieres eliminar permanentemente este registro?';
         if (!confirm(msg)) return;
         allReports = deleteReportById(targetId);
+        window.dispatchEvent(new Event('glaucostegus:reportschanged'));
         renderAll();
         openDuplicateReviewModal();
       });

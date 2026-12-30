@@ -1,15 +1,15 @@
 // Punto de entrada de Proyecto Glaucostegus
 
 import { initPublicForm } from './form.js?v=91';
-import { initAdminDashboard } from './admin.js?v=91';
+import { initAdminDashboard } from './admin.js?v=92';
 import { loadReports, syncReportsFromSupabase } from './storage.js?v=91';
 import { normalizeText, LOCALIDADES } from './data.js?v=91';
-import { applyTranslations, getLang, setLang } from './i18n.js?v=91';
+import { applyTranslations, getLang, setLang } from './i18n.js?v=92';
 import { initTopbarMarineLife } from './marine-life.js?v=91';
-import { initGallery } from './gallery.js?v=91';
+import { initGallery } from './gallery.js?v=92';
 import { SUPABASE_CONFIG, getAdminSession, setAdminSession, isAdminSessionValid } from './supabase-config.js?v=91';
 
-const CURRENT_APP_VERSION = 91;
+const CURRENT_APP_VERSION = 92;
 
 function isAdminAuthenticated() {
   return isAdminSessionValid();
@@ -157,9 +157,12 @@ document.addEventListener('DOMContentLoaded', () => {
     tab.addEventListener('click', () => switchView(tab.dataset.view));
   });
 
+  let gallery = null;
+
   initPublicForm({
     onReportSaved: () => {
       admin.refreshFromStorage();
+      gallery?.refresh();
     },
     onOpenAdmin: () => {
       switchView('admin');
@@ -207,13 +210,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Galería pública de fotos + gestor de subida en Admin
-  initGallery();
+  gallery = initGallery();
+  window.addEventListener('glaucostegus:reportschanged', () => {
+    gallery?.refresh();
+  });
 
   // Sincronizar en segundo plano con Supabase (si está configurado) para mostrar datos en vivo
   syncReportsFromSupabase().then((remote) => {
     if (remote) {
       admin.refreshFromStorage();
       updateMissionStrip();
+      gallery?.refresh();
     }
   });
 
