@@ -2994,19 +2994,67 @@ textarea:focus {
   color: #ffe29f;
 }
 
+.dup-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dup-select-merge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #f6d89c;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dup-select-merge input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
 .dup-thumbs-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
   padding: 8px 4px 2px;
 }
 
+.dup-thumbs-top {
+  padding: 10px 12px 6px;
+  background: rgba(8, 22, 33, 0.45);
+  border-bottom: 1px solid rgba(130, 206, 224, 0.14);
+}
+
 .dup-thumb {
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(130, 206, 224, 0.3);
+  border: 1px solid rgba(130, 206, 224, 0.35);
+  display: block;
+}
+
+.dup-thumb-lg {
+  width: 120px;
+  height: 96px;
+  border-radius: 8px;
+}
+
+.dup-group-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(130, 206, 224, 0.18);
 }
 
 .dup-media-chip {

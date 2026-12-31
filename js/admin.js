@@ -30,7 +30,7 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=91';
+} from './storage.js?v=93';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=91';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=91';
 import { SightingsMap } from './map.js?v=91';
@@ -556,7 +556,7 @@ export function initAdminDashboard({ onCountChange }) {
 
   async function findPhotoDuplicateGroups(reports, onProgress) {
     const notDupSet = new Set(loadNotDuplicatePairs());
-    const pairKeyLocal = (a, b) => (String(a) < String(b) ? `${a}||${b}` : `${b}||${a}`);
+    const pairKeyLocal = (a, b) => [String(a || ''), String(b || '')].sort().join('::');
 
     const entries = [];
     for (const r of reports) {
@@ -685,7 +685,7 @@ export function initAdminDashboard({ onCountChange }) {
     if (!activeCustomDupGroups) return null;
     const byId = new Map(allReports.map((r) => [r.id, r]));
     const notDupSet = new Set(loadNotDuplicatePairs());
-    const pairKeyLocal = (a, b) => (String(a) < String(b) ? `${a}||${b}` : `${b}||${a}`);
+    const pairKeyLocal = (a, b) => [String(a || ''), String(b || '')].sort().join('::');
     activeCustomDupGroups = activeCustomDupGroups
       .map((g) => g.map((r) => byId.get(r.id)).filter(Boolean))
       .filter((g) => {
@@ -791,27 +791,38 @@ export function initAdminDashboard({ onCountChange }) {
 
             const mediaDiff = differingKeys.has('media');
             const thumbsHtml = mediaList
-              .slice(0, 3)
+              .slice(0, 4)
               .map((m) =>
                 m.remoteUrl
-                  ? `<img src="${escapeHtml(m.remoteUrl)}" alt="" class="dup-thumb" loading="lazy" />`
+                  ? `<a href="${escapeHtml(m.originalUrl || m.remoteUrl)}" target="_blank" rel="noopener" title="${isEn ? 'Open full photo' : 'Abrir foto grande'}"><img src="${escapeHtml(m.remoteUrl)}" alt="" class="dup-thumb${isPhotoMode ? ' dup-thumb-lg' : ''}" loading="lazy" /></a>`
                   : `<span class="dup-media-chip">📷 ${escapeHtml(m.name || 'Foto')}</span>`
               )
               .join('');
 
+            const selectCheckHtml =
+              group.length > 2
+                ? `<label class="dup-select-merge">
+                     <input type="checkbox" class="dup-merge-check" data-dup-group="${gIdx}" data-dup-id="${escapeHtml(r.id)}" />
+                     <span>${isEn ? 'Select to merge' : 'Seleccionar'}</span>
+                   </label>`
+                : '';
+
             return `
               <div class="dup-card">
                 <div class="dup-card-head">
-                  <strong>${isEn ? 'Record' : 'Registro'} #${rIdx + 1}</strong>
+                  <div class="dup-card-head-left">
+                    ${selectCheckHtml}
+                    <strong>${isEn ? 'Record' : 'Registro'} #${rIdx + 1}</strong>
+                  </div>
                   <span class="dup-source-tag">${escapeHtml(r.source || 'web')} · ${escapeHtml(String(r.id || '').slice(-6))}</span>
                 </div>
+                ${thumbsHtml ? `<div class="dup-thumbs-row dup-thumbs-top">${thumbsHtml}</div>` : ''}
                 <div class="dup-card-rows">
                   ${rowsHtml}
                   <div class="dup-row${mediaDiff ? ' dup-row-diff' : ''}">
                     <span>${isEn ? 'Photos/Videos' : 'Fotos/Vídeos'}</span>
                     <strong>${mediaList.length}</strong>
                   </div>
-                  ${thumbsHtml ? `<div class="dup-thumbs-row">${thumbsHtml}</div>` : ''}
                 </div>
                 <div class="dup-card-foot">
                   <button type="button" class="btn btn-danger-outline btn-sm dup-delete-one-btn" data-dup-delete-id="${escapeHtml(r.id)}">
@@ -823,8 +834,20 @@ export function initAdminDashboard({ onCountChange }) {
           })
           .join('');
 
+        const mergeSelectedBtnHtml =
+          group.length > 2
+            ? `<button type="button" class="btn btn-teal btn-sm dup-merge-selected-btn hidden" data-dup-merge-selected="${gIdx}">
+                 🔀 ${isEn ? 'Merge selected' : 'Fusionar seleccionados'} (<span class="dup-sel-count">0</span>)
+               </button>`
+            : '';
+
+        const mergeAllLabel =
+          group.length > 2
+            ? `🔀 ${isEn ? `Merge all (${group.length}) into 1` : `Fusionar todos (${group.length}) en 1`}`
+            : `🔀 ${isEn ? 'Merge into 1 record' : 'Fusionar en 1 registro'}`;
+
         return `
-          <div class="dup-group">
+          <div class="dup-group" data-dup-group-wrap="${gIdx}">
             <div class="dup-group-head">
               <span class="dup-group-badge">${isEn ? 'Group' : 'Grupo'} ${gIdx + 1} / ${groups.length}</span>
               <strong>${escapeHtml(title)}</strong>
@@ -832,17 +855,152 @@ export function initAdminDashboard({ onCountChange }) {
               <button type="button" class="btn btn-outline btn-sm dup-not-dup-btn" data-dup-ignore-group="${gIdx}">
                 ✓ ${isEn ? 'Not duplicates' : 'No son duplicados'}
               </button>
+              ${mergeSelectedBtnHtml}
               <button type="button" class="btn btn-teal btn-sm dup-merge-group-btn" data-dup-merge-group="${gIdx}">
-                🔀 ${isEn ? 'Merge into 1 record' : 'Fusionar en 1 registro'}
+                ${mergeAllLabel}
               </button>
             </div>
             <div class="dup-side-by-side" style="--dup-cols: ${Math.min(group.length, 3)};">
               ${cardsHtml}
             </div>
+            <div class="dup-group-foot">
+              <button type="button" class="btn btn-outline btn-sm dup-not-dup-btn" data-dup-ignore-group="${gIdx}">
+                ✓ ${isEn ? 'Not duplicates' : 'No son duplicados'}
+              </button>
+              ${mergeSelectedBtnHtml}
+              <button type="button" class="btn btn-teal btn-sm dup-merge-group-btn" data-dup-merge-group="${gIdx}">
+                ${mergeAllLabel}
+              </button>
+            </div>
           </div>
         `;
       })
       .join('');
+
+    function mergeSubsetIntoOne(subset) {
+      if (!subset || subset.length < 2) return;
+      const confirmMsg = isEn
+        ? `Merge these ${subset.length} records into 1 complete record?\n\nAll non-empty fields, comments, and photos from them will be combined into one, and the redundant copies will be removed locally and in the cloud.`
+        : `¿Fusionar estos ${subset.length} registros en 1 solo registro completo?\n\nSe combinarán todos los campos rellenos, comentarios y fotos en uno solo, y se eliminarán las copias sobrantes localmente y en la nube.`;
+      if (!confirm(confirmMsg)) return;
+
+      const score = (r) =>
+        Object.values(r).filter((v) => typeof v === 'string' && v.trim()).length +
+        (r.media || []).length * 3;
+      const ordered = [...subset].sort((a, b) => score(b) - score(a));
+      const primary = ordered[0];
+      const others = ordered.slice(1);
+
+      const scalarFields = [
+        'fecha',
+        'hora',
+        'provincia',
+        'localidad',
+        'playa',
+        'latitud',
+        'longitud',
+        'direccionViento',
+        'intensidadViento',
+        'claridadAgua',
+        'momentoMarea',
+        'coeficiente',
+        'tecnica',
+        'cebo',
+        'linea',
+        'anzuelo',
+        'ejemplares',
+        'sexo',
+        'marcaVisual',
+        'tamano',
+        'devuelto',
+        'nombre',
+        'telefono',
+        'email',
+      ];
+
+      const mergedPatch = {};
+      for (const key of scalarFields) {
+        let best = String(primary[key] || '').trim();
+        for (const o of others) {
+          const cand = String(o[key] || '').trim();
+          if (!best && cand) {
+            best = cand;
+          } else if (best && cand && cand.length > best.length && normalizeText(cand).includes(normalizeText(best))) {
+            best = cand;
+          }
+        }
+        if (best) mergedPatch[key] = best;
+      }
+
+      const commentParts = [];
+      const seenComments = new Set();
+      for (const r of ordered) {
+        const c = String(r.comentarios || '').trim();
+        if (c && !seenComments.has(normalizeText(c))) {
+          seenComments.add(normalizeText(c));
+          commentParts.push(c);
+        }
+      }
+      mergedPatch.comentarios = commentParts.join(' / ');
+
+      const mergedMedia = [];
+      const seenMedia = new Set();
+      for (const r of ordered) {
+        for (const m of r.media || []) {
+          const mKey = m.originalUrl || m.remoteUrl || m.id || m.name;
+          if (mKey && !seenMedia.has(mKey)) {
+            seenMedia.add(mKey);
+            mergedMedia.push(m);
+          }
+        }
+      }
+      mergedPatch.media = mergedMedia;
+
+      const extraMerged = {};
+      for (const r of [...others].reverse()) {
+        if (r.extraFields) Object.assign(extraMerged, r.extraFields);
+      }
+      if (primary.extraFields) Object.assign(extraMerged, primary.extraFields);
+      if (Object.keys(extraMerged).length) mergedPatch.extraFields = extraMerged;
+
+      updateReportById(primary.id, mergedPatch);
+      for (const o of others) {
+        deleteReportById(o.id);
+      }
+      allReports = loadReports();
+      window.dispatchEvent(new Event('glaucostegus:reportschanged'));
+      renderAll();
+      openDuplicateReviewModal();
+    }
+
+    // Selección individual de registros en grupos de 3+ para fusionar solo los que coinciden
+    dupModalBody.querySelectorAll('.dup-merge-check').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const gIdx = chk.dataset.dupGroup;
+        const wrap = dupModalBody.querySelector(`[data-dup-group-wrap="${gIdx}"]`);
+        if (!wrap) return;
+        const checked = wrap.querySelectorAll('.dup-merge-check:checked');
+        wrap.querySelectorAll(`[data-dup-merge-selected="${gIdx}"]`).forEach((btn) => {
+          btn.classList.toggle('hidden', checked.length < 2);
+          const cnt = btn.querySelector('.dup-sel-count');
+          if (cnt) cnt.textContent = String(checked.length);
+        });
+      });
+    });
+
+    dupModalBody.querySelectorAll('[data-dup-merge-selected]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gIdx = Number(btn.dataset.dupMergeSelected);
+        const group = groups[gIdx];
+        const wrap = dupModalBody.querySelector(`[data-dup-group-wrap="${gIdx}"]`);
+        if (!group || !wrap) return;
+        const selectedIds = new Set(
+          Array.from(wrap.querySelectorAll('.dup-merge-check:checked')).map((c) => c.dataset.dupId)
+        );
+        const subset = group.filter((r) => selectedIds.has(r.id));
+        mergeSubsetIntoOne(subset);
+      });
+    });
 
     dupModalBody.querySelectorAll('[data-dup-ignore-group]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -858,106 +1016,7 @@ export function initAdminDashboard({ onCountChange }) {
     dupModalBody.querySelectorAll('[data-dup-merge-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const gIdx = Number(btn.dataset.dupMergeGroup);
-        const group = groups[gIdx];
-        if (!group || group.length < 2) return;
-
-        const confirmMsg = isEn
-          ? `Merge these ${group.length} records into 1 complete record?\n\nAll non-empty fields, comments, and photos from both records will be combined into one, and the redundant copy will be removed locally and in the cloud.`
-          : `¿Fusionar estos ${group.length} registros en 1 solo registro completo?\n\nSe combinarán todos los campos rellenos, comentarios y fotos de ambos registros en uno solo, y se eliminará la copia sobrante localmente y en la nube.`;
-        if (!confirm(confirmMsg)) return;
-
-        // Elegir como base el registro con más información
-        const score = (r) =>
-          Object.values(r).filter((v) => typeof v === 'string' && v.trim()).length +
-          (r.media || []).length * 3;
-        const ordered = [...group].sort((a, b) => score(b) - score(a));
-        const primary = ordered[0];
-        const others = ordered.slice(1);
-
-        const scalarFields = [
-          'fecha',
-          'hora',
-          'provincia',
-          'localidad',
-          'playa',
-          'latitud',
-          'longitud',
-          'direccionViento',
-          'intensidadViento',
-          'claridadAgua',
-          'momentoMarea',
-          'coeficiente',
-          'tecnica',
-          'cebo',
-          'linea',
-          'anzuelo',
-          'ejemplares',
-          'sexo',
-          'marcaVisual',
-          'tamano',
-          'devuelto',
-          'nombre',
-          'telefono',
-          'email',
-        ];
-
-        const mergedPatch = {};
-        for (const key of scalarFields) {
-          let best = String(primary[key] || '').trim();
-          for (const o of others) {
-            const cand = String(o[key] || '').trim();
-            if (!best && cand) {
-              best = cand;
-            } else if (best && cand && cand.length > best.length && normalizeText(cand).includes(normalizeText(best))) {
-              best = cand;
-            }
-          }
-          if (best) mergedPatch[key] = best;
-        }
-
-        // Combinar comentarios distintos sin perder nada
-        const commentParts = [];
-        const seenComments = new Set();
-        for (const r of ordered) {
-          const c = String(r.comentarios || '').trim();
-          if (c && !seenComments.has(normalizeText(c))) {
-            seenComments.add(normalizeText(c));
-            commentParts.push(c);
-          }
-        }
-        mergedPatch.comentarios = commentParts.join(' / ');
-
-        // Combinar todas las fotos/vídeos sin duplicar URLs o IDs
-        const mergedMedia = [];
-        const seenMedia = new Set();
-        for (const r of ordered) {
-          for (const m of r.media || []) {
-            const mKey = m.originalUrl || m.remoteUrl || m.id || m.name;
-            if (mKey && !seenMedia.has(mKey)) {
-              seenMedia.add(mKey);
-              mergedMedia.push(m);
-            }
-          }
-        }
-        mergedPatch.media = mergedMedia;
-
-        // Combinar extraFields si existen
-        const extraMerged = {};
-        for (const r of [...others].reverse()) {
-          if (r.extraFields) Object.assign(extraMerged, r.extraFields);
-        }
-        if (primary.extraFields) Object.assign(extraMerged, primary.extraFields);
-        if (Object.keys(extraMerged).length) mergedPatch.extraFields = extraMerged;
-
-        // Guardar el registro fusionado y eliminar las copias sobrantes (local + Supabase)
-        updateReportById(primary.id, mergedPatch);
-        for (const o of others) {
-          deleteReportById(o.id);
-        }
-        allReports = loadReports();
-        window.dispatchEvent(new Event('glaucostegus:reportschanged'));
-        renderAll();
-        openDuplicateReviewModal();
+        mergeSubsetIntoOne(groups[gIdx]);
       });
     });
 
@@ -1070,14 +1129,14 @@ export function initAdminDashboard({ onCountChange }) {
     clearDemoBtn.classList.toggle('hidden', !hasDemo);
 
     const dupCount = allReports.length - deduplicateReports(allReports).length;
-    const dupGroups = dupCount > 0 ? findDuplicateGroups(allReports) : [];
+    const dupGroups = findDuplicateGroups(allReports);
     if (dedupBtn && dupCountEl) {
       dupCountEl.textContent = String(dupCount);
       dedupBtn.classList.toggle('hidden', dupCount === 0);
     }
     if (reviewDupsBtn && dupGroupsCountEl) {
       dupGroupsCountEl.textContent = String(dupGroups.length);
-      reviewDupsBtn.classList.toggle('hidden', dupGroups.length === 0);
+      reviewDupsBtn.classList.remove('hidden');
     }
 
     const filtered = getFilteredReports();

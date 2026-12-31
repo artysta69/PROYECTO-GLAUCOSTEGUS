@@ -523,7 +523,43 @@ export async function mergeImportedReports(importedList, replaceExisting = false
 }
 
 export function findDuplicateGroups(list) {
-  return clusterByFingerprintAndContact(list).filter((g) => g.length > 1);
+  const notDupSet = new Set(loadNotDuplicatePairs());
+  // Para revisión manual lado a lado: agrupar por misma fecha + misma localidad (o playa),
+  // aunque falte hora, tamaño, sexo o varíe ligeramente el nombre de la playa.
+  // Se respetan los contactos distintos (dos pescadores distintos no se agrupan) y los marcados como "no duplicados".
+  const byDayPlace = new Map();
+  for (const r of list) {
+    if (!r || !r.fecha) continue;
+    const loc = normalizeText(r.localidad) || normalizeText(r.playa);
+    if (!loc) continue;
+    const key = `${r.fecha}|${loc}`;
+    if (!byDayPlace.has(key)) byDayPlace.set(key, []);
+    byDayPlace.get(key).push(r);
+  }
+
+  const groups = [];
+  for (const bucket of byDayPlace.values()) {
+    if (bucket.length < 2) continue;
+    const subGroups = [];
+    for (const r of bucket) {
+      let placed = false;
+      for (const sg of subGroups) {
+        const incompatible = sg.some(
+          (member) => haveConflictingContacts(member, r) || notDupSet.has(pairKey(member.id, r.id))
+        );
+        if (!incompatible) {
+          sg.push(r);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) subGroups.push([r]);
+    }
+    for (const sg of subGroups) {
+      if (sg.length > 1) groups.push(sg);
+    }
+  }
+  return groups;
 }
 
 export function removeDuplicateReports() {
