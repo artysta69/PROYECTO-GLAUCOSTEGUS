@@ -1,15 +1,21 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=93';
-import { initAdminDashboard } from './admin.js?v=94';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=93';
+import { initPublicForm } from './form.js?v=95';
+import { initAdminDashboard } from './admin.js?v=95';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=95';
 import { normalizeText, LOCALIDADES } from './data.js?v=91';
 import { applyTranslations, getLang, setLang } from './i18n.js?v=92';
 import { initTopbarMarineLife } from './marine-life.js?v=91';
-import { initGallery } from './gallery.js?v=93';
-import { SUPABASE_CONFIG, getAdminSession, setAdminSession, isAdminSessionValid } from './supabase-config.js?v=91';
+import { initGallery } from './gallery.js?v=95';
+import {
+  SUPABASE_CONFIG,
+  getAdminSession,
+  setAdminSession,
+  isAdminSessionValid,
+  ensureFreshAdminSession,
+} from './supabase-config.js?v=95';
 
-const CURRENT_APP_VERSION = 94;
+const CURRENT_APP_VERSION = 95;
 
 function isAdminAuthenticated() {
   return isAdminSessionValid();
@@ -27,14 +33,7 @@ async function supabaseAuthRequest(path, body) {
 }
 
 async function refreshAdminSessionIfNeeded() {
-  const s = getAdminSession();
-  if (!s?.refresh_token || isAdminSessionValid()) return;
-  try {
-    const data = await supabaseAuthRequest('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
-    setAdminSession({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: data.expires_at });
-  } catch {
-    setAdminSession(null);
-  }
+  await ensureFreshAdminSession();
 }
 
 function updateMissionStrip() {
@@ -249,8 +248,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   setTimeout(checkForAppUpdate, 1500);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) checkForAppUpdate();
+    if (!document.hidden) {
+      checkForAppUpdate();
+      refreshAdminSessionIfNeeded().then(applyAuthUi);
+    }
   });
+  setInterval(() => {
+    if (getAdminSession()?.refresh_token) {
+      refreshAdminSessionIfNeeded().then(applyAuthUi);
+    }
+  }, 10 * 60 * 1000);
 
   // Permitir abrir directamente el panel con #admin
   if (window.location.hash === '#admin') {

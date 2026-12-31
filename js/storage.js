@@ -1,7 +1,13 @@
 // Persistencia de avistamientos (localStorage + IndexedDB para fotos/vídeos + soporte Supabase opcional)
 
 import { DEMO_REPORTS, normalizeText, normalizeCebo } from './data.js?v=91';
-import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders, getPublicHeaders } from './supabase-config.js?v=91';
+import {
+  SUPABASE_CONFIG,
+  isSupabaseConfigured,
+  getSupabaseHeaders,
+  getPublicHeaders,
+  ensureFreshAdminSession,
+} from './supabase-config.js?v=95';
 
 const STORAGE_KEY = 'glaucostegus_reports_v1';
 const NOT_DUP_STORAGE_KEY = 'glaucostegus_not_dups_v1';
@@ -265,6 +271,7 @@ export async function syncReportsFromSupabase() {
 
 export async function upsertReportsToSupabase(reportsList) {
   if (!isSupabaseConfigured() || !reportsList?.length) return { ok: false, synced: 0, errors: [] };
+  await ensureFreshAdminSession();
   let synced = 0;
   const errors = [];
 
@@ -317,6 +324,7 @@ export async function upsertReportsToSupabase(reportsList) {
 
 export async function deleteReportFromSupabase(id) {
   if (!isSupabaseConfigured() || !id) return false;
+  await ensureFreshAdminSession();
   try {
     const resp = await fetch(
       `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=eq.${encodeURIComponent(id)}`,
@@ -407,6 +415,7 @@ export async function markGroupAsNotDuplicates(ids) {
   saveNotDuplicatePairs(updated);
 
   if (isSupabaseConfigured()) {
+    await ensureFreshAdminSession();
     try {
       await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?on_conflict=id`, {
         method: 'POST',
@@ -491,6 +500,7 @@ export function deduplicateReports(list) {
 
 export async function clearAllSupabaseSightings() {
   if (!isSupabaseConfigured()) return false;
+  await ensureFreshAdminSession();
   try {
     const resp = await fetch(
       `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=not.in.(__gallery_manifest__,${NOT_DUP_ROW_ID})`,

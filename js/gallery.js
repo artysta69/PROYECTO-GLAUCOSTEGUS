@@ -2,8 +2,14 @@
 // Almacena las fotos en el bucket público de Supabase Storage (sightings-media/gallery/<categoria>/)
 // con manifiesto JSON + respaldo automático por listado de carpeta y caché local.
 
-import { SUPABASE_CONFIG, isSupabaseConfigured, getSupabaseHeaders, getPublicHeaders } from './supabase-config.js?v=91';
-import { prepareMediaFile, loadReports } from './storage.js?v=93';
+import {
+  SUPABASE_CONFIG,
+  isSupabaseConfigured,
+  getSupabaseHeaders,
+  getPublicHeaders,
+  ensureFreshAdminSession,
+} from './supabase-config.js?v=95';
+import { prepareMediaFile, loadReports } from './storage.js?v=95';
 import { getLang } from './i18n.js?v=92';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
@@ -235,6 +241,7 @@ async function listCategoryObjectsFromCloud(catId) {
 
 async function saveManifestToCloud(catalog) {
   if (!isSupabaseConfigured()) return false;
+  await ensureFreshAdminSession();
   // Guardar en la tabla sightings (permite INSERT + UPDATE inmediato sin caché CDN)
   try {
     const resp = await fetch(
@@ -281,6 +288,7 @@ async function uploadGalleryPhotoToCloud(catId, prepared) {
 
 async function deleteStorageObject(path) {
   if (!isSupabaseConfigured() || !path) return false;
+  await ensureFreshAdminSession();
   try {
     const resp = await fetch(
       `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.storageBucket}`,

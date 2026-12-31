@@ -2945,7 +2945,8 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   padding: 9px 12px;
   background: rgba(11, 28, 41, 0.65);
   border-bottom: 1px solid rgba(130, 206, 224, 0.2);
@@ -3029,6 +3030,19 @@ textarea:focus {
   padding: 10px 12px 6px;
   background: rgba(8, 22, 33, 0.45);
   border-bottom: 1px solid rgba(130, 206, 224, 0.14);
+}
+
+.dup-thumb-item {
+  position: relative;
+  display: inline-block;
+}
+
+.dup-thumb-remove {
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  font-size: 0.78rem;
 }
 
 .dup-thumb {

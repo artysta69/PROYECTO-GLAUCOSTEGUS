@@ -30,13 +30,13 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=93';
+} from './storage.js?v=95';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=91';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=91';
 import { SightingsMap } from './map.js?v=91';
 import { initChartsPanel } from './charts.js?v=91';
 import { t, getLang } from './i18n.js?v=92';
-import { SUPABASE_CONFIG, getPublicHeaders, isSupabaseConfigured } from './supabase-config.js?v=91';
+import { SUPABASE_CONFIG, getPublicHeaders, isSupabaseConfigured } from './supabase-config.js?v=95';
 
 export function initAdminDashboard({ onCountChange }) {
   const kpiTotal = document.getElementById('kpi-total');
@@ -511,16 +511,24 @@ export function initAdminDashboard({ onCountChange }) {
             ctx.drawImage(img, 0, 0, 9, 8);
             const data = ctx.getImageData(0, 0, 9, 8).data;
             let bits = 0n;
+            let maxColorDiff = 0;
             for (let y = 0; y < 8; y++) {
               for (let x = 0; x < 8; x++) {
                 const i1 = (y * 9 + x) * 4;
                 const i2 = (y * 9 + x + 1) * 4;
+                const cDiff = Math.max(
+                  Math.abs(data[i1] - data[i1 + 1]),
+                  Math.abs(data[i1 + 1] - data[i1 + 2]),
+                  Math.abs(data[i1] - data[i1 + 2])
+                );
+                if (cDiff > maxColorDiff) maxColorDiff = cDiff;
                 const g1 = data[i1] * 0.299 + data[i1 + 1] * 0.587 + data[i1 + 2] * 0.114;
                 const g2 = data[i2] * 0.299 + data[i2 + 1] * 0.587 + data[i2 + 2] * 0.114;
                 bits = (bits << 1n) | (g1 > g2 ? 1n : 0n);
               }
             }
-            resolve({ hash: bits, w, h });
+            // Ignorar iconos genéricos en blanco y negro (ej. miniatura de cinta de vídeo de Google Drive)
+            resolve({ hash: maxColorDiff < 8 ? null : bits, w, h });
           } catch {
             resolve({ hash: null, w, h });
           }
@@ -791,12 +799,23 @@ export function initAdminDashboard({ onCountChange }) {
 
             const mediaDiff = differingKeys.has('media');
             const thumbsHtml = mediaList
-              .slice(0, 4)
-              .map((m) =>
-                m.remoteUrl
+              .map((m, mIdx) => {
+                const mediaInner = m.remoteUrl
                   ? `<a href="${escapeHtml(m.originalUrl || m.remoteUrl)}" target="_blank" rel="noopener" title="${isEn ? 'Open full photo' : 'Abrir foto grande'}"><img src="${escapeHtml(m.remoteUrl)}" alt="" class="dup-thumb${isPhotoMode ? ' dup-thumb-lg' : ''}" loading="lazy" /></a>`
-                  : `<span class="dup-media-chip">📷 ${escapeHtml(m.name || 'Foto')}</span>`
-              )
+                  : `<span class="dup-media-chip">📷 ${escapeHtml(m.name || 'Foto')}</span>`;
+                return `
+                  <div class="dup-thumb-item">
+                    ${mediaInner}
+                    <button
+                      type="button"
+                      class="detail-media-remove dup-thumb-remove"
+                      data-dup-remove-report="${escapeHtml(r.id)}"
+                      data-dup-remove-idx="${mIdx}"
+                      title="${isEn ? 'Delete this photo/video from this record' : 'Eliminar esta foto/vídeo de este registro'}"
+                    >✕</button>
+                  </div>
+                `;
+              })
               .join('');
 
             const selectCheckHtml =
@@ -1017,6 +1036,30 @@ export function initAdminDashboard({ onCountChange }) {
       btn.addEventListener('click', () => {
         const gIdx = Number(btn.dataset.dupMergeGroup);
         mergeSubsetIntoOne(groups[gIdx]);
+      });
+    });
+
+    // Eliminar una foto/vídeo duplicado directamente desde esta pantalla (sin salir del modal ni perder el scroll)
+    dupModalBody.querySelectorAll('[data-dup-remove-report]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const reportId = btn.dataset.dupRemoveReport;
+        const mIdx = Number(btn.dataset.dupRemoveIdx);
+        const msg = isEn
+          ? 'Delete this photo/video from this record?'
+          : '¿Eliminar esta foto o vídeo de este registro?';
+        if (!confirm(msg)) return;
+        const fresh = allReports.find((item) => item.id === reportId);
+        if (!fresh || !Array.isArray(fresh.media)) return;
+        const nextMedia = fresh.media.filter((_, i) => i !== mIdx);
+        const prevScroll = dupModalBody.scrollTop;
+        updateReportById(reportId, { media: nextMedia });
+        allReports = loadReports();
+        window.dispatchEvent(new Event('glaucostegus:reportschanged'));
+        renderAll();
+        openDuplicateReviewModal();
+        dupModalBody.scrollTop = prevScroll;
       });
     });
 
