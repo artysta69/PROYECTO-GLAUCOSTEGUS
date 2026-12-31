@@ -31,12 +31,13 @@ import {
   removeDuplicateReports,
   upsertReportsToSupabase,
   deleteReportFromSupabase,
-} from './storage.js?v=96';
+  clearAllSupabaseSightings,
+} from './storage.js?v=97';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=91';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=91';
 import { SightingsMap } from './map.js?v=91';
 import { initChartsPanel } from './charts.js?v=91';
-import { t, getLang } from './i18n.js?v=92';
+import { t, getLang } from './i18n.js?v=97';
 import { SUPABASE_CONFIG, getPublicHeaders, isSupabaseConfigured } from './supabase-config.js?v=95';
 
 export function initAdminDashboard({ onCountChange }) {
@@ -48,6 +49,7 @@ export function initAdminDashboard({ onCountChange }) {
 
   const excelInput = document.getElementById('excel-file-input');
   const replaceModeEl = document.getElementById('excel-replace-mode');
+  const deleteAllReportsBtn = document.getElementById('btn-delete-all-reports');
   const importFeedback = document.getElementById('excel-import-feedback');
 
   const backfillBtn = document.getElementById('btn-run-backfill');
@@ -383,6 +385,55 @@ export function initAdminDashboard({ onCountChange }) {
   });
 
   // Importar Excel histórico
+  // Eliminar TODOS los registros (con doble confirmación; conserva la Galería Pública)
+  deleteAllReportsBtn?.addEventListener('click', async () => {
+    const isEn = getLang() === 'en';
+    const count = allReports.length;
+    const warn1 = isEn
+      ? `⚠️ WARNING: This will permanently delete ALL ${count} sighting record(s) locally AND in Supabase.\n\nYour Public Gallery photos and covers will NOT be deleted.\n\nDo you want to continue?`
+      : `⚠️ AVISO: Esto eliminará permanentemente TODOS los ${count} registro(s) de avistamientos tanto en este dispositivo como en Supabase.\n\nLas fotos y portadas de tu Galería Pública NO se borrarán.\n\n¿Quieres continuar?`;
+    if (!confirm(warn1)) return;
+
+    const keyword = isEn ? 'DELETE' : 'BORRAR';
+    const typed = prompt(
+      isEn
+        ? `Final confirmation: type ${keyword} in uppercase to delete all ${count} records:`
+        : `Confirmación final: escribe ${keyword} en mayúsculas para eliminar todos los ${count} registros:`
+    );
+    if ((typed || '').trim() !== keyword) {
+      alert(isEn ? 'Cancelled — no records were deleted.' : 'Cancelado — no se borró ningún registro.');
+      return;
+    }
+
+    deleteAllReportsBtn.disabled = true;
+    const origText = deleteAllReportsBtn.textContent;
+    deleteAllReportsBtn.textContent = isEn ? 'Deleting...' : 'Eliminando...';
+    try {
+      const res = await clearAllSupabaseSightings();
+      if (!res?.ok) {
+        alert(
+          isEn
+            ? `❌ Could not delete records in Supabase: ${res?.error || 'unknown error'}`
+            : `❌ No se pudieron eliminar los registros en Supabase: ${res?.error || 'error desconocido'}`
+        );
+        return;
+      }
+      saveReports([]);
+      allReports = [];
+      window.dispatchEvent(new Event('glaucostegus:reportschanged'));
+      renderAll();
+      showImportFeedback(
+        'ok',
+        isEn
+          ? '✅ All sighting records have been deleted (Public Gallery preserved).'
+          : '✅ Todos los registros de avistamientos han sido eliminados (Galería Pública intacta).'
+      );
+    } finally {
+      deleteAllReportsBtn.disabled = false;
+      deleteAllReportsBtn.textContent = origText;
+    }
+  });
+
   excelInput.addEventListener('change', async () => {
     const file = excelInput.files?.[0];
     if (!file) return;

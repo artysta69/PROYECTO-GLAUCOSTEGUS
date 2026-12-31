@@ -257,12 +257,9 @@ export async function syncReportsFromSupabase() {
         r.source !== 'system_gallery' &&
         r.source !== 'system_not_dups'
     );
-    if (sightingRows.length > 0) {
-      const remoteReports = sightingRows.map(fromSupabaseRow);
-      saveReports(remoteReports);
-      return remoteReports;
-    }
-    return null;
+    const remoteReports = sightingRows.map(fromSupabaseRow);
+    saveReports(remoteReports);
+    return remoteReports;
   } catch (err) {
     console.warn('No se pudo cargar desde Supabase (usando caché local):', err);
     return null;
@@ -511,7 +508,7 @@ export function deduplicateReports(list) {
 }
 
 export async function clearAllSupabaseSightings() {
-  if (!isSupabaseConfigured()) return false;
+  if (!isSupabaseConfigured()) return { ok: true };
   await ensureFreshAdminSession();
   try {
     const resp = await fetch(
@@ -521,10 +518,14 @@ export async function clearAllSupabaseSightings() {
         headers: getSupabaseHeaders(),
       }
     );
-    return resp.ok;
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => '');
+      return { ok: false, error: `HTTP ${resp.status}${detail ? `: ${detail.slice(0, 140)}` : ''}` };
+    }
+    return { ok: true };
   } catch (err) {
     console.warn('No se pudieron limpiar los registros anteriores en Supabase:', err);
-    return false;
+    return { ok: false, error: err?.message || String(err) };
   }
 }
 

@@ -9,8 +9,8 @@ import {
   getPublicHeaders,
   ensureFreshAdminSession,
 } from './supabase-config.js?v=95';
-import { prepareMediaFile, loadReports } from './storage.js?v=96';
-import { getLang } from './i18n.js?v=92';
+import { prepareMediaFile, loadReports } from './storage.js?v=97';
+import { getLang } from './i18n.js?v=97';
 
 const GALLERY_CACHE_KEY = 'glaucostegus_gallery_cache_v1';
 const MANIFEST_ROW_ID = '__gallery_manifest__';

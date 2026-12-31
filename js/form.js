@@ -17,8 +17,8 @@ import {
   findNearestLocalidad,
 } from './data.js?v=91';
 import { fetchMeteoAndTide } from './meteo.js?v=91';
-import { addReport, saveMediaFiles } from './storage.js?v=96';
-import { t, getLang } from './i18n.js?v=91';
+import { addReport, saveMediaFiles } from './storage.js?v=97';
+import { t, getLang } from './i18n.js?v=97';
 
 const OBSERVER_STORAGE_KEY = 'glaucostegus_observer_v1';
 const MEDIA_CONSENT_STORAGE_KEY = 'glaucostegus_media_consent_v1';
