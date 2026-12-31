@@ -30,7 +30,8 @@ import {
   markGroupAsNotDuplicates,
   removeDuplicateReports,
   upsertReportsToSupabase,
-} from './storage.js?v=95';
+  deleteReportFromSupabase,
+} from './storage.js?v=96';
 import { parseExcelFile, exportReportsToExcel } from './excel.js?v=91';
 import { batchBackfillMeteoAndTide, fetchMeteoAndTide } from './meteo.js?v=91';
 import { SightingsMap } from './map.js?v=91';
@@ -896,7 +897,7 @@ export function initAdminDashboard({ onCountChange }) {
       })
       .join('');
 
-    function mergeSubsetIntoOne(subset) {
+    async function mergeSubsetIntoOne(subset) {
       if (!subset || subset.length < 2) return;
       const confirmMsg = isEn
         ? `Merge these ${subset.length} records into 1 complete record?\n\nAll non-empty fields, comments, and photos from them will be combined into one, and the redundant copies will be removed locally and in the cloud.`
@@ -962,11 +963,12 @@ export function initAdminDashboard({ onCountChange }) {
       }
       mergedPatch.comentarios = commentParts.join(' / ');
 
+      // Deduplicar fotos/vídeos por ID normalizado (evita duplicar el mismo archivo de Google Drive con distinta URL)
       const mergedMedia = [];
       const seenMedia = new Set();
       for (const r of ordered) {
         for (const m of r.media || []) {
-          const mKey = m.originalUrl || m.remoteUrl || m.id || m.name;
+          const mKey = normalizePhotoKey(m.originalUrl || m.remoteUrl) || m.id || m.name;
           if (mKey && !seenMedia.has(mKey)) {
             seenMedia.add(mKey);
             mergedMedia.push(m);
@@ -982,14 +984,34 @@ export function initAdminDashboard({ onCountChange }) {
       if (primary.extraFields) Object.assign(extraMerged, primary.extraFields);
       if (Object.keys(extraMerged).length) mergedPatch.extraFields = extraMerged;
 
-      updateReportById(primary.id, mergedPatch);
+      const prevScroll = dupModalBody.scrollTop;
+      const updatedPrimary = updateReportById(primary.id, mergedPatch, { skipCloud: true });
       for (const o of others) {
-        deleteReportById(o.id);
+        deleteReportById(o.id, { skipCloud: true });
       }
       allReports = loadReports();
       window.dispatchEvent(new Event('glaucostegus:reportschanged'));
       renderAll();
       openDuplicateReviewModal();
+      dupModalBody.scrollTop = prevScroll;
+
+      // Sincronizar con Supabase y avisar inmediatamente si falla el guardado o el borrado
+      if (isSupabaseConfigured()) {
+        const cloudErrors = [];
+        if (updatedPrimary) {
+          const upRes = await upsertReportsToSupabase([updatedPrimary]);
+          if (!upRes.ok) cloudErrors.push(`Guardar fusionado: ${upRes.errors?.[0] || 'error'}`);
+        }
+        for (const o of others) {
+          const delRes = await deleteReportFromSupabase(o.id);
+          if (!delRes.ok) cloudErrors.push(`Borrar ${o.id}: ${delRes.error || 'error'}`);
+        }
+        if (cloudErrors.length) {
+          alert(
+            `⚠️ Fusión guardada localmente, pero Supabase rechazó la sincronización:\n\n${cloudErrors.join('\n')}\n\nEjecuta el SQL de políticas Admin en Supabase y vuelve a iniciar sesión en Admin.`
+          );
+        }
+      }
     }
 
     // Selección individual de registros en grupos de 3+ para fusionar solo los que coinciden

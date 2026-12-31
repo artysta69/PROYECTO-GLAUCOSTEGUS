@@ -323,20 +323,32 @@ export async function upsertReportsToSupabase(reportsList) {
 }
 
 export async function deleteReportFromSupabase(id) {
-  if (!isSupabaseConfigured() || !id) return false;
+  if (!isSupabaseConfigured() || !id) return { ok: false, error: 'Supabase no configurado' };
   await ensureFreshAdminSession();
   try {
     const resp = await fetch(
       `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tableName}?id=eq.${encodeURIComponent(id)}`,
       {
         method: 'DELETE',
-        headers: getSupabaseHeaders(),
+        headers: getSupabaseHeaders({ Prefer: 'return=representation' }),
       }
     );
-    return resp.ok;
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => '');
+      const errMsg = `HTTP ${resp.status}${detail ? `: ${detail.slice(0, 140)}` : ''}`;
+      console.warn('No se pudo eliminar en Supabase:', errMsg);
+      return { ok: false, error: errMsg };
+    }
+    const deletedRows = await resp.json().catch(() => []);
+    if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+      const errMsg = 'Supabase devolvió 0 filas eliminadas (revisa las políticas RLS de DELETE/SELECT para authenticated o vuelve a iniciar sesión en Admin).';
+      console.warn(errMsg, id);
+      return { ok: false, error: errMsg };
+    }
+    return { ok: true };
   } catch (err) {
     console.warn('No se pudo eliminar en Supabase:', err);
-    return false;
+    return { ok: false, error: err?.message || String(err) };
   }
 }
 
@@ -587,7 +599,7 @@ export function removeDuplicateReports() {
   };
 }
 
-export function updateReportById(id, patch) {
+export function updateReportById(id, patch, { skipCloud = false } = {}) {
   const current = loadReports();
   const idx = current.findIndex((r) => r.id === id);
   if (idx === -1) return null;
@@ -596,17 +608,33 @@ export function updateReportById(id, patch) {
     current[idx].cebo = normalizeCebo(current[idx].cebo);
   }
   saveReports(current);
-  if (isSupabaseConfigured()) {
-    upsertReportsToSupabase([current[idx]]);
+  if (!skipCloud && isSupabaseConfigured()) {
+    upsertReportsToSupabase([current[idx]]).then((res) => {
+      if (res && !res.ok) {
+        window.dispatchEvent(
+          new CustomEvent('glaucostegus:clouderror', {
+            detail: `No se pudo guardar el cambio en Supabase (${res.errors?.[0] || 'Error RLS/sesión'}).`,
+          })
+        );
+      }
+    });
   }
   return current[idx];
 }
 
-export function deleteReportById(id) {
+export function deleteReportById(id, { skipCloud = false } = {}) {
   const current = loadReports().filter((r) => r.id !== id);
   saveReports(current);
-  if (isSupabaseConfigured()) {
-    deleteReportFromSupabase(id);
+  if (!skipCloud && isSupabaseConfigured()) {
+    deleteReportFromSupabase(id).then((res) => {
+      if (res && !res.ok) {
+        window.dispatchEvent(
+          new CustomEvent('glaucostegus:clouderror', {
+            detail: `No se pudo borrar el registro en Supabase (${res.error || 'Error RLS/sesión'}). Si recargas, volverá a aparecer hasta corregirlo.`,
+          })
+        );
+      }
+    });
   }
   return current;
 }

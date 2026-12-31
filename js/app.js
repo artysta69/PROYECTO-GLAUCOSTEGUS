@@ -1,12 +1,12 @@
 // Punto de entrada de Proyecto Glaucostegus
 
-import { initPublicForm } from './form.js?v=95';
-import { initAdminDashboard } from './admin.js?v=95';
-import { loadReports, syncReportsFromSupabase } from './storage.js?v=95';
+import { initPublicForm } from './form.js?v=96';
+import { initAdminDashboard } from './admin.js?v=96';
+import { loadReports, syncReportsFromSupabase } from './storage.js?v=96';
 import { normalizeText, LOCALIDADES } from './data.js?v=91';
 import { applyTranslations, getLang, setLang } from './i18n.js?v=92';
 import { initTopbarMarineLife } from './marine-life.js?v=91';
-import { initGallery } from './gallery.js?v=95';
+import { initGallery } from './gallery.js?v=96';
 import {
   SUPABASE_CONFIG,
   getAdminSession,
@@ -15,7 +15,7 @@ import {
   ensureFreshAdminSession,
 } from './supabase-config.js?v=95';
 
-const CURRENT_APP_VERSION = 95;
+const CURRENT_APP_VERSION = 96;
 
 function isAdminAuthenticated() {
   return isAdminSessionValid();
@@ -212,6 +212,13 @@ document.addEventListener('DOMContentLoaded', () => {
   gallery = initGallery();
   window.addEventListener('glaucostegus:reportschanged', () => {
     gallery?.refresh();
+  });
+  let lastCloudErrAt = 0;
+  window.addEventListener('glaucostegus:clouderror', (e) => {
+    const now = Date.now();
+    if (now - lastCloudErrAt < 4000) return;
+    lastCloudErrAt = now;
+    alert(`⚠️ ${e.detail || 'Error al sincronizar con Supabase.'}`);
   });
 
   // Sincronizar en segundo plano con Supabase (si está configurado) para mostrar datos en vivo
