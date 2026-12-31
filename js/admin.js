@@ -1274,13 +1274,14 @@ export function initAdminDashboard({ onCountChange }) {
 
     modal.classList.remove('hidden');
 
-    // Cargar fotos/vídeos guardados en IndexedDB o URL remota
+    // Cargar fotos/vídeos guardados en IndexedDB o URL remota (con botón ✕ para borrar fotos duplicadas)
     if (r.media && r.media.length) {
       const mediaSection = document.getElementById('modal-media-section');
       mediaSection.innerHTML = `<h4 style="margin:0 0 8px;color:#d7a64c;">Fotos y vídeos adjuntos (${r.media.length})</h4><div class="detail-media-grid" id="modal-media-grid"></div>`;
       const grid = document.getElementById('modal-media-grid');
 
-      for (const ref of r.media) {
+      for (let mIdx = 0; mIdx < r.media.length; mIdx++) {
+        const ref = r.media[mIdx];
         let src = ref.remoteUrl || '';
         const openHref = ref.originalUrl || src;
         if (!src && ref.id) {
@@ -1288,18 +1289,44 @@ export function initAdminDashboard({ onCountChange }) {
           if (rec?.blob) src = URL.createObjectURL(rec.blob);
         }
         if (!src) continue;
-        const el =
+        const inner =
           ref.kind === 'video'
             ? `<video src="${src}" controls playsinline></video>`
             : `<a href="${escapeHtml(openHref || src)}" target="_blank" rel="noopener" title="Abrir imagen original"><img src="${escapeHtml(src)}" alt="${escapeHtml(ref.name)}" loading="lazy" /></a>`;
-        grid.insertAdjacentHTML('beforeend', el);
+        grid.insertAdjacentHTML(
+          'beforeend',
+          `<div class="detail-media-item">
+            ${inner}
+            <button type="button" class="detail-media-remove" data-remove-media-idx="${mIdx}" title="Eliminar esta foto/vídeo del registro">✕</button>
+          </div>`
+        );
       }
+
+      grid.querySelectorAll('[data-remove-media-idx]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = Number(btn.dataset.removeMediaIdx);
+          if (!confirm('¿Eliminar esta foto o vídeo de este registro?')) return;
+          const fresh = allReports.find((item) => item.id === id);
+          if (!fresh || !Array.isArray(fresh.media)) return;
+          const nextMedia = fresh.media.filter((_, i) => i !== idx);
+          updateReportById(id, { media: nextMedia });
+          allReports = loadReports();
+          window.dispatchEvent(new Event('glaucostegus:reportschanged'));
+          renderAll();
+          await openDetailModal(id);
+        });
+      });
     }
   }
+
+  let pendingEditMedia = null;
 
   function openEditMode(id) {
     const r = allReports.find((item) => item.id === id);
     if (!r) return;
+    pendingEditMedia = Array.isArray(r.media) ? [...r.media] : [];
     setModalMode(true);
     modalTitle.textContent = `Editando: ${r.playa || 'Avistamiento'} (${r.fecha || ''})`;
 
@@ -1435,11 +1462,60 @@ export function initAdminDashboard({ onCountChange }) {
         </div>
 
         <div class="field modal-edit-full">
+          <label>Fotos y vídeos actuales (<span id="edit-media-count">${(r.media || []).length}</span>) — pulsa ✕ para eliminar duplicados</label>
+          <div id="edit-existing-media-grid" class="detail-media-grid"></div>
+        </div>
+
+        <div class="field modal-edit-full">
           <label>Añadir fotos o vídeos adicionales (opcional)</label>
           <input type="file" id="modal-edit-media" accept="image/*,video/*" multiple />
         </div>
       </form>
     `;
+
+    const editMediaGrid = document.getElementById('edit-existing-media-grid');
+    const editMediaCountEl = document.getElementById('edit-media-count');
+
+    async function renderEditMediaGrid() {
+      if (!editMediaGrid) return;
+      editMediaGrid.innerHTML = '';
+      if (editMediaCountEl) editMediaCountEl.textContent = String(pendingEditMedia.length);
+      if (!pendingEditMedia.length) {
+        editMediaGrid.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Sin fotos ni vídeos adjuntos.</span>`;
+        return;
+      }
+      for (let mIdx = 0; mIdx < pendingEditMedia.length; mIdx++) {
+        const ref = pendingEditMedia[mIdx];
+        let src = ref.remoteUrl || '';
+        const openHref = ref.originalUrl || src;
+        if (!src && ref.id) {
+          const rec = await getMediaRecord(ref.id);
+          if (rec?.blob) src = URL.createObjectURL(rec.blob);
+        }
+        const inner = !src
+          ? `<div style="padding:18px;text-align:center;font-size:0.78rem;color:var(--text-muted);">📷 ${escapeHtml(ref.name || 'Archivo')}</div>`
+          : ref.kind === 'video'
+            ? `<video src="${src}" controls playsinline></video>`
+            : `<a href="${escapeHtml(openHref || src)}" target="_blank" rel="noopener" title="Abrir imagen original"><img src="${escapeHtml(src)}" alt="${escapeHtml(ref.name)}" loading="lazy" /></a>`;
+        editMediaGrid.insertAdjacentHTML(
+          'beforeend',
+          `<div class="detail-media-item">
+            ${inner}
+            <button type="button" class="detail-media-remove" data-edit-remove-idx="${mIdx}" title="Quitar esta foto/vídeo">✕</button>
+          </div>`
+        );
+      }
+      editMediaGrid.querySelectorAll('[data-edit-remove-idx]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = Number(btn.dataset.editRemoveIdx);
+          pendingEditMedia.splice(idx, 1);
+          renderEditMediaGrid();
+        });
+      });
+    }
+    renderEditMediaGrid();
 
     const editForm = document.getElementById('modal-edit-form');
     const recalcBtn = document.getElementById('btn-edit-recalc-meteo');
@@ -1517,14 +1593,18 @@ export function initAdminDashboard({ onCountChange }) {
       }
 
       const existing = allReports.find((x) => x.id === activeModalReportId);
+      const baseMedia = Array.isArray(pendingEditMedia) ? [...pendingEditMedia] : [...(existing?.media || [])];
       const fileInput = document.getElementById('modal-edit-media');
       if (fileInput?.files?.length) {
         const newMedia = await saveMediaFiles(Array.from(fileInput.files));
-        patch.media = [...(existing?.media || []), ...newMedia];
+        patch.media = [...baseMedia, ...newMedia];
+      } else {
+        patch.media = baseMedia;
       }
 
       updateReportById(activeModalReportId, patch);
       allReports = loadReports();
+      window.dispatchEvent(new Event('glaucostegus:reportschanged'));
       renderAll();
       await openDetailModal(activeModalReportId);
     } finally {
